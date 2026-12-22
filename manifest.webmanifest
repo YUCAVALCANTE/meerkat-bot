@@ -1,0 +1,16 @@
+{
+  "name": "Meerkat.bot · Code Fauna",
+  "short_name": "Meerkat.bot",
+  "start_url": "/meerkat-bot/",
+  "scope": "/meerkat-bot/",
+  "display": "standalone",
+  "background_color": "#f2e7d0",
+  "theme_color": "#f2e7d0",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
