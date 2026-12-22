@@ -1,0 +1,18 @@
+<svg viewBox="0 0 1600 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice"><defs>
+<filter id="mp-tela" x="-5%" y="-5%" width="110%" height="110%">
+ <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="11" result="g"/>
+ <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.5" result="m"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feComposite in="d" in2="m" operator="in"/></filter>
+<filter id="mp-chave" x="-5%" y="-5%" width="110%" height="110%">
+ <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="2" result="g"/>
+ <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.8 1.45" result="m"/>
+ <feComposite in="d" in2="m" operator="in"/></filter>
+<pattern id="mp-ret" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="1.7" fill="#25284a"/></pattern>
+<pattern id="mp-ret2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.5" cy="3.5" r="2.6" fill="#25284a"/></pattern>
+<pattern id="mp-retc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="4" cy="4" r="2.2" fill="#e0553c"/></pattern>
+<pattern id="mp-retp" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="2" fill="#f2e7d0"/></pattern>
+</defs><g filter="url(#mp-tela)" transform="translate(4 3)" style="mix-blend-mode:multiply" opacity="1"><path d="M0 200 C300 180 600 210 900 190 C1200 172 1400 196 1600 186 V320 H0z" fill="#e7b45a"/></g><g filter="url(#mp-tela)" transform="translate(-3 2)" style="mix-blend-mode:multiply" opacity="0.55"><path d="M0 230 C400 214 800 240 1200 222 C1400 214 1500 220 1600 218 V320 H0z" fill="#e0553c"/></g><g filter="url(#mp-tela)" transform="translate(0 0)" style="mix-blend-mode:multiply" opacity="1"><path d="M0 260 C500 250 1100 262 1600 250 V320 H0Z" fill="url(#mp-ret)" opacity="0.3"/></g></svg>
