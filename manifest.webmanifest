@@ -1,16 +1,17 @@
 {
-  "name": "Meerkat.bot · Code Fauna",
-  "short_name": "Meerkat.bot",
-  "start_url": "/meerkat-bot/",
-  "scope": "/meerkat-bot/",
+  "name": "Raccoon.ml · Machine learning com Python",
+  "short_name": "Raccoon.ml",
+  "description": "Curso de machine learning grátis com Python e scikit-learn, jogando: 18 mundos no laboratório da estação Mosaic.",
+  "lang": "pt-BR",
+  "start_url": "/raccoon-ml/",
+  "scope": "/raccoon-ml/",
   "display": "standalone",
-  "background_color": "#f2e7d0",
-  "theme_color": "#f2e7d0",
+  "background_color": "#1b2150",
+  "theme_color": "#1b2150",
   "icons": [
-    {
-      "src": "img/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    { "src": "img/icone.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

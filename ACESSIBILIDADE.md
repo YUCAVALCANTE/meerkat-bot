@@ -1,11 +1,20 @@
-# Acessibilidade · site da ementa do Meerkat.bot
+# Acessibilidade · Raccoon.ml
 
-Meta: WCAG 2.2 nível AA.
+Meta: WCAG 2.2 nível AA em todas as telas do jogo, da ementa e das aulas abertas.
 
-- Teste automático (`testes/acessibilidade.mjs`, roda no CI): axe-core com as regras WCAG 2.0, 2.1 e 2.2 A/AA e boas práticas, em português e inglês, no computador (1280 px), no celular (390 px) e em 320 px, com e sem animação, e com todos os mundos da ementa abertos. Também confere rolagem lateral e alvos de toque de pelo menos 24 px.
-- Todo o conteúdo está no HTML antes do JavaScript; o script só troca o idioma, anima o painel e filtra a ementa.
-- Botão de pausar animações no topo (fica guardado no navegador) e respeito a "reduzir movimento" do sistema.
-- Ementa em `<details>`/`<summary>`: abre com teclado e leitor de tela sem script.
-- O mascote tem descrição em texto; a arte decorativa fica escondida dos leitores de tela.
-- Nenhuma informação depende só de cor: status e alertas têm texto.
-- Testes com pessoas e tecnologias assistivas ainda são necessários antes de declarar conformidade total.
+## Teste automático (`testes/acessibilidade.mjs`, roda no CI e o PR só entra com zero problemas)
+
+- axe-core com as regras WCAG 2.0, 2.1 e 2.2 A/AA e boas práticas, no computador (1280 px), num iPhone 13 emulado e em 320 px.
+- Telas: início (primeira visita e com progresso), ajustes, janela de entrar, cartão de lição, escolha marcada, retorno certo e errado, pistas, "Revisar conceito", cada bancada (ordenar, classificar, limiar, reta, vizinhos, corte, centros) com a previsão antes, missão de código (editor, dados abertos, Python sem conexão, solução comentada), fim de lição, revisão, caderno, coleção, diagnóstico, certificado, inglês, ementa, aulas e 404.
+- Também confere rolagem lateral (reflow), alvos de toque menores que 24 px e foco escondido atrás da faixa fixa de baixo (WCAG 2.4.11).
+
+## Decisões
+
+- Tudo funciona só com teclado; o foco é sempre visível (contorno âmbar com borda escura).
+- Gráficos (pranchas) têm título com resumo em texto e uma tabela "Ver os números da prancha"; nenhuma informação depende só de cor: pontos de validação e previsões abaixo do limiar são vazados e explicados na legenda, acerto e erro têm ícone e texto.
+- Rádios desenhados com ponto escuro quando marcados (o estado não é só a cor da etiqueta).
+- Ajustes: texto maior, alto contraste, animações e sons; "reduzir movimento" do sistema é respeitado.
+- Mascotes e cenas são decorativos (`aria-hidden`); o texto diz tudo.
+- O editor de código é um `textarea` com realce por baixo, com peças e símbolos clicáveis para quem não tem teclado físico.
+
+Testes com pessoas e tecnologias assistivas ainda são necessários antes de declarar conformidade total.

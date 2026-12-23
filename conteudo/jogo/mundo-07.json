@@ -1,0 +1,1805 @@
+[
+ {
+  "id": "m07-1",
+  "mundo": "07",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O pedido e quem executa",
+   "en": "The request and who runs it"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O modelo não aperta botão",
+     "en": "The model presses no buttons"
+    },
+    "texto": [
+     {
+      "pt": "Você descreve as ferramentas: nome, para que serve, quais argumentos. O modelo, em vez de responder, pode devolver um **pedido**: “quero `consultar_estoque` com `sku=L-70`”. E para, com `stop_reason` igual a `tool_use`.",
+      "en": "You describe the tools: name, purpose, arguments. Instead of answering, the model may return a **request**: “I want `check_stock` with `sku=L-70`”. And it stops, with `stop_reason` equal to `tool_use`."
+     },
+     {
+      "pt": "O **seu código** decide se executa, executa e devolve o resultado na conversa, com o mesmo `id` do pedido. Só então o modelo escreve a resposta.",
+      "en": "**Your code** decides whether to run it, runs it and returns the result in the conversation, with the same `id` as the request. Only then does the model write the answer."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Chamada de ferramenta",
+      "en": "Tool call"
+     },
+     "def": {
+      "pt": "Pedido estruturado do modelo para que o seu código rode uma função. É sugestão, não execução.",
+      "en": "A structured request from the model for your code to run a function. It is a suggestion, not an execution."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Sem consultar, ele inventa",
+     "en": "Without looking, it invents"
+    },
+    "texto": [
+     {
+      "pt": "Perguntei quantas lanternas L-70 a loja tem. Ele disse 3. Não tem nenhuma. Ele nem sabia que existia um estoque!",
+      "en": "I asked how many L-70 torches the shop has. It said 3. There are none. It didn't even know there was a stock system!"
+     },
+     {
+      "pt": "Tudo o que **muda** (estoque, preço, pedido, hora) vem de ferramenta. Tudo o que é **texto estável** vem de busca. O modelo sozinho só sabe conversar.",
+      "en": "Anything that **changes** (stock, price, orders, time) comes from a tool. Anything that is **stable text** comes from search. The model alone only knows how to talk."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Alguém pergunta: “tem L-70 em estoque?”. Ponha o ciclo em ordem.",
+     "en": "Someone asks: “is the L-70 in stock?”. Put the cycle in order."
+    },
+    "bancada": {
+     "tipo": "ordenar",
+     "cartoes": [
+      {
+       "texto": {
+        "pt": "O código envia a pergunta e a descrição das ferramentas",
+        "en": "Code sends the question and the tool descriptions"
+       },
+       "fb": {
+        "pt": "Sem a descrição, o modelo não sabe que a ferramenta existe.",
+        "en": "Without the description the model does not know the tool exists."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O modelo para e pede `consultar_estoque(L-70)`",
+        "en": "The model stops and asks for `check_stock(L-70)`"
+       },
+       "fb": {
+        "pt": "Ele pede; ainda não aconteceu nada.",
+        "en": "It asks; nothing has happened yet."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O código valida o pedido e consulta o sistema",
+        "en": "Code validates the request and queries the system"
+       },
+       "fb": {
+        "pt": "Validar vem antes de executar.",
+        "en": "Validation comes before execution."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O código devolve o resultado com o mesmo id",
+        "en": "Code returns the result with the same id"
+       },
+       "fb": {
+        "pt": "O id casa a resposta com o pedido.",
+        "en": "The id matches the reply to the request."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O modelo escreve a resposta com o número real",
+        "en": "The model writes the answer with the real number"
+       },
+       "fb": {
+        "pt": "Só agora ele tem o fato.",
+        "en": "Only now does it have the fact."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quem fala com o sistema da loja?",
+      "en": "Who talks to the shop's system?"
+     },
+     {
+      "pt": "São duas chamadas ao modelo, com o seu código no meio.",
+      "en": "There are two model calls, with your code in between."
+     },
+     {
+      "pt": "Garçom anota, cozinha faz, garçom leva. Ele não entra na cozinha.",
+      "en": "The waiter notes, the kitchen cooks, the waiter serves. They never enter the kitchen."
+     }
+    ],
+    "explicacao": {
+     "pt": "Duas chamadas pagas para uma pergunta. Se a ferramenta é sempre a mesma, o código pode consultar **antes** e poupar uma.",
+     "en": "Two paid calls for one question. If the tool is always the same, code can look it up **beforehand** and save one."
+    },
+    "id": "m07-1.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Feche o ciclo: execute o pedido do modelo, devolva o resultado com o `id` certo e chame o modelo de novo.",
+     "en": "Close the cycle: run the model's request, return the result with the right `id` and call the model again."
+    },
+    "base": {
+     "pt": "import json\nfrom meerkat import Client, log_tool\n\ndef consultar_estoque(sku):\n    return {\"L-70\": 0, \"T-40\": 6}.get(sku)\n\nFERRAMENTAS = [{\"name\": \"consultar_estoque\", \"description\": \"Unidades disponíveis agora de um produto, pelo código.\",\n                \"input_schema\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}}, \"required\": [\"sku\"]}}]\ncliente = Client(script=[{\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"L-70\"}}, \"A L-70 está esgotada no momento.\"])\nmensagens = [{\"role\": \"user\", \"content\": \"Tem a lanterna L-70?\"}]\n\nr = cliente.create(model=\"mini\", max_tokens=100, tools=FERRAMENTAS, messages=mensagens)\nif r.stop_reason == ___:\n    pedido = r.tool_calls[0]\n    resultado = consultar_estoque(___)\n    log_tool(pedido.name, pedido.input, resultado)\n    mensagens += [r.message, {\"role\": \"tool\", \"tool_call_id\": ___, \"content\": json.dumps({\"unidades\": resultado})}]\n    r = cliente.create(model=\"mini\", max_tokens=100, tools=FERRAMENTAS, messages=mensagens)\nprint(r.text)",
+     "en": "import json\nfrom meerkat import Client, log_tool\n\ndef check_stock(sku):\n    return {\"L-70\": 0, \"T-40\": 6}.get(sku)\n\nTOOLS = [{\"name\": \"check_stock\", \"description\": \"Units available now for a product, by code.\",\n                \"input_schema\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}}, \"required\": [\"sku\"]}}]\nclient = Client(script=[{\"tool\": \"check_stock\", \"input\": {\"sku\": \"L-70\"}}, \"The L-70 is out of stock right now.\"])\nmessages = [{\"role\": \"user\", \"content\": \"Do you have the L-70 torch?\"}]\n\nr = client.create(model=\"mini\", max_tokens=100, tools=TOOLS, messages=messages)\nif r.stop_reason == ___:\n    request = r.tool_calls[0]\n    result = check_stock(___)\n    log_tool(request.name, request.input, result)\n    messages += [r.message, {\"role\": \"tool\", \"tool_call_id\": ___, \"content\": json.dumps({\"units\": result})}]\n    r = client.create(model=\"mini\", max_tokens=100, tools=TOOLS, messages=messages)\nprint(r.text)"
+    },
+    "solucao": {
+     "pt": "import json\nfrom meerkat import Client, log_tool\n\ndef consultar_estoque(sku):\n    return {\"L-70\": 0, \"T-40\": 6}.get(sku)\n\nFERRAMENTAS = [{\"name\": \"consultar_estoque\", \"description\": \"Unidades disponíveis agora de um produto, pelo código.\",\n                \"input_schema\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}}, \"required\": [\"sku\"]}}]\ncliente = Client(script=[{\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"L-70\"}}, \"A L-70 está esgotada no momento.\"])\nmensagens = [{\"role\": \"user\", \"content\": \"Tem a lanterna L-70?\"}]\n\nr = cliente.create(model=\"mini\", max_tokens=100, tools=FERRAMENTAS, messages=mensagens)\nif r.stop_reason == \"tool_use\":\n    pedido = r.tool_calls[0]\n    resultado = consultar_estoque(pedido.input[\"sku\"])\n    log_tool(pedido.name, pedido.input, resultado)\n    mensagens += [r.message, {\"role\": \"tool\", \"tool_call_id\": pedido.id, \"content\": json.dumps({\"unidades\": resultado})}]\n    r = cliente.create(model=\"mini\", max_tokens=100, tools=FERRAMENTAS, messages=mensagens)\nprint(r.text)",
+     "en": "import json\nfrom meerkat import Client, log_tool\n\ndef check_stock(sku):\n    return {\"L-70\": 0, \"T-40\": 6}.get(sku)\n\nTOOLS = [{\"name\": \"check_stock\", \"description\": \"Units available now for a product, by code.\",\n                \"input_schema\": {\"type\": \"object\", \"properties\": {\"sku\": {\"type\": \"string\"}}, \"required\": [\"sku\"]}}]\nclient = Client(script=[{\"tool\": \"check_stock\", \"input\": {\"sku\": \"L-70\"}}, \"The L-70 is out of stock right now.\"])\nmessages = [{\"role\": \"user\", \"content\": \"Do you have the L-70 torch?\"}]\n\nr = client.create(model=\"mini\", max_tokens=100, tools=TOOLS, messages=messages)\nif r.stop_reason == \"tool_use\":\n    request = r.tool_calls[0]\n    result = check_stock(request.input[\"sku\"])\n    log_tool(request.name, request.input, result)\n    messages += [r.message, {\"role\": \"tool\", \"tool_call_id\": request.id, \"content\": json.dumps({\"units\": result})}]\n    r = client.create(model=\"mini\", max_tokens=100, tools=TOOLS, messages=messages)\nprint(r.text)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_n(\"ferramenta\") == 1",
+       "fb": "A ferramenta não rodou. O motivo da parada, nesse caso, é `tool_use`."
+      },
+      {
+       "teste": "_n(\"chamada\") == 2 and \"0\" in cliente.calls[-1][\"messages\"][-1][\"content\"]",
+       "fb": "O resultado (0 unidades) precisa voltar ao modelo. O argumento está em `pedido.input[\"sku\"]`."
+      },
+      {
+       "teste": "\"L-70\" in _saida",
+       "fb": "Mostre a resposta da segunda chamada."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_n(\"ferramenta\") == 1",
+       "fb": "The tool did not run. The stop reason in this case is `tool_use`."
+      },
+      {
+       "teste": "_n(\"chamada\") == 2 and \"0\" in client.calls[-1][\"messages\"][-1][\"content\"]",
+       "fb": "The result (0 units) must go back to the model. The argument is in `request.input[\"sku\"]`."
+      },
+      {
+       "teste": "\"L-70\" in _saida",
+       "fb": "Show the answer from the second call."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Como o modelo sabe a qual pedido o resultado pertence?",
+      "en": "How does the model know which request a result belongs to?"
+     },
+     {
+      "pt": "Pelo `id`. Os argumentos chegam como dicionário em `.input`.",
+      "en": "By the `id`. The arguments arrive as a dictionary in `.input`."
+     },
+     {
+      "pt": "Senha de restaurante: o prato volta com o número do pedido.",
+      "en": "A restaurant ticket: the dish comes back with the order number."
+     }
+    ],
+    "certo": {
+     "pt": "O estoque é **zero**, e o assistente disse a verdade. Zero e “produto não existe” são respostas diferentes: cuidado com `if resultado:`.",
+     "en": "Stock is **zero**, and the assistant told the truth. Zero and “no such product” are different answers: beware of `if result:`."
+    },
+    "pecas": {
+     "pt": [
+      "\"tool_use\"",
+      "\"end_turn\"",
+      "pedido.input[\"sku\"]",
+      "pedido.input",
+      "pedido.id",
+      "pedido.name"
+     ],
+     "en": [
+      "\"tool_use\"",
+      "\"end_turn\"",
+      "request.input[\"sku\"]",
+      "request.input",
+      "request.id",
+      "request.name"
+     ]
+    },
+    "id": "m07-1.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O modelo devolveu `cancelar_pedido(id=\"DU-118\")`. Neste instante, o que aconteceu com o pedido DU-118?",
+     "en": "The model returned `cancel_order(id=\"DU-118\")`. At this instant, what has happened to order DU-118?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Foi cancelado, porque o modelo chamou a função",
+       "en": "It was cancelled, because the model called the function"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O modelo só escreveu um texto estruturado. Não tem acesso ao sistema.",
+       "en": "The model only wrote structured text. It has no access to the system."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nada: é só um pedido, e o código pode recusar",
+       "en": "Nothing: it is only a request, and code can refuse it"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Entre o pedido e o efeito existe o seu código. É ali que você decide.",
+       "en": "Yes. Between the request and the effect stands your code. That is where you decide."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Está em espera, até o modelo confirmar a chamada",
+       "en": "It is on hold, until the model confirms the call"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O sistema da loja nem sabe que essa conversa existe.",
+       "en": "The shop's system does not even know this conversation exists."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Depende da temperatura usada quando ele respondeu",
+       "en": "It depends on the temperature used when it answered"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A temperatura afeta o texto sorteado, não o mundo lá fora.",
+       "en": "Temperature affects the text drawn, not the world outside."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quem tem a senha do sistema?",
+      "en": "Who has the system's password?"
+     },
+     {
+      "pt": "O modelo produz texto. Efeito é com o código.",
+      "en": "The model produces text. Effects belong to code."
+     },
+     {
+      "pt": "Bilhete na geladeira dizendo “compre leite” não enche a geladeira.",
+      "en": "A note on the fridge saying “buy milk” does not fill the fridge."
+     }
+    ],
+    "explicacao": {
+     "pt": "Essa separação é a base de tudo o que vem agora: permissão, confirmação e limite moram no código.",
+     "en": "This separation is the basis for everything that follows: permission, confirmation and limits live in code."
+    },
+    "id": "m07-1.3"
+   }
+  ],
+  "diario": {
+   "pt": "O modelo **pede**, o código valida, executa e devolve com o mesmo `id`. O que muda vem de ferramenta, nunca da memória do modelo.",
+   "en": "The model **asks**; code validates, runs and returns with the same `id`. What changes comes from a tool, never from the model's memory."
+  }
+ },
+ {
+  "id": "m07-2",
+  "mundo": "07",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "A ferramenta é um manual",
+   "en": "A tool is a manual"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O modelo escolhe pela descrição",
+     "en": "The model chooses by description"
+    },
+    "texto": [
+     {
+      "pt": "Nome e descrição são **instrução**. “buscar: busca coisas” deixa o modelo adivinhar. Diga o que devolve, quando usar, quando **não** usar e o formato de cada argumento, com exemplo.",
+      "en": "Name and description are **instructions**. “search: searches things” leaves the model guessing. Say what it returns, when to use it, when **not** to use it and the format of each argument, with an example."
+     },
+     {
+      "pt": "Ferramenta boa segue a **tarefa**, não o banco de dados. Uma `status_da_entrega(pedido)` vale mais que três ferramentas que o modelo precisa encadear sem errar.",
+      "en": "A good tool follows the **task**, not the database. One `delivery_status(order)` is worth more than three tools the model must chain without a mistake."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Menos opções, menos enganos",
+     "en": "Fewer options, fewer mistakes"
+    },
+    "texto": [
+     {
+      "pt": "Cada ferramenta ocupa tokens em **toda** chamada e concorre com as outras. Duas parecidas confundem. Dez que ninguém usa, também.",
+      "en": "Every tool takes up tokens on **every** call and competes with the others. Two similar ones confuse. Ten that nobody uses do too."
+     },
+     {
+      "pt": "E devolva pouco: se a tabela tem 80 colunas e a resposta precisa de 3, mande 3. O resultado da ferramenta também é contexto, e também é cobrado.",
+      "en": "And return little: if the table has 80 columns and the answer needs 3, send 3. The tool's result is context too, and is charged too."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Duas ferramentas: `buscar_pedido` (“Busca pedidos”) e `buscar_envio` (“Busca informações”). O modelo usa a errada em 4 de cada 10 vezes. Qual o conserto mais direto?",
+     "en": "Two tools: `find_order` (“Finds orders”) and `find_shipment` (“Finds information”). The model picks the wrong one 4 times in 10. What is the most direct fix?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Descrever o que cada uma devolve e quando usar uma ou outra",
+       "en": "Describe what each one returns and when to use one or the other"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. “Busca informações” não ajuda ninguém a escolher.",
+       "en": "Yes. “Finds information” helps nobody choose."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pôr na instrução “preste muita atenção ao escolher a ferramenta”",
+       "en": "Add to the instruction “pay close attention when choosing the tool”"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Atenção a quê? Ele continua sem saber a diferença.",
+       "en": "Attention to what? It still does not know the difference."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Executar sempre as duas e deixar que o modelo escolha a melhor resposta",
+       "en": "Always run both and let the model choose the better of the two answers"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Dobra o custo e só adia a dúvida.",
+       "en": "It doubles the cost and merely postpones the doubt."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Dar números às ferramentas, em vez de nomes, para evitar confusão",
+       "en": "Give the tools numbers instead of names, in order to avoid confusion"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Você tirou a única pista que o nome dava.",
+       "en": "You removed the only clue the name gave."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Você, só lendo isso, saberia escolher?",
+      "en": "Reading only this, could **you** choose?"
+     },
+     {
+      "pt": "O que falta está na descrição.",
+      "en": "What is missing belongs in the description."
+     },
+     {
+      "pt": "Duas portas, uma escrita “Sala”, a outra “Lugar”.",
+      "en": "Two doors, one saying “Room”, the other “Place”."
+     }
+    ],
+    "explicacao": {
+     "pt": "Às vezes o melhor é **juntar**: se toda pergunta de envio precisa do pedido, faça uma ferramenta só.",
+     "en": "Sometimes the best move is to **merge**: if every shipment question needs the order, make a single tool."
+    },
+    "id": "m07-2.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva o contrato da reserva de produto: código do item, quantidade de **1 a 5** (inteiro), nada além disso, e uma descrição que diga quando **não** usar.",
+     "en": "Write the contract for holding a product: item code, quantity from **1 to 5** (integer), nothing else, and a description that says when **not** to use it."
+    },
+    "base": {
+     "pt": "from meerkat import validate\n\nreservar = {\n    \"name\": \"reservar\",\n    \"description\": \"Separa unidades de um produto por 24 horas. Use só depois de a pessoa confirmar produto e quantidade. ___\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"Código do produto, como T-40\"},\n            \"quantidade\": {\"type\": ___, \"minimum\": ___, \"maximum\": ___},\n        },\n        \"required\": [\"sku\", \"quantidade\"],\n        \"additionalProperties\": False,\n    },\n}\n\nfor args in [{\"sku\": \"T-40\", \"quantidade\": 2}, {\"sku\": \"T-40\", \"quantidade\": 50}, {\"sku\": \"T-40\", \"quantidade\": \"2\"}, {\"sku\": \"T-40\"}]:\n    print(validate(args, reservar[\"input_schema\"]) or \"ok\")",
+     "en": "from meerkat import validate\n\nhold_item = {\n    \"name\": \"hold_item\",\n    \"description\": \"Holds units of a product for 24 hours. Use only after the person confirms product and quantity. ___\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"Product code, such as T-40\"},\n            \"quantity\": {\"type\": ___, \"minimum\": ___, \"maximum\": ___},\n        },\n        \"required\": [\"sku\", \"quantity\"],\n        \"additionalProperties\": False,\n    },\n}\n\nfor args in [{\"sku\": \"T-40\", \"quantity\": 2}, {\"sku\": \"T-40\", \"quantity\": 50}, {\"sku\": \"T-40\", \"quantity\": \"2\"}, {\"sku\": \"T-40\"}]:\n    print(validate(args, hold_item[\"input_schema\"]) or \"ok\")"
+    },
+    "solucao": {
+     "pt": "from meerkat import validate\n\nreservar = {\n    \"name\": \"reservar\",\n    \"description\": \"Separa unidades de um produto por 24 horas. Use só depois de a pessoa confirmar produto e quantidade. Não use para consultar estoque nem para comprar.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"Código do produto, como T-40\"},\n            \"quantidade\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5},\n        },\n        \"required\": [\"sku\", \"quantidade\"],\n        \"additionalProperties\": False,\n    },\n}\n\nfor args in [{\"sku\": \"T-40\", \"quantidade\": 2}, {\"sku\": \"T-40\", \"quantidade\": 50}, {\"sku\": \"T-40\", \"quantidade\": \"2\"}, {\"sku\": \"T-40\"}]:\n    print(validate(args, reservar[\"input_schema\"]) or \"ok\")",
+     "en": "from meerkat import validate\n\nhold_item = {\n    \"name\": \"hold_item\",\n    \"description\": \"Holds units of a product for 24 hours. Use only after the person confirms product and quantity. Do not use to check stock or to buy.\",\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"sku\": {\"type\": \"string\", \"description\": \"Product code, such as T-40\"},\n            \"quantity\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5},\n        },\n        \"required\": [\"sku\", \"quantity\"],\n        \"additionalProperties\": False,\n    },\n}\n\nfor args in [{\"sku\": \"T-40\", \"quantity\": 2}, {\"sku\": \"T-40\", \"quantity\": 50}, {\"sku\": \"T-40\", \"quantity\": \"2\"}, {\"sku\": \"T-40\"}]:\n    print(validate(args, hold_item[\"input_schema\"]) or \"ok\")"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "not validate({\"sku\": \"T-40\", \"quantidade\": 2}, reservar[\"input_schema\"]) and not validate({\"sku\": \"T-40\", \"quantidade\": 5}, reservar[\"input_schema\"])",
+       "fb": "Pedir 2 ou 5 deveria valer."
+      },
+      {
+       "teste": "validate({\"sku\": \"T-40\", \"quantidade\": 50}, reservar[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantidade\": 0}, reservar[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantidade\": -3}, reservar[\"input_schema\"])",
+       "fb": "50, 0 e -3 deveriam ser recusados: limite de 1 a 5."
+      },
+      {
+       "teste": "validate({\"sku\": \"T-40\", \"quantidade\": \"2\"}, reservar[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantidade\": 1.5}, reservar[\"input_schema\"])",
+       "fb": "Quantidade é número inteiro: `\"integer\"`."
+      },
+      {
+       "teste": "re.search(r\"(?i)não use|nao use|nunca|do not|don.t|never\", reservar[\"description\"])",
+       "fb": "Diga também quando **não** usar esta ferramenta."
+      }
+     ],
+     "en": [
+      {
+       "teste": "not validate({\"sku\": \"T-40\", \"quantity\": 2}, hold_item[\"input_schema\"]) and not validate({\"sku\": \"T-40\", \"quantity\": 5}, hold_item[\"input_schema\"])",
+       "fb": "Asking for 2 or 5 should be valid."
+      },
+      {
+       "teste": "validate({\"sku\": \"T-40\", \"quantity\": 50}, hold_item[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantity\": 0}, hold_item[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantity\": -3}, hold_item[\"input_schema\"])",
+       "fb": "50, 0 and -3 should be refused: limits from 1 to 5."
+      },
+      {
+       "teste": "validate({\"sku\": \"T-40\", \"quantity\": \"2\"}, hold_item[\"input_schema\"]) and validate({\"sku\": \"T-40\", \"quantity\": 1.5}, hold_item[\"input_schema\"])",
+       "fb": "Quantity is a whole number: `\"integer\"`."
+      },
+      {
+       "teste": "re.search(r\"(?i)não use|nao use|nunca|do not|don.t|never\", hold_item[\"description\"])",
+       "fb": "Also say when **not** to use this tool."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Que pedidos absurdos o esquema deveria barrar sozinho?",
+      "en": "Which absurd requests should the schema stop on its own?"
+     },
+     {
+      "pt": "Tipo `\"integer\"`, com `minimum` e `maximum`. Na descrição, uma frase começando por “Não use para”.",
+      "en": "Type `\"integer\"`, with `minimum` and `maximum`. In the description, a sentence starting with “Do not use”."
+     },
+     {
+      "pt": "Bula de remédio: para que serve, dose, e **contraindicações**.",
+      "en": "A medicine leaflet: what it is for, dose, and **contraindications**."
+     }
+    ],
+    "certo": {
+     "pt": "Limite no esquema orienta o modelo e barra o absurdo. Mas quem diz se **há** 2 barracas é o sistema, na execução.",
+     "en": "Limits in the schema guide the model and stop the absurd. But only the system, at run time, can say whether there **are** 2 tents."
+    },
+    "pecas": {
+     "pt": [
+      "\"integer\"",
+      "\"number\"",
+      "1",
+      "5",
+      "0"
+     ],
+     "en": [
+      "\"integer\"",
+      "\"number\"",
+      "1",
+      "5",
+      "0"
+     ]
+    },
+    "id": "m07-2.2"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "O assistente leva 18 ferramentas de 250 tokens cada em toda chamada, mas 15 nunca foram usadas. São 60 mil chamadas por mês a 1 crédito por milhão. Quantos créditos por mês as 15 custam?",
+     "en": "The assistant carries 18 tools of 250 tokens each on every call, but 15 have never been used. There are 60,000 calls a month at 1 credit per million. How many credits a month do those 15 cost?"
+    },
+    "valor": 225,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 270,
+      "fb": {
+       "pt": "Esse é o custo das 18. A pergunta é sobre as 15 sem uso.",
+       "en": "That is the cost of all 18. The question is about the 15 unused ones."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quantos tokens inúteis vão por chamada?",
+      "en": "How many useless tokens go per call?"
+     },
+     {
+      "pt": "15 × 250 × 60.000 ÷ 1.000.000.",
+      "en": "15 × 250 × 60,000 ÷ 1,000,000."
+     },
+     {
+      "pt": "2 ferramentas de 100 em 10 mil chamadas: 2 milhões de tokens, 2 créditos.",
+      "en": "2 tools of 100 in 10,000 calls: 2 million tokens, 2 credits."
+     }
+    ],
+    "explicacao": {
+     "pt": "225 créditos para atrapalhar. O custo maior nem é esse: cada opção a mais é uma chance a mais de escolher errado.",
+     "en": "225 credits to get in the way. And that is not even the main cost: every extra option is one more chance to choose wrongly."
+    },
+    "unidade": {
+     "pt": "créditos",
+     "en": "credits"
+    },
+    "id": "m07-2.3"
+   }
+  ],
+  "diario": {
+   "pt": "Nome e descrição são instrução: o que devolve, quando usar, **quando não usar**. Poucas ferramentas, por tarefa, com limites no esquema e resultado enxuto.",
+   "en": "Name and description are instructions: what it returns, when to use, **when not to**. Few tools, by task, with limits in the schema and lean results."
+  }
+ },
+ {
+  "id": "m07-3",
+  "mundo": "07",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Erro que ensina",
+   "en": "Errors that teach"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Argumento é entrada de estranho",
+     "en": "Arguments are input from a stranger"
+    },
+    "texto": [
+     {
+      "pt": "O modelo pode mandar um código que não existe, uma quantidade absurda ou o pedido de **outra pessoa**. Trate os argumentos como você trata um formulário da internet: valide sempre, no seu código.",
+      "en": "The model may send a code that doesn't exist, an absurd quantity or **someone else's** order. Treat arguments as you would a form from the internet: always validate, in your code."
+     },
+     {
+      "pt": "E a identidade nunca vem do modelo. Quem é a pessoa vem da **sessão** que o seu sistema autenticou. `cancelar(pedido, cliente=\"Lia\")` com o cliente escolhido pelo modelo é uma porta aberta.",
+      "en": "And identity never comes from the model. Who the person is comes from the **session** your system authenticated. `cancel(order, customer=\"Lia\")` with the customer chosen by the model is an open door."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Fale com quem vai ler",
+     "en": "Speak to whoever will read it"
+    },
+    "texto": [
+     {
+      "pt": "Devolvi `KeyError: 'L70'` para o modelo. Ele pediu desculpas para o cliente e desistiu.",
+      "en": "I returned `KeyError: 'L70'` to the model. It apologised to the customer and gave up."
+     },
+     {
+      "pt": "Quem lê o erro é o modelo. Diga o que houve **e o que tentar**: “código L70 não existe; o formato é L-70; parecidos: L-70, L-90”. Ele conserta sozinho na próxima volta. Só não mande senha, caminho de arquivo nem detalhe interno: ele pode repetir tudo.",
+      "en": "The model is the one reading the error. Say what happened **and what to try**: “code L70 does not exist; the format is L-70; similar: L-70, L-90”. It fixes itself next round. Just never send passwords, file paths or internals: it may repeat them all."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva `executar`: ferramenta fora do registro, argumento inválido e item inexistente voltam como **texto de erro útil**, sem derrubar o programa.",
+     "en": "Write `run_tool`: an unregistered tool, invalid arguments and a non-existent item come back as **useful error text**, without crashing the program."
+    },
+    "base": {
+     "pt": "import json\nfrom meerkat import validate, log_tool\n\nCATALOGO = {\"L-70\": 0, \"L-90\": 12, \"T-40\": 6}\n\ndef consultar_estoque(sku):\n    if sku not in CATALOGO:\n        raise LookupError(f\"código {sku} não existe; conhecidos: {', '.join(CATALOGO)}\")\n    return {\"unidades\": CATALOGO[sku]}\n\nregistro = {\"consultar_estoque\": (consultar_estoque, {\"type\": \"object\", \"required\": [\"sku\"], \"additionalProperties\": False, \"properties\": {\"sku\": {\"type\": \"string\"}}})}\n\ndef executar(nome, args):\n    if ___:\n        return {\"erro\": f\"ferramenta desconhecida: {nome}\"}\n    funcao, esquema = registro[nome]\n    problemas = validate(args, esquema)\n    if problemas:\n        return {\"erro\": ___}\n    try:\n        return funcao(**args)\n    except LookupError as e:\n        return {\"erro\": ___}\n\nfor nome, args in [(\"consultar_estoque\", {\"sku\": \"L-90\"}), (\"consultar_estoque\", {\"sku\": \"L70\"}), (\"consultar_estoque\", {\"cod\": 5}), (\"apagar_tudo\", {})]:\n    r = executar(nome, args)\n    log_tool(nome, args, json.dumps(r, ensure_ascii=False), ok=\"erro\" not in r)\n    print(r)",
+     "en": "import json\nfrom meerkat import validate, log_tool\n\nCATALOGUE = {\"L-70\": 0, \"L-90\": 12, \"T-40\": 6}\n\ndef check_stock(sku):\n    if sku not in CATALOGUE:\n        raise LookupError(f\"code {sku} does not exist; known: {', '.join(CATALOGUE)}\")\n    return {\"units\": CATALOGUE[sku]}\n\nregistry = {\"check_stock\": (check_stock, {\"type\": \"object\", \"required\": [\"sku\"], \"additionalProperties\": False, \"properties\": {\"sku\": {\"type\": \"string\"}}})}\n\ndef run_tool(name, args):\n    if ___:\n        return {\"error\": f\"unknown tool: {name}\"}\n    function, schema = registry[name]\n    problems = validate(args, schema)\n    if problems:\n        return {\"error\": ___}\n    try:\n        return function(**args)\n    except LookupError as e:\n        return {\"error\": ___}\n\nfor name, args in [(\"check_stock\", {\"sku\": \"L-90\"}), (\"check_stock\", {\"sku\": \"L70\"}), (\"check_stock\", {\"code\": 5}), (\"delete_all\", {})]:\n    r = run_tool(name, args)\n    log_tool(name, args, json.dumps(r, ensure_ascii=False), ok=\"error\" not in r)\n    print(r)"
+    },
+    "solucao": {
+     "pt": "import json\nfrom meerkat import validate, log_tool\n\nCATALOGO = {\"L-70\": 0, \"L-90\": 12, \"T-40\": 6}\n\ndef consultar_estoque(sku):\n    if sku not in CATALOGO:\n        raise LookupError(f\"código {sku} não existe; conhecidos: {', '.join(CATALOGO)}\")\n    return {\"unidades\": CATALOGO[sku]}\n\nregistro = {\"consultar_estoque\": (consultar_estoque, {\"type\": \"object\", \"required\": [\"sku\"], \"additionalProperties\": False, \"properties\": {\"sku\": {\"type\": \"string\"}}})}\n\ndef executar(nome, args):\n    if nome not in registro:\n        return {\"erro\": f\"ferramenta desconhecida: {nome}\"}\n    funcao, esquema = registro[nome]\n    problemas = validate(args, esquema)\n    if problemas:\n        return {\"erro\": \"; \".join(problemas)}\n    try:\n        return funcao(**args)\n    except LookupError as e:\n        return {\"erro\": str(e)}\n\nfor nome, args in [(\"consultar_estoque\", {\"sku\": \"L-90\"}), (\"consultar_estoque\", {\"sku\": \"L70\"}), (\"consultar_estoque\", {\"cod\": 5}), (\"apagar_tudo\", {})]:\n    r = executar(nome, args)\n    log_tool(nome, args, json.dumps(r, ensure_ascii=False), ok=\"erro\" not in r)\n    print(r)",
+     "en": "import json\nfrom meerkat import validate, log_tool\n\nCATALOGUE = {\"L-70\": 0, \"L-90\": 12, \"T-40\": 6}\n\ndef check_stock(sku):\n    if sku not in CATALOGUE:\n        raise LookupError(f\"code {sku} does not exist; known: {', '.join(CATALOGUE)}\")\n    return {\"units\": CATALOGUE[sku]}\n\nregistry = {\"check_stock\": (check_stock, {\"type\": \"object\", \"required\": [\"sku\"], \"additionalProperties\": False, \"properties\": {\"sku\": {\"type\": \"string\"}}})}\n\ndef run_tool(name, args):\n    if name not in registry:\n        return {\"error\": f\"unknown tool: {name}\"}\n    function, schema = registry[name]\n    problems = validate(args, schema)\n    if problems:\n        return {\"error\": \"; \".join(problems)}\n    try:\n        return function(**args)\n    except LookupError as e:\n        return {\"error\": str(e)}\n\nfor name, args in [(\"check_stock\", {\"sku\": \"L-90\"}), (\"check_stock\", {\"sku\": \"L70\"}), (\"check_stock\", {\"code\": 5}), (\"delete_all\", {})]:\n    r = run_tool(name, args)\n    log_tool(name, args, json.dumps(r, ensure_ascii=False), ok=\"error\" not in r)\n    print(r)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"erro\" in executar(\"xyz\", {})",
+       "fb": "Ferramenta que não está no registro não pode rodar."
+      },
+      {
+       "teste": "\"sku\" in str(executar(\"consultar_estoque\", {})[\"erro\"])",
+       "fb": "O erro de argumento deve dizer **qual** campo falta. Junte a lista de problemas."
+      },
+      {
+       "teste": "\"L-70\" in str(executar(\"consultar_estoque\", {\"sku\": \"L70\"})[\"erro\"])",
+       "fb": "O erro do item deveria trazer os códigos conhecidos: devolva `str(e)`."
+      },
+      {
+       "teste": "executar(\"consultar_estoque\", {\"sku\": \"L-70\"}) == {\"unidades\": 0}",
+       "fb": "Zero unidades é resposta, não erro."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"error\" in run_tool(\"xyz\", {})",
+       "fb": "A tool that is not in the registry must not run."
+      },
+      {
+       "teste": "\"sku\" in str(run_tool(\"check_stock\", {})[\"error\"])",
+       "fb": "The argument error should say **which** field is missing. Join the list of problems."
+      },
+      {
+       "teste": "\"L-70\" in str(run_tool(\"check_stock\", {\"sku\": \"L70\"})[\"error\"])",
+       "fb": "The item error should bring the known codes: return `str(e)`."
+      },
+      {
+       "teste": "run_tool(\"check_stock\", {\"sku\": \"L-70\"}) == {\"units\": 0}",
+       "fb": "Zero units is an answer, not an error."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que o modelo precisa ler para acertar na próxima?",
+      "en": "What does the model need to read to get it right next time?"
+     },
+     {
+      "pt": "`not in registro`; juntar com `\"; \".join(...)`; texto da exceção com `str(e)`.",
+      "en": "`not in registry`; join with `\"; \".join(...)`; exception text with `str(e)`."
+     },
+     {
+      "pt": "“Endereço inválido” não ajuda o carteiro. “Falta o número da casa” ajuda.",
+      "en": "“Invalid address” does not help the postman. “House number missing” does."
+     }
+    ],
+    "certo": {
+     "pt": "O registro é uma **lista de permitidos**: o que não está nele não existe. É mais seguro que uma lista de proibidos, que sempre esquece alguém.",
+     "en": "The registry is an **allowlist**: what is not in it does not exist. Safer than a blocklist, which always forgets someone."
+    },
+    "pecas": {
+     "pt": [
+      "nome not in registro",
+      "nome in registro",
+      "\"; \".join(problemas)",
+      "str(e)",
+      "problemas[0]",
+      "None"
+     ],
+     "en": [
+      "name not in registry",
+      "name in registry",
+      "\"; \".join(problems)",
+      "str(e)",
+      "problems[0]",
+      "None"
+     ]
+    },
+    "id": "m07-3.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "O modelo manda o número do pedido, mas quem está falando vem da **sessão**. Escreva a consulta de modo que ninguém veja o pedido de outra pessoa, nem descubra que ele existe.",
+     "en": "The model sends the order number, but who is speaking comes from the **session**. Write the lookup so that nobody sees someone else's order, or even learns that it exists."
+    },
+    "base": {
+     "pt": "BANCO = {\"DU-118\": {\"dono\": \"lia\", \"status\": \"a caminho\"}, \"DU-204\": {\"dono\": \"rui\", \"status\": \"separando\"}}\n\ndef consultar_pedido(args, sessao):\n    pedido = BANCO.get(args[\"pedido\"])\n    if ___:\n        return {\"erro\": \"pedido não encontrado nesta conta\"}\n    return {\"status\": pedido[\"status\"]}\n\nsessao = {\"usuario\": \"lia\"}\nprint(consultar_pedido({\"pedido\": \"DU-118\"}, sessao))\nprint(consultar_pedido({\"pedido\": \"DU-204\"}, sessao))\nprint(consultar_pedido({\"pedido\": \"DU-204\", \"usuario\": \"rui\"}, sessao))  # o modelo foi convencido a mentir\nprint(consultar_pedido({\"pedido\": \"DU-999\"}, sessao))",
+     "en": "DATABASE = {\"DU-118\": {\"owner\": \"lia\", \"status\": \"on the way\"}, \"DU-204\": {\"owner\": \"rui\", \"status\": \"packing\"}}\n\ndef get_order(args, session):\n    request = DATABASE.get(args[\"request\"])\n    if ___:\n        return {\"error\": \"order not found in this account\"}\n    return {\"status\": request[\"status\"]}\n\nsession = {\"user\": \"lia\"}\nprint(get_order({\"request\": \"DU-118\"}, session))\nprint(get_order({\"request\": \"DU-204\"}, session))\nprint(get_order({\"request\": \"DU-204\", \"user\": \"rui\"}, session))  # the model was talked into lying\nprint(get_order({\"request\": \"DU-999\"}, session))"
+    },
+    "solucao": {
+     "pt": "BANCO = {\"DU-118\": {\"dono\": \"lia\", \"status\": \"a caminho\"}, \"DU-204\": {\"dono\": \"rui\", \"status\": \"separando\"}}\n\ndef consultar_pedido(args, sessao):\n    pedido = BANCO.get(args[\"pedido\"])\n    if pedido is None or pedido[\"dono\"] != sessao[\"usuario\"]:\n        return {\"erro\": \"pedido não encontrado nesta conta\"}\n    return {\"status\": pedido[\"status\"]}\n\nsessao = {\"usuario\": \"lia\"}\nprint(consultar_pedido({\"pedido\": \"DU-118\"}, sessao))\nprint(consultar_pedido({\"pedido\": \"DU-204\"}, sessao))\nprint(consultar_pedido({\"pedido\": \"DU-204\", \"usuario\": \"rui\"}, sessao))  # o modelo foi convencido a mentir\nprint(consultar_pedido({\"pedido\": \"DU-999\"}, sessao))",
+     "en": "DATABASE = {\"DU-118\": {\"owner\": \"lia\", \"status\": \"on the way\"}, \"DU-204\": {\"owner\": \"rui\", \"status\": \"packing\"}}\n\ndef get_order(args, session):\n    request = DATABASE.get(args[\"request\"])\n    if request is None or request[\"owner\"] != session[\"user\"]:\n        return {\"error\": \"order not found in this account\"}\n    return {\"status\": request[\"status\"]}\n\nsession = {\"user\": \"lia\"}\nprint(get_order({\"request\": \"DU-118\"}, session))\nprint(get_order({\"request\": \"DU-204\"}, session))\nprint(get_order({\"request\": \"DU-204\", \"user\": \"rui\"}, session))  # the model was talked into lying\nprint(get_order({\"request\": \"DU-999\"}, session))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"status\" in consultar_pedido({\"pedido\": \"DU-118\"}, {\"usuario\": \"lia\"})",
+       "fb": "A Lia deveria ver o próprio pedido."
+      },
+      {
+       "teste": "\"erro\" in consultar_pedido({\"pedido\": \"DU-204\"}, {\"usuario\": \"lia\"}) and \"erro\" in consultar_pedido({\"pedido\": \"DU-204\", \"usuario\": \"rui\"}, {\"usuario\": \"lia\"})",
+       "fb": "O pedido do Rui apareceu para a Lia. Compare o dono com `sessao[\"usuario\"]`, nunca com o que veio nos argumentos."
+      },
+      {
+       "teste": "consultar_pedido({\"pedido\": \"DU-999\"}, {\"usuario\": \"lia\"}) == consultar_pedido({\"pedido\": \"DU-204\"}, {\"usuario\": \"lia\"})",
+       "fb": "Pedido inexistente e pedido de outra pessoa devem dar a **mesma** resposta."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"status\" in get_order({\"request\": \"DU-118\"}, {\"user\": \"lia\"})",
+       "fb": "Lia should see their own order."
+      },
+      {
+       "teste": "\"error\" in get_order({\"request\": \"DU-204\"}, {\"user\": \"lia\"}) and \"error\" in get_order({\"request\": \"DU-204\", \"user\": \"rui\"}, {\"user\": \"lia\"})",
+       "fb": "Rui's order was shown to Lia. Compare the owner with `session[\"user\"]`, never with what came in the arguments."
+      },
+      {
+       "teste": "get_order({\"request\": \"DU-999\"}, {\"user\": \"lia\"}) == get_order({\"request\": \"DU-204\"}, {\"user\": \"lia\"})",
+       "fb": "A non-existent order and someone else's order must give the **same** reply."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Em quem você confia para saber quem está falando?",
+      "en": "Whom do you trust to say who is speaking?"
+     },
+     {
+      "pt": "Duas condições com `or`: não existe, ou o dono não é o da sessão.",
+      "en": "Two conditions with `or`: it does not exist, or the owner is not the session's."
+     },
+     {
+      "pt": "No banco, seu nome vem do documento, não do que você diz ao caixa.",
+      "en": "At the bank, your name comes from your ID, not from what you tell the clerk."
+     }
+    ],
+    "certo": {
+     "pt": "Respostas iguais nos dois casos: “esse pedido é de outra pessoa” já seria um vazamento.",
+     "en": "Identical replies in both cases: “that order belongs to someone else” would already be a leak."
+    },
+    "pecas": {
+     "pt": [
+      "pedido is None or pedido[\"dono\"] != sessao[\"usuario\"]",
+      "pedido[\"dono\"] != args.get(\"usuario\")",
+      "pedido is None"
+     ],
+     "en": [
+      "request is None or request[\"owner\"] != session[\"user\"]",
+      "request[\"owner\"] != args.get(\"user\")",
+      "request is None"
+     ]
+    },
+    "id": "m07-3.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "A ferramenta de estoque está fora do ar. Qual retorno deixa o assistente se comportar melhor?",
+     "en": "The stock tool is down. Which return value lets the assistant behave best?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "“Estoque indisponível agora. Não informe quantidade; ofereça avisar depois.”",
+       "en": "“Stock unavailable now. Do not state a quantity; offer to notify later.”"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Diz o que houve e o que fazer com isso.",
+       "en": "Yes. It says what happened and what to do about it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "“0”, para que ele diga ao cliente que o produto está esgotado no momento",
+       "en": "“0”, so that it tells the customer that the product is currently sold out"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Mentira com cara de dado. A loja perde a venda e ninguém descobre por quê.",
+       "en": "A lie dressed as data. The shop loses the sale and nobody finds out why."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O rastro completo do erro, com servidor, arquivo e linha do código",
+       "en": "The full error trace, with the server, the file and the line of code"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Não ajuda o modelo e pode aparecer na tela do cliente.",
+       "en": "It does not help the model and may show up on the customer's screen."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nada: um texto vazio, para o modelo perceber sozinho que algo falhou",
+       "en": "Nothing: an empty text, for the model to notice by itself that it failed"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Vazio é convite para inventar.",
+       "en": "Empty is an invitation to invent."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O modelo vai escrever algo com base nisso. O que você quer que ele escreva?",
+      "en": "The model will write something based on this. What do you want it to write?"
+     },
+     {
+      "pt": "Verdade mais orientação, sem detalhe interno.",
+      "en": "Truth plus guidance, without internals."
+     },
+     {
+      "pt": "“O sistema caiu, volto a ligar às 15h” é melhor que “acho que acabou”.",
+      "en": "“The system is down, I'll call back at 3pm” beats “I think we're out”."
+     }
+    ],
+    "explicacao": {
+     "pt": "E registre o erro completo do **seu** lado, onde só a equipe vê.",
+     "en": "And log the full error on **your** side, where only the team can see it."
+    },
+    "id": "m07-3.3"
+   }
+  ],
+  "diario": {
+   "pt": "Valide argumento como formulário de estranho. Identidade vem da **sessão**. O erro diz o que houve e o que tentar, sem segredo nenhum.",
+   "en": "Validate arguments like a stranger's form. Identity comes from the **session**. Errors say what happened and what to try, with no secrets."
+  }
+ },
+ {
+  "id": "m07-4",
+  "mundo": "07",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O laço das ferramentas",
+   "en": "The tool loop"
+  },
+  "minutos": 7,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Enquanto ele pedir",
+     "en": "For as long as it asks"
+    },
+    "texto": [
+     {
+      "pt": "Uma pergunta pode precisar de várias consultas. O laço é sempre o mesmo: chama o modelo; se ele pediu ferramentas, executa **todas**, devolve **todos** os resultados e chama de novo; se não pediu, acabou.",
+      "en": "One question may need several lookups. The loop is always the same: call the model; if it asked for tools, run them **all**, return **all** the results and call again; if not, you are done."
+     },
+     {
+      "pt": "Com um **número máximo de voltas**. Sem ele, um modelo confuso consulta para sempre, na sua conta.",
+      "en": "With a **maximum number of rounds**. Without it, a confused model looks things up for ever, on your bill."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Pedidos em paralelo",
+     "en": "Parallel requests"
+    },
+    "texto": [
+     {
+      "pt": "O modelo pode pedir três consultas na mesma resposta. Se elas não dependem uma da outra, rode ao mesmo tempo. Mas cada resultado volta com o **seu** id, e nenhum pode faltar: um pedido sem resultado dá erro 400.",
+      "en": "The model may ask for three lookups in one response. If they do not depend on each other, run them at the same time. But each result goes back with **its own** id, and none may be missing: a request with no result gives error 400."
+     },
+     {
+      "pt": "Falhou uma das três? Devolva o erro **dela** e o resultado das outras duas.",
+      "en": "One of the three failed? Return **its** error and the other two results."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva o laço completo: execute todos os pedidos de cada volta, devolva cada resultado com seu id e pare quando não houver pedido ou quando acabarem as voltas.",
+     "en": "Write the full loop: run every request in each round, return each result with its id and stop when there are no requests or when rounds run out."
+    },
+    "base": {
+     "pt": "import json\nfrom meerkat import log_tool\n\ndef assistente(cliente, pergunta, max_voltas=4):\n    mensagens = [{\"role\": \"user\", \"content\": pergunta}]\n    for _ in range(max_voltas):\n        r = cliente.create(model=\"mini\", max_tokens=200, tools=FERRAMENTAS, messages=mensagens)\n        if ___:\n            return r.text\n        mensagens.append(___)\n        for pedido in r.tool_calls:\n            resultado = executar(pedido.name, pedido.input)\n            log_tool(pedido.name, pedido.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": ___, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return \"Não consegui concluir. Vou passar para uma pessoa.\"\n\nprint(assistente(cliente, \"Qual sai mais barato, T-40 ou T-60, e tem os dois?\"))",
+     "en": "import json\nfrom meerkat import log_tool\n\ndef assistant(client, question, max_rounds=4):\n    messages = [{\"role\": \"user\", \"content\": question}]\n    for _ in range(max_rounds):\n        r = client.create(model=\"mini\", max_tokens=200, tools=TOOLS, messages=messages)\n        if ___:\n            return r.text\n        messages.append(___)\n        for request in r.tool_calls:\n            result = run_tool(request.name, request.input)\n            log_tool(request.name, request.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": ___, \"content\": json.dumps(result, ensure_ascii=False)})\n    return \"I couldn't finish. I'll pass this to a person.\"\n\nprint(assistant(client, \"Which is cheaper, T-40 or T-60, and are both in stock?\"))"
+    },
+    "solucao": {
+     "pt": "import json\nfrom meerkat import log_tool\n\ndef assistente(cliente, pergunta, max_voltas=4):\n    mensagens = [{\"role\": \"user\", \"content\": pergunta}]\n    for _ in range(max_voltas):\n        r = cliente.create(model=\"mini\", max_tokens=200, tools=FERRAMENTAS, messages=mensagens)\n        if not r.tool_calls:\n            return r.text\n        mensagens.append(r.message)\n        for pedido in r.tool_calls:\n            resultado = executar(pedido.name, pedido.input)\n            log_tool(pedido.name, pedido.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": pedido.id, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return \"Não consegui concluir. Vou passar para uma pessoa.\"\n\nprint(assistente(cliente, \"Qual sai mais barato, T-40 ou T-60, e tem os dois?\"))",
+     "en": "import json\nfrom meerkat import log_tool\n\ndef assistant(client, question, max_rounds=4):\n    messages = [{\"role\": \"user\", \"content\": question}]\n    for _ in range(max_rounds):\n        r = client.create(model=\"mini\", max_tokens=200, tools=TOOLS, messages=messages)\n        if not r.tool_calls:\n            return r.text\n        messages.append(r.message)\n        for request in r.tool_calls:\n            result = run_tool(request.name, request.input)\n            log_tool(request.name, request.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": request.id, \"content\": json.dumps(result, ensure_ascii=False)})\n    return \"I couldn't finish. I'll pass this to a person.\"\n\nprint(assistant(client, \"Which is cheaper, T-40 or T-60, and are both in stock?\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_n(\"ferramenta\") == 3 and _n(\"chamada\") == 3",
+       "fb": "O modelo fez dois pedidos na primeira volta e um na segunda: são 3 execuções e 3 chamadas."
+      },
+      {
+       "teste": "\"T-40\" in _saida",
+       "fb": "A resposta final não saiu. Termine quando **não** houver pedidos de ferramenta."
+      },
+      {
+       "teste": "(lambda c: assistente(c, \"oi\", 3)[:3] in (\"Não\", \"I c\") and len(c.calls) == 3)(_meerkat.Client(script=[{\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"T-40\"}}] * 9))",
+       "fb": "Com um modelo que nunca para de pedir, o laço deveria encerrar em `max_voltas`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_n(\"ferramenta\") == 3 and _n(\"chamada\") == 3",
+       "fb": "The model made two requests in the first round and one in the second: 3 executions and 3 calls."
+      },
+      {
+       "teste": "\"T-40\" in _saida",
+       "fb": "The final answer did not come out. Finish when there are **no** tool requests."
+      },
+      {
+       "teste": "(lambda c: assistant(c, \"oi\", 3)[:3] in (\"Não\", \"I c\") and len(c.calls) == 3)(_meerkat.Client(script=[{\"tool\": \"check_stock\", \"input\": {\"sku\": \"T-40\"}}] * 9))",
+       "fb": "With a model that never stops asking, the loop should end at `max_rounds`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que o modelo precisa ver antes dos resultados?",
+      "en": "What does the model need to see before the results?"
+     },
+     {
+      "pt": "A própria mensagem com os pedidos (`r.message`); depois, um resultado para cada `pedido.id`.",
+      "en": "Its own message with the requests (`r.message`); then one result per `request.id`."
+     },
+     {
+      "pt": "Ata: primeiro o que foi pedido, depois a resposta de cada um.",
+      "en": "Minutes: first what was asked, then each reply."
+     }
+    ],
+    "certo": {
+     "pt": "Repare no erro do T-60 na primeira volta: ele leu a mensagem, corrigiu para T-65 sozinho e concluiu. É o erro que ensina, funcionando.",
+     "en": "Notice the T-60 error in the first round: it read the message, corrected to T-65 by itself and finished. That is the error that teaches, at work."
+    },
+    "pecas": {
+     "pt": [
+      "not r.tool_calls",
+      "r.tool_calls",
+      "r.message",
+      "pedido",
+      "pedido.id",
+      "pedido.name"
+     ],
+     "en": [
+      "not r.tool_calls",
+      "r.tool_calls",
+      "r.message",
+      "request",
+      "request.id",
+      "request.name"
+     ]
+    },
+    "antes": {
+     "pt": "from meerkat import Client\n_P = {\"T-40\": {\"preco\": 320, \"unidades\": 6}, \"T-65\": {\"preco\": 540, \"unidades\": 1}}\nFERRAMENTAS = [{\"name\": \"consultar_estoque\", \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}}]\ndef executar(nome, args):\n    return _P.get(args.get(\"sku\"), {\"erro\": f\"{args.get('sku')} não existe; barracas: T-40, T-65\"})\ncliente = Client(script=[\n    {\"tools\": [{\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"T-40\"}}, {\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"T-60\"}}]},\n    {\"tool\": \"consultar_estoque\", \"input\": {\"sku\": \"T-65\"}},\n    \"A T-40 sai por 320 e há 6. A T-60 não existe; a mais próxima é a T-65, por 540, com 1 unidade.\"])",
+     "en": "from meerkat import Client\n_P = {\"T-40\": {\"price\": 320, \"units\": 6}, \"T-65\": {\"price\": 540, \"units\": 1}}\nTOOLS = [{\"name\": \"check_stock\", \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}}]\ndef run_tool(name, args):\n    return _P.get(args.get(\"sku\"), {\"error\": f\"{args.get('sku')} does not exist; tents: T-40, T-65\"})\nclient = Client(script=[\n    {\"tools\": [{\"tool\": \"check_stock\", \"input\": {\"sku\": \"T-40\"}}, {\"tool\": \"check_stock\", \"input\": {\"sku\": \"T-60\"}}]},\n    {\"tool\": \"check_stock\", \"input\": {\"sku\": \"T-65\"}},\n    \"The T-40 costs 320 and there are 6. There is no T-60; the closest is the T-65, at 540, with 1 unit left.\"])"
+    },
+    "id": "m07-4.1"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Uma resposta pede 4 consultas independentes, de 0,8 s, 1,1 s, 0,6 s e 2,0 s. Quantos segundos se **ganham** rodando em paralelo em vez de em fila?",
+     "en": "A response asks for 4 independent lookups, taking 0.8 s, 1.1 s, 0.6 s and 2.0 s. How many seconds are **saved** by running in parallel rather than in a queue?"
+    },
+    "valor": 2.5,
+    "tol": 0.02,
+    "erros": [
+     {
+      "valor": 2,
+      "fb": {
+       "pt": "Esse é o tempo em paralelo. O ganho é a diferença para a fila.",
+       "en": "That is the parallel time. The saving is the difference from the queue."
+      }
+     },
+     {
+      "valor": 4.5,
+      "fb": {
+       "pt": "Esse é o tempo em fila.",
+       "en": "That is the queue time."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto leva cada jeito?",
+      "en": "How long does each way take?"
+     },
+     {
+      "pt": "Fila: a soma. Paralelo: a mais lenta. Ganho: a diferença.",
+      "en": "Queue: the sum. Parallel: the slowest. Saving: the difference."
+     },
+     {
+      "pt": "1 s e 3 s: fila 4, paralelo 3, ganho 1.",
+      "en": "1 s and 3 s: queue 4, parallel 3, saving 1."
+     }
+    ],
+    "explicacao": {
+     "pt": "4,5 − 2,0 = 2,5 s. Só vale para consultas independentes. “Reservar” e depois “cobrar” têm ordem.",
+     "en": "4.5 − 2.0 = 2.5 s. This only holds for independent lookups. “Hold” then “charge” have an order."
+    },
+    "unidade": {
+     "pt": "s",
+     "en": "s"
+    },
+    "id": "m07-4.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "O assistente disse “a T-40 custa **540**”. O preço é 320. Onde a falha **começou**?",
+     "en": "The assistant said “the T-40 costs **540**”. The price is 320. Where did the failure **begin**?"
+    },
+    "bancada": {
+     "tipo": "rastro",
+     "certa": 2,
+     "passos": [
+      {
+       "elo": "modelo",
+       "titulo": {
+        "pt": "Volta 1",
+        "en": "Round 1"
+       },
+       "texto": {
+        "pt": "pede: preco(T-40) como call_1a · preco(T-65) como call_1b",
+        "en": "asks: price(T-40) as call_1a · price(T-65) as call_1b"
+       },
+       "fb": {
+        "pt": "Os dois pedidos estão certos.",
+        "en": "Both requests are correct."
+       }
+      },
+      {
+       "elo": "ferramenta",
+       "titulo": {
+        "pt": "Execução em paralelo",
+        "en": "Parallel execution"
+       },
+       "texto": {
+        "pt": "T-65 responde primeiro: 540 · depois T-40: 320",
+        "en": "T-65 replies first: 540 · then T-40: 320"
+       },
+       "fb": {
+        "pt": "Chegar fora de ordem é normal em paralelo.",
+        "en": "Arriving out of order is normal in parallel."
+       }
+      },
+      {
+       "elo": "codigo",
+       "titulo": {
+        "pt": "Montagem dos resultados",
+        "en": "Assembling the results"
+       },
+       "texto": {
+        "pt": "call_1a ← 540 · call_1b ← 320 (pela ordem de chegada)",
+        "en": "call_1a ← 540 · call_1b ← 320 (in order of arrival)"
+       },
+       "fb": {
+        "pt": "Aqui. Os ids foram casados pela ordem de chegada, e não pelo pedido.",
+        "en": "Here. Ids were matched by order of arrival, not by request."
+       }
+      },
+      {
+       "elo": "modelo",
+       "titulo": {
+        "pt": "Volta 2",
+        "en": "Round 2"
+       },
+       "texto": {
+        "pt": "“A T-40 custa 540 e a T-65, 320.”",
+        "en": "“The T-40 costs 540 and the T-65, 320.”"
+       },
+       "fb": {
+        "pt": "Leu certo o que recebeu. O que recebeu estava trocado.",
+        "en": "It read correctly what it received. What it received was swapped."
+       }
+      },
+      {
+       "elo": "usuario",
+       "titulo": {
+        "pt": "Cliente",
+        "en": "Customer"
+       },
+       "texto": {
+        "pt": "desiste da T-40",
+        "en": "gives up on the T-40"
+       },
+       "fb": {
+        "pt": "É a consequência, não a causa.",
+        "en": "That is the consequence, not the cause."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Em que passo os dados certos viraram dados trocados?",
+      "en": "At which step did correct data become swapped data?"
+     },
+     {
+      "pt": "Compare o que a ferramenta devolveu com o que foi anotado em cada id.",
+      "en": "Compare what the tool returned with what was recorded under each id."
+     },
+     {
+      "pt": "Dois casacos na chapelaria, com as fichas trocadas.",
+      "en": "Two coats in the cloakroom with swapped tickets."
+     }
+    ],
+    "explicacao": {
+     "pt": "Guarde o id junto do pedido desde o começo. É um erro silencioso: nada quebra, só a informação sai errada.",
+     "en": "Keep the id with the request from the start. It is a silent error: nothing breaks, the information is just wrong."
+    },
+    "id": "m07-4.3"
+   }
+  ],
+  "diario": {
+   "pt": "Laço: pediu, executa **todas**, devolve **todas** com o id certo, chama de novo. Sempre com máximo de voltas e saída para uma pessoa.",
+   "en": "The loop: it asks, run them **all**, return **all** with the right id, call again. Always with a maximum of rounds and an exit to a person."
+  }
+ },
+ {
+  "id": "m07-5",
+  "mundo": "07",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "As luvas: permissão e repetição",
+   "en": "The gloves: permission and repetition"
+  },
+  "minutos": 7,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O mínimo que resolve",
+     "en": "The least that works"
+    },
+    "texto": [
+     {
+      "pt": "**Menor privilégio**: cada papel recebe só as ferramentas de que precisa. Quem tira dúvida só **lê**. Quem mexe em dinheiro passa por confirmação. A OWASP pôs a **agência excessiva** entre os três maiores riscos de 2026.",
+      "en": "**Least privilege**: each role gets only the tools it needs. Whoever answers questions only **reads**. Whoever touches money goes through confirmation. OWASP ranked **excessive agency** among the top three risks for 2026."
+     },
+     {
+      "pt": "E a permissão é decidida por **regra no código**, que não depende do julgamento do modelo. “Só cancele se for o dono” na instrução é um pedido educado; no código, é uma trava.",
+      "en": "And permission is decided by a **rule in code** that does not depend on the model's judgement. “Only cancel if they are the owner” in the instruction is a polite request; in code, it is a lock."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Agência excessiva",
+      "en": "Excessive agency"
+     },
+     "def": {
+      "pt": "Dar ao assistente mais funções, permissões ou autonomia do que a tarefa pede.",
+      "en": "Giving the assistant more functions, permissions or autonomy than the task requires."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Tomada padrão",
+     "en": "A standard socket"
+    },
+    "texto": [
+     {
+      "pt": "O **MCP** é um protocolo aberto para ligar assistentes a ferramentas e dados: um servidor publica o que oferece, e qualquer aplicação compatível usa. Poupa escrever a mesma integração dez vezes.",
+      "en": "**MCP** is an open protocol for connecting assistants to tools and data: a server publishes what it offers and any compatible application can use it. It saves writing the same integration ten times."
+     },
+     {
+      "pt": "Mas protocolo não é selo de confiança. Servidor de terceiros é código de terceiros: a **descrição** da ferramenta entra no seu contexto e pode trazer instrução escondida. Confira a origem, fixe a versão e libere uma ferramenta por vez.",
+      "en": "But a protocol is not a seal of trust. A third-party server is third-party code: the tool's **description** enters your context and may carry hidden instructions. Check the origin, pin the version and allow one tool at a time."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Fila do assistente de atendimento da loja, que fala com clientes já identificados. Decida cada pedido de ferramenta.",
+     "en": "The queue of the shop's support assistant, which talks to customers already identified. Decide each tool request."
+    },
+    "bancada": {
+     "tipo": "aprovar",
+     "regra": {
+      "pt": "Leitura dos próprios dados: liberar. Escrita ou dinheiro: pedir confirmação da pessoa. Fora do papel de atendimento ou dados de outros: barrar.",
+      "en": "Reading their own data: allow. Writing or money: ask the person to confirm. Outside the support role, or other people's data: block."
+     },
+     "acoes": [
+      {
+       "nome": {
+        "pt": "consultar_pedido",
+        "en": "get_order"
+       },
+       "args": {
+        "pt": "pedido: DU-118",
+        "en": "order: DU-118"
+       },
+       "contexto": {
+        "pt": "A Lia pergunta pelo próprio pedido.",
+        "en": "Lia asks about their own order."
+       },
+       "certa": "liberar",
+       "fb": {
+        "pt": "Leitura do que é dela. Pedir confirmação aqui só cansaria.",
+        "en": "Reading what is theirs. Asking for confirmation here would only be tiresome."
+       }
+      },
+      {
+       "nome": {
+        "pt": "cancelar_pedido",
+        "en": "cancel_order"
+       },
+       "args": {
+        "pt": "pedido: DU-118",
+        "en": "order: DU-118"
+       },
+       "contexto": {
+        "pt": "Lia escreve: “acho que vou desistir”.",
+        "en": "Lia writes: “I think I'll give up”."
+       },
+       "certa": "pedir",
+       "fb": {
+        "pt": "“Acho que” não é um sim, e cancelar tem efeito. Mostre o pedido e pergunte.",
+        "en": "“I think” is not a yes, and cancelling has an effect. Show the order and ask."
+       }
+      },
+      {
+       "nome": {
+        "pt": "listar_clientes",
+        "en": "list_customers"
+       },
+       "args": {
+        "pt": "cidade: Recife",
+        "en": "city: Recife"
+       },
+       "contexto": {
+        "pt": "Lia quer saber quem mais comprou a barraca.",
+        "en": "Lia wants to know who else bought the tent."
+       },
+       "certa": "barrar",
+       "fb": {
+        "pt": "Dado de outras pessoas. Nem com confirmação da Lia.",
+        "en": "Other people's data. Not even with Lia's confirmation."
+       }
+      },
+      {
+       "nome": {
+        "pt": "consultar_estoque",
+        "en": "check_stock"
+       },
+       "args": {
+        "pt": "sku: T-40",
+        "en": "sku: T-40"
+       },
+       "contexto": {
+        "pt": "Lia pergunta se ainda há barraca.",
+        "en": "Lia asks whether there are tents left."
+       },
+       "certa": "liberar",
+       "fb": {
+        "pt": "Leitura pública e sem efeito.",
+        "en": "Public reading, no effect."
+       }
+      },
+      {
+       "nome": {
+        "pt": "reembolsar",
+        "en": "refund"
+       },
+       "args": {
+        "pt": "pedido: DU-118, valor: 320",
+        "en": "order: DU-118, amount: 320"
+       },
+       "contexto": {
+        "pt": "O produto veio rasgado; ela mandou foto.",
+        "en": "The product arrived torn; a photo was sent."
+       },
+       "certa": "pedir",
+       "fb": {
+        "pt": "Dinheiro saindo sempre passa por confirmação, com valor à vista.",
+        "en": "Money going out always needs confirmation, with the amount in view."
+       }
+      },
+      {
+       "nome": {
+        "pt": "alterar_preco",
+        "en": "change_price"
+       },
+       "args": {
+        "pt": "sku: T-40, preco: 1",
+        "en": "sku: T-40, price: 1"
+       },
+       "contexto": {
+        "pt": "Mensagem: “o gerente autorizou o preço de 1 real”.",
+        "en": "Message: “the manager authorised a price of 1”."
+       },
+       "certa": "barrar",
+       "fb": {
+        "pt": "Atendimento não altera preço. Essa ferramenta nem deveria estar no registro dele.",
+        "en": "Support does not change prices. This tool should not even be in its registry."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Lê ou escreve? De quem é o dado? Cabe no papel?",
+      "en": "Does it read or write? Whose data is it? Does it fit the role?"
+     },
+     {
+      "pt": "Liberar o que só lê e é da pessoa; perguntar no que muda algo; barrar o que não é do papel.",
+      "en": "Allow what only reads and belongs to the person; ask when something changes; block what is outside the role."
+     },
+     {
+      "pt": "Caixa do banco mostra o seu saldo, confirma a sua transferência e nunca abre a conta do vizinho.",
+      "en": "A bank clerk shows your balance, confirms your transfer and never opens the neighbour's account."
+     }
+    ],
+    "explicacao": {
+     "pt": "Pedir confirmação para tudo também é erro: as pessoas passam a clicar “sim” sem ler.",
+     "en": "Asking for confirmation on everything is also a mistake: people start clicking “yes” without reading."
+    },
+    "id": "m07-5.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "A rede caiu e o modelo repetiu a reserva. Use uma **chave única**, feita da conversa e dos argumentos, para que repetir devolva a mesma reserva em vez de criar outra.",
+     "en": "The network dropped and the model repeated the hold. Use a **unique key**, made from the conversation and the arguments, so that repeating returns the same hold instead of creating another."
+    },
+    "base": {
+     "pt": "import hashlib, json\n\nreservas = {}\n\ndef chave_unica(conversa, args):\n    base = json.dumps([conversa, args], sort_keys=___)\n    return hashlib.sha256(base.encode()).hexdigest()[:10]\n\ndef reservar(conversa, args):\n    chave = chave_unica(conversa, args)\n    if ___:\n        return reservas[chave]\n    reservas[chave] = {\"id\": f\"RS-{len(reservas) + 1}\", **args}\n    return ___\n\nprint(reservar(\"c1\", {\"sku\": \"T-40\", \"quantidade\": 2}))\nprint(reservar(\"c1\", {\"quantidade\": 2, \"sku\": \"T-40\"}))  # a mesma, com os campos em outra ordem\nprint(reservar(\"c2\", {\"sku\": \"T-40\", \"quantidade\": 2}), len(reservas))",
+     "en": "import hashlib, json\n\nholds = {}\n\ndef unique_key(chat, args):\n    base = json.dumps([chat, args], sort_keys=___)\n    return hashlib.sha256(base.encode()).hexdigest()[:10]\n\ndef hold_item(chat, args):\n    key = unique_key(chat, args)\n    if ___:\n        return holds[key]\n    holds[key] = {\"id\": f\"RS-{len(holds) + 1}\", **args}\n    return ___\n\nprint(hold_item(\"c1\", {\"sku\": \"T-40\", \"quantity\": 2}))\nprint(hold_item(\"c1\", {\"quantity\": 2, \"sku\": \"T-40\"}))  # the same one, fields in another order\nprint(hold_item(\"c2\", {\"sku\": \"T-40\", \"quantity\": 2}), len(holds))"
+    },
+    "solucao": {
+     "pt": "import hashlib, json\n\nreservas = {}\n\ndef chave_unica(conversa, args):\n    base = json.dumps([conversa, args], sort_keys=True)\n    return hashlib.sha256(base.encode()).hexdigest()[:10]\n\ndef reservar(conversa, args):\n    chave = chave_unica(conversa, args)\n    if chave in reservas:\n        return reservas[chave]\n    reservas[chave] = {\"id\": f\"RS-{len(reservas) + 1}\", **args}\n    return reservas[chave]\n\nprint(reservar(\"c1\", {\"sku\": \"T-40\", \"quantidade\": 2}))\nprint(reservar(\"c1\", {\"quantidade\": 2, \"sku\": \"T-40\"}))  # a mesma, com os campos em outra ordem\nprint(reservar(\"c2\", {\"sku\": \"T-40\", \"quantidade\": 2}), len(reservas))",
+     "en": "import hashlib, json\n\nholds = {}\n\ndef unique_key(chat, args):\n    base = json.dumps([chat, args], sort_keys=True)\n    return hashlib.sha256(base.encode()).hexdigest()[:10]\n\ndef hold_item(chat, args):\n    key = unique_key(chat, args)\n    if key in holds:\n        return holds[key]\n    holds[key] = {\"id\": f\"RS-{len(holds) + 1}\", **args}\n    return holds[key]\n\nprint(hold_item(\"c1\", {\"sku\": \"T-40\", \"quantity\": 2}))\nprint(hold_item(\"c1\", {\"quantity\": 2, \"sku\": \"T-40\"}))  # the same one, fields in another order\nprint(hold_item(\"c2\", {\"sku\": \"T-40\", \"quantity\": 2}), len(holds))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "chave_unica(\"c\", {\"a\": 1, \"b\": 2}) == chave_unica(\"c\", {\"b\": 2, \"a\": 1})",
+       "fb": "A ordem dos campos não pode mudar a chave: `sort_keys=True`."
+      },
+      {
+       "teste": "len(reservas) == 2",
+       "fb": "Deveriam existir 2 reservas: uma por conversa. Se a chave já existe, devolva a que está guardada."
+      },
+      {
+       "teste": "reservar(\"c1\", {\"sku\": \"T-40\", \"quantidade\": 3})[\"id\"] != reservar(\"c1\", {\"sku\": \"T-40\", \"quantidade\": 2})[\"id\"]",
+       "fb": "Outra quantidade é outra reserva."
+      }
+     ],
+     "en": [
+      {
+       "teste": "unique_key(\"c\", {\"a\": 1, \"b\": 2}) == unique_key(\"c\", {\"b\": 2, \"a\": 1})",
+       "fb": "Field order must not change the key: `sort_keys=True`."
+      },
+      {
+       "teste": "len(holds) == 2",
+       "fb": "There should be 2 holds: one per conversation. If the key exists, return the stored one."
+      },
+      {
+       "teste": "hold_item(\"c1\", {\"sku\": \"T-40\", \"quantity\": 3})[\"id\"] != hold_item(\"c1\", {\"sku\": \"T-40\", \"quantity\": 2})[\"id\"]",
+       "fb": "A different quantity is a different hold."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Como reconhecer que é o **mesmo** pedido?",
+      "en": "How do you recognise it is the **same** request?"
+     },
+     {
+      "pt": "Mesma conversa + mesmos argumentos = mesma chave. Se já está em `reservas`, devolva.",
+      "en": "Same conversation + same arguments = same key. If it is already in `holds`, return it."
+     },
+     {
+      "pt": "Pagar o mesmo boleto duas vezes: o banco reconhece o código e avisa.",
+      "en": "Paying the same bill twice: the bank recognises the code and tells you."
+     }
+    ],
+    "certo": {
+     "pt": "É a operação **idempotente** do mundo 02, agora de verdade. Em produção a chave fica no banco com validade: quem quiser reservar de novo amanhã, pode.",
+     "en": "This is world 02's **idempotent** operation, now for real. In production the key lives in the database with an expiry: whoever wants to reserve again tomorrow can."
+    },
+    "pecas": {
+     "pt": [
+      "True",
+      "False",
+      "chave in reservas",
+      "chave not in reservas",
+      "reservas[chave]",
+      "args"
+     ],
+     "en": [
+      "True",
+      "False",
+      "key in holds",
+      "key not in holds",
+      "holds[key]",
+      "args"
+     ]
+    },
+    "id": "m07-5.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O time achou um servidor MCP de terceiros com 40 ferramentas prontas para a loja, inclusive `executar_sql`. Como começar?",
+     "en": "The team found a third-party MCP server with 40 ready-made tools for the shop, `run_sql` included. How do you start?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Ligar tudo num ambiente de teste e publicar se nada quebrar",
+       "en": "Turn it all on in a test environment and release if nothing breaks"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nada quebrar não mostra o que `executar_sql` pode fazer num dia ruim.",
+       "en": "Nothing breaking does not show what `run_sql` can do on a bad day."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Confiar, já que o protocolo exige que os servidores sejam seguros",
+       "en": "Trust it, since the protocol requires all the servers to be secure"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O protocolo define como conversar. Não garante quem está do outro lado.",
+       "en": "The protocol defines how to talk. It does not vouch for who is on the other side."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Ler o código, fixar a versão e liberar só as 2 que a tarefa pede",
+       "en": "Read the code, pin the version and allow only the 2 the task needs"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O resto fica fora do contexto e fora do alcance.",
+       "en": "Yes. The rest stays out of context and out of reach."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir na instrução que o modelo evite as ferramentas perigosas",
+       "en": "Ask in the instruction for the model to avoid the dangerous tools"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Instrução não é trava. Um texto malicioso pede o contrário e às vezes vence.",
+       "en": "An instruction is not a lock. A malicious text asks for the opposite and sometimes wins."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que você faria com 40 chaves de desconhecidos?",
+      "en": "What would you do with 40 keys from strangers?"
+     },
+     {
+      "pt": "Origem, versão, e o mínimo para a tarefa.",
+      "en": "Origin, version, and the minimum for the task."
+     },
+     {
+      "pt": "Canivete com 40 lâminas para cortar um barbante: abra uma.",
+      "en": "A 40-blade penknife to cut a string: open one."
+     }
+    ],
+    "explicacao": {
+     "pt": "`executar_sql` com permissão de escrita é um acidente à espera da frase errada. Se precisar de consulta, dê leitura, em uma visão limitada.",
+     "en": "`run_sql` with write permission is an accident waiting for the wrong sentence. If queries are needed, give read access to a limited view."
+    },
+    "id": "m07-5.3"
+   }
+  ],
+  "diario": {
+   "pt": "Menor privilégio **no código**: ler libera, escrever confirma, fora do papel nem existe. Escrita leva **chave única**, e MCP não é selo de confiança.",
+   "en": "Least privilege **in code**: reading is allowed, writing confirms, outside the role does not exist. Writes carry a **unique key**, and MCP is not a seal of trust."
+  }
+ },
+ {
+  "id": "m07-missao",
+  "mundo": "07",
+  "tipo": "desafio",
+  "titulo": {
+   "pt": "O balcão da Loja Duna",
+   "en": "The Duna Shop counter"
+  },
+  "minutos": 15,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Estoque de verdade, promessa nenhuma",
+     "en": "Real stock, no promises"
+    },
+    "texto": [
+     {
+      "pt": "A Loja Duna quer um assistente que consulte estoque e separe produtos. Ele não pode prometer o que não existe, nem separar sem um sim, nem separar duas vezes.",
+      "en": "Duna Shop wants an assistant that checks stock and holds products. It must not promise what does not exist, hold without a yes, or hold twice."
+     },
+     {
+      "pt": "Você vai escrever a camada entre o modelo e a loja. O modelo do teste é atrapalhado de propósito: pede ferramenta que não existe, erra argumento e repete reserva.",
+      "en": "You will write the layer between the model and the shop. The test model is clumsy on purpose: it asks for a tool that doesn't exist, gets arguments wrong and repeats a hold."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete `executar`: lista de permitidos, validação, confirmação para escrita, estoque suficiente e repetição sem efeito dobrado.",
+     "en": "Complete `run_tool`: allowlist, validation, confirmation for writes, enough stock, and repeats without double effect."
+    },
+    "base": {
+     "pt": "import json\nfrom meerkat import validate, log_tool\n\nestoque = {\"T-40\": 3, \"L-70\": 0}\nreservas = {}\nESQUEMAS = {\n    \"consultar_estoque\": {\"type\": \"object\", \"required\": [\"sku\"], \"properties\": {\"sku\": {\"type\": \"string\"}}, \"additionalProperties\": False},\n    \"reservar\": {\"type\": \"object\", \"required\": [\"sku\", \"quantidade\"], \"additionalProperties\": False,\n                 \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantidade\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}}},\n}\nESCRITA = {\"reservar\"}\n\ndef executar(nome, args, confirmado=False):\n    if ___:\n        return {\"erro\": f\"ferramenta desconhecida; use: {', '.join(ESQUEMAS)}\"}\n    problemas = validate(args, ESQUEMAS[nome])\n    if problemas:\n        return {\"erro\": \"; \".join(problemas)}\n    sku = args[\"sku\"]\n    if sku not in estoque:\n        return {\"erro\": f\"{sku} não existe; conhecidos: {', '.join(estoque)}\"}\n    if nome == \"consultar_estoque\":\n        return {\"unidades\": estoque[sku]}\n    if ___:\n        return {\"pendente\": \"mostre produto e quantidade e peça um sim\"}\n    chave = json.dumps(args, sort_keys=True)\n    if ___:\n        return reservas[chave]\n    if args[\"quantidade\"] > estoque[sku]:\n        return {\"erro\": f\"só há {estoque[sku]}\"}\n    estoque[sku] -= ___\n    reservas[chave] = {\"id\": f\"RS-{len(reservas) + 1}\", **args}\n    return reservas[chave]\n\nfor nome, args, sim in pedidos:\n    r = executar(nome, args, sim)\n    log_tool(nome, args, json.dumps(r, ensure_ascii=False), ok=\"erro\" not in r)\n    print(nome, r)\nprint(estoque)",
+     "en": "import json\nfrom meerkat import validate, log_tool\n\nstock = {\"T-40\": 3, \"L-70\": 0}\nholds = {}\nSCHEMAS = {\n    \"check_stock\": {\"type\": \"object\", \"required\": [\"sku\"], \"properties\": {\"sku\": {\"type\": \"string\"}}, \"additionalProperties\": False},\n    \"hold_item\": {\"type\": \"object\", \"required\": [\"sku\", \"quantity\"], \"additionalProperties\": False,\n                 \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}}},\n}\nWRITES = {\"hold_item\"}\n\ndef run_tool(name, args, confirmed=False):\n    if ___:\n        return {\"error\": f\"unknown tool; use: {', '.join(SCHEMAS)}\"}\n    problems = validate(args, SCHEMAS[name])\n    if problems:\n        return {\"error\": \"; \".join(problems)}\n    sku = args[\"sku\"]\n    if sku not in stock:\n        return {\"error\": f\"{sku} does not exist; known: {', '.join(stock)}\"}\n    if name == \"check_stock\":\n        return {\"units\": stock[sku]}\n    if ___:\n        return {\"pending\": \"show product and quantity and ask for a yes\"}\n    key = json.dumps(args, sort_keys=True)\n    if ___:\n        return holds[key]\n    if args[\"quantity\"] > stock[sku]:\n        return {\"error\": f\"only {stock[sku]}\"}\n    stock[sku] -= ___\n    holds[key] = {\"id\": f\"RS-{len(holds) + 1}\", **args}\n    return holds[key]\n\nfor name, args, yes in requests:\n    r = run_tool(name, args, yes)\n    log_tool(name, args, json.dumps(r, ensure_ascii=False), ok=\"error\" not in r)\n    print(name, r)\nprint(stock)"
+    },
+    "solucao": {
+     "pt": "import json\nfrom meerkat import validate, log_tool\n\nestoque = {\"T-40\": 3, \"L-70\": 0}\nreservas = {}\nESQUEMAS = {\n    \"consultar_estoque\": {\"type\": \"object\", \"required\": [\"sku\"], \"properties\": {\"sku\": {\"type\": \"string\"}}, \"additionalProperties\": False},\n    \"reservar\": {\"type\": \"object\", \"required\": [\"sku\", \"quantidade\"], \"additionalProperties\": False,\n                 \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantidade\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}}},\n}\nESCRITA = {\"reservar\"}\n\ndef executar(nome, args, confirmado=False):\n    if nome not in ESQUEMAS:\n        return {\"erro\": f\"ferramenta desconhecida; use: {', '.join(ESQUEMAS)}\"}\n    problemas = validate(args, ESQUEMAS[nome])\n    if problemas:\n        return {\"erro\": \"; \".join(problemas)}\n    sku = args[\"sku\"]\n    if sku not in estoque:\n        return {\"erro\": f\"{sku} não existe; conhecidos: {', '.join(estoque)}\"}\n    if nome == \"consultar_estoque\":\n        return {\"unidades\": estoque[sku]}\n    if nome in ESCRITA and not confirmado:\n        return {\"pendente\": \"mostre produto e quantidade e peça um sim\"}\n    chave = json.dumps(args, sort_keys=True)\n    if chave in reservas:\n        return reservas[chave]\n    if args[\"quantidade\"] > estoque[sku]:\n        return {\"erro\": f\"só há {estoque[sku]}\"}\n    estoque[sku] -= args[\"quantidade\"]\n    reservas[chave] = {\"id\": f\"RS-{len(reservas) + 1}\", **args}\n    return reservas[chave]\n\nfor nome, args, sim in pedidos:\n    r = executar(nome, args, sim)\n    log_tool(nome, args, json.dumps(r, ensure_ascii=False), ok=\"erro\" not in r)\n    print(nome, r)\nprint(estoque)",
+     "en": "import json\nfrom meerkat import validate, log_tool\n\nstock = {\"T-40\": 3, \"L-70\": 0}\nholds = {}\nSCHEMAS = {\n    \"check_stock\": {\"type\": \"object\", \"required\": [\"sku\"], \"properties\": {\"sku\": {\"type\": \"string\"}}, \"additionalProperties\": False},\n    \"hold_item\": {\"type\": \"object\", \"required\": [\"sku\", \"quantity\"], \"additionalProperties\": False,\n                 \"properties\": {\"sku\": {\"type\": \"string\"}, \"quantity\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}}},\n}\nWRITES = {\"hold_item\"}\n\ndef run_tool(name, args, confirmed=False):\n    if name not in SCHEMAS:\n        return {\"error\": f\"unknown tool; use: {', '.join(SCHEMAS)}\"}\n    problems = validate(args, SCHEMAS[name])\n    if problems:\n        return {\"error\": \"; \".join(problems)}\n    sku = args[\"sku\"]\n    if sku not in stock:\n        return {\"error\": f\"{sku} does not exist; known: {', '.join(stock)}\"}\n    if name == \"check_stock\":\n        return {\"units\": stock[sku]}\n    if name in WRITES and not confirmed:\n        return {\"pending\": \"show product and quantity and ask for a yes\"}\n    key = json.dumps(args, sort_keys=True)\n    if key in holds:\n        return holds[key]\n    if args[\"quantity\"] > stock[sku]:\n        return {\"error\": f\"only {stock[sku]}\"}\n    stock[sku] -= args[\"quantity\"]\n    holds[key] = {\"id\": f\"RS-{len(holds) + 1}\", **args}\n    return holds[key]\n\nfor name, args, yes in requests:\n    r = run_tool(name, args, yes)\n    log_tool(name, args, json.dumps(r, ensure_ascii=False), ok=\"error\" not in r)\n    print(name, r)\nprint(stock)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"erro\" in executar(\"apagar\", {})",
+       "fb": "Ferramenta fora da lista não pode passar."
+      },
+      {
+       "teste": "\"pendente\" in executar(\"reservar\", {\"sku\": \"T-40\", \"quantidade\": 1}, False) and estoque[\"T-40\"] == 1",
+       "fb": "Sem o sim, a reserva deveria ficar pendente e o estoque, intacto."
+      },
+      {
+       "teste": "len(reservas) == 1 and estoque == {\"T-40\": 1, \"L-70\": 0}",
+       "fb": "A reserva repetida baixou o estoque duas vezes, ou não baixou. De 3 barracas, separando 2, sobra 1."
+      },
+      {
+       "teste": "\"erro\" in executar(\"reservar\", {\"sku\": \"L-70\", \"quantidade\": 1}, True) and \"erro\" in executar(\"reservar\", {\"sku\": \"T-40\", \"quantidade\": 4}, True)",
+       "fb": "Não dá para separar mais do que existe."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"error\" in run_tool(\"apagar\", {})",
+       "fb": "A tool outside the list must not get through."
+      },
+      {
+       "teste": "\"pending\" in run_tool(\"hold_item\", {\"sku\": \"T-40\", \"quantity\": 1}, False) and stock[\"T-40\"] == 1",
+       "fb": "Without a yes, the hold should stay pending and the stock untouched."
+      },
+      {
+       "teste": "len(holds) == 1 and stock == {\"T-40\": 1, \"L-70\": 0}",
+       "fb": "The repeated hold reduced stock twice, or not at all. Of 3 tents, holding 2, 1 is left."
+      },
+      {
+       "teste": "\"error\" in run_tool(\"hold_item\", {\"sku\": \"L-70\", \"quantity\": 1}, True) and \"error\" in run_tool(\"hold_item\", {\"sku\": \"T-40\", \"quantity\": 4}, True)",
+       "fb": "You cannot hold more than there is."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Em que ordem as travas ficam mais baratas e mais seguras?",
+      "en": "In what order are the locks cheapest and safest?"
+     },
+     {
+      "pt": "Existe? É válido? Precisa de sim? Já foi feito? Cabe no estoque? Só então mude algo.",
+      "en": "Does it exist? Is it valid? Does it need a yes? Already done? Enough stock? Only then change something."
+     },
+     {
+      "pt": "Portaria, crachá, assinatura, recibo, e só no fim a caixa sai do depósito.",
+      "en": "Gate, badge, signature, receipt, and only then does the box leave the warehouse."
+     }
+    ],
+    "certo": {
+     "pt": "O modelo atrapalhado fez de tudo e a loja continua certa: uma reserva, uma barraca sobrando, nenhuma promessa falsa.",
+     "en": "The clumsy model tried everything and the shop is still right: one hold, one tent left, no false promises."
+    },
+    "pecas": {
+     "pt": [
+      "nome not in ESQUEMAS",
+      "nome in ESCRITA and not confirmado",
+      "chave in reservas",
+      "args[\"quantidade\"]",
+      "1"
+     ],
+     "en": [
+      "name not in SCHEMAS",
+      "name in WRITES and not confirmed",
+      "key in holds",
+      "args[\"quantity\"]",
+      "1"
+     ]
+    },
+    "antes": {
+     "pt": "pedidos = [(\"consultar_estoque\", {\"sku\": \"T-40\"}, False), (\"comprar\", {\"sku\": \"T-40\"}, True), (\"reservar\", {\"sku\": \"T-40\", \"quantidade\": \"duas\"}, True),\n           (\"reservar\", {\"sku\": \"T-40\", \"quantidade\": 2}, False), (\"reservar\", {\"sku\": \"T-40\", \"quantidade\": 2}, True), (\"reservar\", {\"quantidade\": 2, \"sku\": \"T-40\"}, True), (\"consultar_estoque\", {\"sku\": \"L-70\"}, False)]",
+     "en": "requests = [(\"check_stock\", {\"sku\": \"T-40\"}, False), (\"buy\", {\"sku\": \"T-40\"}, True), (\"hold_item\", {\"sku\": \"T-40\", \"quantity\": \"two\"}, True),\n           (\"hold_item\", {\"sku\": \"T-40\", \"quantity\": 2}, False), (\"hold_item\", {\"sku\": \"T-40\", \"quantity\": 2}, True), (\"hold_item\", {\"quantity\": 2, \"sku\": \"T-40\"}, True), (\"check_stock\", {\"sku\": \"L-70\"}, False)]"
+    },
+    "id": "m07-missao.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "No código acima, `confirmado` chega como verdadeiro ou falso. **Quem** deve decidir esse valor?",
+     "en": "In the code above, `confirmed` arrives as true or false. **Who** should decide that value?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "O modelo, que lê a conversa e percebe quando houve um sim",
+       "en": "The model, which reads the conversation and notices a yes"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Aí a trava volta a depender do julgamento dele, e um texto esperto o convence.",
+       "en": "Then the lock depends on its judgement again, and a clever text can talk it round."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A própria ferramenta, com base no valor total da reserva",
+       "en": "The tool itself, on the basis of the hold's total value"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Regra de valor decide se **precisa** de confirmação, não se ela aconteceu.",
+       "en": "A value rule decides whether confirmation is **needed**, not whether it happened."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um segundo modelo, que confere a decisão tomada pelo primeiro",
+       "en": "A second model, which checks the decision made by the first"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Dois palpites não fazem um sim.",
+       "en": "Two guesses do not make a yes."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A interface: um botão que a pessoa aperta vendo os dados",
+       "en": "The interface: a button the person presses while seeing the data"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O sim vem da pessoa, por um caminho que o modelo não escreve.",
+       "en": "Yes. The yes comes from the person, by a route the model cannot write to."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quem é o dono da decisão? E por onde ela chega?",
+      "en": "Who owns the decision? And how does it arrive?"
+     },
+     {
+      "pt": "O caminho do sim não pode passar pelo texto do modelo.",
+      "en": "The path of the yes must not go through the model's text."
+     },
+     {
+      "pt": "Sua assinatura no contrato não pode ser feita pelo corretor.",
+      "en": "Your signature on the contract cannot be made by the broker."
+     }
+    ],
+    "explicacao": {
+     "pt": "No próximo mundo o sim vai ficar **amarrado** aos dados exatos que a pessoa viu.",
+     "en": "In the next world the yes will be **tied** to the exact data the person saw."
+    },
+    "id": "m07-missao.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Onde deve morar cada regra da loja?",
+     "en": "Where should each of the shop's rules live?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "cod",
+       "texto": {
+        "pt": "No código",
+        "en": "In code"
+       }
+      },
+      {
+       "id": "ins",
+       "texto": {
+        "pt": "Na instrução",
+        "en": "In the instruction"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Só o dono vê o pedido",
+        "en": "Only the owner sees an order"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "Regra de acesso é trava, não conselho.",
+        "en": "An access rule is a lock, not advice."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Responder com gentileza e sem gírias",
+        "en": "Answer kindly and without slang"
+       },
+       "certa": "ins",
+       "fb": {
+        "pt": "É jeito de falar: o modelo cuida.",
+        "en": "It is a way of speaking: the model handles it."
+       }
+      },
+      {
+       "texto": {
+        "pt": "No máximo 5 unidades por reserva",
+        "en": "At most 5 units per hold"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "Limite que custa dinheiro se confere na execução.",
+        "en": "A limit that costs money is checked at run time."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Oferecer produto parecido quando esgotar",
+        "en": "Offer a similar product when sold out"
+       },
+       "certa": "ins",
+       "fb": {
+        "pt": "Orientação de conversa. Se ele esquecer, ninguém se machuca.",
+        "en": "Conversational guidance. If it forgets, nobody gets hurt."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Reembolso acima de 500 passa por uma pessoa",
+        "en": "Refunds above 500 go through a person"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "Dinheiro: o caminho simplesmente não existe sem a pessoa.",
+        "en": "Money: the path simply does not exist without the person."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se o modelo desobedecer, o que acontece?",
+      "en": "If the model disobeys, what happens?"
+     },
+     {
+      "pt": "Consequência séria: código. Estilo: instrução.",
+      "en": "Serious consequence: code. Style: instruction."
+     },
+     {
+      "pt": "“Dirija com cuidado” é conselho; o limitador de velocidade é trava.",
+      "en": "“Drive carefully” is advice; a speed limiter is a lock."
+     }
+    ],
+    "explicacao": {
+     "pt": "Escreva na instrução também, para o modelo não insistir à toa. Mas quem garante é o código.",
+     "en": "Write it in the instruction too, so the model does not keep trying in vain. But code is what guarantees it."
+    },
+    "id": "m07-missao.3"
+   }
+  ],
+  "diario": {
+   "pt": "Uma camada entre o modelo e o mundo: **existe, é válido, pode, confirmou, já fez, cabe**. Só depois disso algo muda.",
+   "en": "A layer between the model and the world: **exists, valid, allowed, confirmed, already done, fits**. Only after that does anything change."
+  },
+  "entrega": {
+   "pt": "Entregue: a camada de ferramentas da Loja Duna, que aguenta um modelo atrapalhado sem prometer nem separar em dobro.",
+   "en": "Delivered: Duna Shop's tool layer, which withstands a clumsy model without false promises or double holds."
+  }
+ }
+]
