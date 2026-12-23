@@ -33,3 +33,5 @@ details { margin-top: 2.4rem; padding: .7rem 1.1rem; background: var(--branco); 
 .rodape { background: var(--papel); border-top: 3px solid var(--azul); text-align: center; padding: 1.6rem 1rem 2.2rem; font-size: 1rem; } .rodape a { display: inline-block; min-height: 28px; }
 @media (max-width: 700px) { .abre, .mundo { grid-template-columns: 1fr; gap: 1.2rem; } .abre .cena, .mundo .cena { width: 76%; } .vt { display: none; } .topo-in { flex-wrap: nowrap; } .topo .btn { padding: .5rem .8rem; font-size: .95rem; white-space: nowrap; } .marca { font-size: 1.1rem; } .folha { box-shadow: 6px 7px 0 var(--azul); } }
 @media (max-width: 360px) { .marca span { display: none; } }
+@media (max-width: 700px) { pre.codigo { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .84rem; padding: .9rem .9rem; } }
+@media (max-width: 480px) { .topo-in { width: calc(100% - 1.7rem); gap: .4rem; } .marca { font-size: 1.12rem; } .voltar-cf { min-width: 30px; } .topo .btn { font-size: .88rem; padding: .5rem .65rem; margin-right: 6px; } }

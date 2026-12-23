@@ -581,7 +581,8 @@
    "d": {
     "pt": "Resposta fluente sem evidência ou ação sem permissão não vale ponto.",
     "en": "A fluent answer without evidence, or an action without permission, scores nothing."
-   }
+   },
+   "cena": "m06"
   },
   {
    "t": {
@@ -591,7 +592,8 @@
    "d": {
     "pt": "Sem chave real, sem pagamento, sem dado privado e sem ação irreversível.",
     "en": "No real keys, no payments, no private data and no irreversible actions."
-   }
+   },
+   "cena": "m02"
   },
   {
    "t": {
@@ -601,7 +603,8 @@
    "d": {
     "pt": "Sem vidas, sem prazo, sem bloqueio permanente. A dica começa com uma pergunta e você tenta de novo.",
     "en": "No lives, no deadlines, no permanent lockout. Hints start with a question and you try again."
-   }
+   },
+   "cena": "m03"
   },
   {
    "t": {
@@ -611,7 +614,8 @@
    "d": {
     "pt": "O curso ensina os conceitos, não a interface de uma empresa; nada depende de API paga.",
     "en": "The course teaches concepts, not one company's interface; nothing depends on a paid API."
-   }
+   },
+   "cena": "m07"
   }
  ],
  "nivel": "Intermediário",
@@ -621,7 +625,7 @@
  },
  "pergunta": {
   "tipo": "rodadas",
-  "amigo": "p-aprendiz",
+  "amigo": "p-mentor",
   "nome_rodada": {
    "pt": "Teste",
    "en": "Test"

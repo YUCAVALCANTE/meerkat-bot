@@ -54,6 +54,8 @@
       d.hidden = !ativo;
       if (ativo && !parado()) { d.classList.remove('entra'); void d.offsetWidth; d.classList.add('entra'); }
     });
+    var cena = document.querySelector('[data-placa-cena]');
+    if (cena) cena.src = '../img/cenas/m' + (n < 10 ? '0' : '') + n + '.webp';
     if (balao) balao.textContent = (n < 10 ? '0' : '') + n;
     if (placa && !parado()) { placa.classList.remove('troca'); void placa.offsetWidth; placa.classList.add('troca'); }
     posicionar();

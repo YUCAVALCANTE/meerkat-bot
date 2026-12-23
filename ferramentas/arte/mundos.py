@@ -165,7 +165,7 @@ def m04(k="c4"):
 
 # ---------- 05 Toca: câmaras com coisas parecidas perto umas das outras; o faro acha a mais próxima ----------
 def m05(k="c5"):
-    s = camada(k, ci(92, 40, 34, AREIA), 0, 0) + arvore(k, 440, 96, 92)
+    s = camada(k, ci(92, 40, 34, AREIA), 0, 0) + arvore(k, 440, 92, 74)
     s += camada(k, f(f"M-6 92 C120 84 260 98 380 90 C460 86 520 92 {W + 6} 88 V{H + 6} H-6Z", "#c9793f"), 0, 0, 1, "normal")
     s += camada(k, retic(k, f"M-6 300 C160 280 360 310 {W + 6} 290 V{H + 6} H-6Z", op=.28)) + chave(k, t(f"M-6 92 C120 84 260 98 380 90 C460 86 520 92 {W + 6} 88", w=2.6))
     vao = "".join(f(d, "#4a2c33") for d in ("M236 84 C240 130 226 156 214 178 L262 184 C276 156 284 130 282 86Z",

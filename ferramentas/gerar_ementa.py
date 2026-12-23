@@ -16,7 +16,17 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 S = json.loads((RAIZ / "ementa" / "fonte" / "site.json").read_text(encoding="utf-8"))
 ARTE = RAIZ / "ementa" / "fonte" / "arte"
-arte = lambda nome: (ARTE / f"{nome}.svg").read_text(encoding="utf-8").strip()
+BICHOS = {"p-meerkat": ("meerkat", 552, 684), "p-aprendiz": ("tico", 600, 576), "p-mentor": ("ocre", 624, 696)}
+
+
+def arte(nome):
+    """Os personagens são os mesmos do jogo (img/bichos); o resto é SVG em ementa/fonte/arte."""
+    if nome in BICHOS:
+        f, w, h = BICHOS[nome]
+        return f'<img src="../img/bichos/{f}.webp" alt="" width="{w}" height="{h}" loading="lazy">'
+    return (ARTE / f"{nome}.svg").read_text(encoding="utf-8").strip()
+
+
 C = json.loads((RAIZ / "ementa" / "fonte" / "cenario.json").read_text(encoding="utf-8"))
 ICONES = json.loads((RAIZ / "ementa" / "fonte" / "icones.json").read_text(encoding="utf-8"))
 junto = lambda s: re.sub(r"R\$ (?=\d)", "R$\u00a0", str(s))  # o valor não se separa do R$ na quebra de linha
@@ -54,7 +64,7 @@ linha = S["linha"]
 
 def divisor(cls=""):
     """Borda de cima de uma faixa, com a forma do cenário do jogo (ondas, colinas, circuito...)."""
-    return f'<svg class="divisor {cls}" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="{C["divisor"]}"/></svg>'
+    return f'<svg class="divisor {cls}" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="d-tinta" d="{C["divisor"]}"/><path d="{C["divisor"]}"/></svg>'
 
 
 # ---------- cena do topo no celular: recorte {x, y, w, h} (em unidades do desenho, 1440 x 860) em volta do mascote ----------
@@ -157,7 +167,7 @@ mapa_html = f'''
           </ol>
         </div>
         <div class="placa" id="placa" aria-live="polite">
-          <div class="placa-guia" aria-hidden="true"><div class="guia">{arte(GUIA)}</div><p class="balao"><span data-balao>01</span> / {n_mundos:02d}</p></div>
+          <div class="placa-guia" aria-hidden="true"><div class="guia"><img src="../img/cenas/m01.webp" alt="" width="960" height="720" loading="lazy" data-placa-cena></div><p class="balao"><span data-balao>01</span> / {n_mundos:02d}</p></div>
           {det_html}
           <div class="placa-nav">
             <button type="button" class="btn" data-passo="-1">{T(L("← Anterior", "← Previous"))}</button>
@@ -256,6 +266,7 @@ def pergunta_rodadas():
             <ul class="pg-ops">{"".join(pg_opcao(o) for o in x["opcoes"])}
             </ul>
             <button type="button" class="btn primario" data-segue hidden>{T(L("Continuar", "Continue"))}</button>
+            <div class="pg-aprendiz" aria-hidden="true">{arte("p-aprendiz")}</div>
           </div>
         </div>''' for k, x in enumerate(PG["rodadas"], 1))
     return pg_moldura("pg-rodadas", f'''
@@ -350,7 +361,7 @@ rub_html = "".join(rub_li(k, r) for k, r in enumerate(S["rubrica"], 1))
 NOTA = S.get("rubrica_nota", L("Domínio pede 80% ou mais na rubrica, com todos os critérios essenciais. XP não compensa erro crítico. Quem conclui recebe certificado de curso livre.", "Mastery takes 80% or more on the rubric, with every essential criterion met. XP never makes up for a critical mistake. Finishing earns a free-course certificate."))
 
 chips_html = "".join(T(x, "li") for x in S["mvp"]["itens"])
-princ_html = "".join(f'<li class="revela"><span class="pr-n" aria-hidden="true">{k:02d}</span>{T(p["t"], "b")}{T(p["d"], "span")}</li>' for k, p in enumerate(S["principios"], 1))
+princ_html = "".join(f'<li class="revela"><img class="pr-cena" src="../img/cenas/{p["cena"]}.webp" alt="" width="960" height="720" loading="lazy"><span class="pr-n" aria-hidden="true">{k:02d}</span>{T(p["t"], "b")}{T(p["d"], "span")}</li>' for k, p in enumerate(S["principios"], 1))
 
 course = {
     "@context": "https://schema.org", "@type": "Course", "name": S["seo"]["titulo"]["pt"],
@@ -410,7 +421,7 @@ pagina = f'''<!doctype html>
 
 <main id="principal">
   <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte{" com-recorte" if cel else ""}"{cena_attr}>{arte("cena")}</div>
+    <div class="cena-arte{" com-recorte" if cel else ""}"{cena_attr}><picture><source media="(max-width: 880px)" srcset="../img/cenas/vigia-cel.webp" width="900" height="900"><img src="../img/cenas/vigia.webp" alt="" width="1920" height="1147" fetchpriority="high"></picture></div>
     <div class="wrap cena-in">
       <div class="hero-txt">
         <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / {T(S["hero"]["kicker"])}</p>

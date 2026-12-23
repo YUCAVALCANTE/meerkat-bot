@@ -98,6 +98,19 @@ def main():
         else:
             (im.convert("RGB") if d.name in ("og.png", "apple-touch-icon.png", "icone-maskable-512.png") else im).quantize(128 if d.name != "og.png" else 256).save(d)
         print(f"{d.relative_to(RAIZ)}  {im.width}x{im.height}  {d.stat().st_size // 1024} KB")
+    if quer("vigia"):
+        vigia()
+
+
+def vigia():
+    """A cena do topo da ementa: a capa já impressa, com o suricato em cima do cupinzeiro."""
+    bicho = Image.open(RAIZ / "img/bichos/meerkat.webp").convert("RGBA")
+    # capa, saída, topo do cupinzeiro, altura do suricato e meio dos pés (em pontos da capa)
+    for capa, saida, topo, alto, meio in (("capa", "vigia", 726, 470, 1518), ("capa-cel", "vigia-cel", 568, 400, 558)):
+        fundo = Image.open(RAIZ / f"img/cenas/{capa}.webp").convert("RGBA")
+        escala = alto / bicho.height
+        fundo.alpha_composite(bicho.resize((round(bicho.width * escala), alto), Image.LANCZOS), (round(meio - 228 * escala), round(topo - 677 * escala)))
+        fundo.convert("RGB").save(RAIZ / f"img/cenas/{saida}.webp", quality=86, method=6)
 
 
 if __name__ == "__main__":

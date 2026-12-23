@@ -70,3 +70,32 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 .btn, .btn.primario, .status, .chips li { border-radius: 5px 12px 4px 9px / 10px 4px 11px 5px; }
 .btn.primario { box-shadow: 5px 6px 0 #25284a; } .btn.contorno { box-shadow: inset 0 0 0 3px #25284a; background: #faf3e3; color: #25284a; }
 .r-barra i, .k-barra i { background: #b8452f; border-radius: 0; } .r-barra, .k-barra { border-radius: 0; }
+
+/* a cena e os bichos são os mesmos do jogo */
+.cena-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 100%; display: block; }
+.divisor .d-tinta { fill: #25284a; transform: translateY(-9px); }
+.guia > img, .pg-guia > img, .pg-amigo > img, .rodape-guia > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pg-guia > img { height: auto; transform: scaleX(-1); margin-bottom: -1px; }
+.placa.placa .guia, .placa-embaixo .guia { width: 190px; height: auto; border: 3px solid #25284a; box-shadow: 5px 5px 0 #e7b45a; background: none; box-sizing: border-box; }
+.pers li .p-rosto img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%; }
+/* missão: o aprendiz espera a decisão embaixo das respostas */
+.pg-rodada { align-items: stretch; } .pg-escolha { display: flex; flex-direction: column; align-items: stretch; } .pg-escolha .btn { align-self: flex-start; }
+.pg-aprendiz { margin: auto 0 0; padding-top: 26px; border-bottom: 4px solid #25284a; } .pg-aprendiz img { width: 190px; height: auto; display: block; margin: 0 6% -5px auto; }
+/* barras impressas: tinta por cima da retícula, com a borda da chave */
+.r-barra { height: 22px; border: 2px solid #25284a; background: radial-gradient(circle, rgba(37, 40, 74, .3) 1.1px, transparent 1.4px) 0 0 / 6px 6px, #faf3e3; }
+.r-barra i { background: radial-gradient(circle, rgba(37, 40, 74, .55) 1.3px, transparent 1.6px) 0 0 / 6px 6px, #e0553c; border-right: 2px solid #25284a; box-sizing: border-box; }
+.rubrica li:nth-child(2) .r-barra i { background-color: #e7b45a; } .rubrica li:nth-child(3) .r-barra i { background-color: #2b8c84; } .rubrica li:nth-child(4) .r-barra i { background-color: #f0a0a8; }
+/* princípios: quatro provas da oficina */
+.princ { gap: 34px 28px; } .princ li { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-content: start; align-items: center; } .princ li > span:last-child, .pr-cena { grid-column: 1 / -1; }
+.pr-cena { width: calc(100% - 6px); height: auto; box-sizing: border-box; border: 3px solid #25284a; box-shadow: 6px 6px 0 #e7b45a; margin-bottom: 14px; display: block; } .princ li:nth-child(2) .pr-cena { box-shadow: 6px 6px 0 #f0a0a8; } .princ li:nth-child(3) .pr-cena { box-shadow: 6px 6px 0 #2b8c84; } .princ li:nth-child(4) .pr-cena { box-shadow: 6px 6px 0 #e0553c; }
+@media (max-width: 880px) {
+  .cena-arte { aspect-ratio: 1; border-bottom: 4px solid #25284a; } .hero-txt { margin-top: 28px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
+  .pg-aprendiz img { width: 150px; }
+}
+@media (max-width: 520px) { .princ { grid-template-columns: 1fr; } .pr-cena { margin-bottom: 10px; } }
+/* Dona Ocre pousada na borda do cupinzeiro, com a cauda na frente */
+.pers li:nth-child(3) .p-rosto { background: linear-gradient(transparent 0 72%, #25284a 72% 73%, #e0553c 73%), radial-gradient(circle at 50% 42%, #f7dfb0 0 118px, transparent 119px), #6db5a8; }
+@media (max-width: 880px) { .cena .hero-txt { margin-top: 30px; } .divisor { width: 260%; } .rubrica li { grid-template-columns: 9.6em 1fr 2.6em; } }
+.pg-amigo { background: linear-gradient(transparent 0 70%, #25284a 70% 72%, #e0553c 72%), #6db5a8; }
+main, .rodape { overflow-x: clip; }
