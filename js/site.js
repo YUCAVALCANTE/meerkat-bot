@@ -127,7 +127,8 @@
         b.addEventListener('click', function () {
           if (r.dataset.feita) return;
           b.querySelector('.pg-porque').hidden = false;
-          if (b.dataset.certa === '1') dizer(reacao.certoPt, reacao.certoEn, b.dataset.dizPt, b.dataset.dizEn);
+          if (b.dataset.certa === '1' && k === rodadas.length - 1) dizer(reacao.acabouPt, reacao.acabouEn, b.dataset.dizPt, b.dataset.dizEn);
+          else if (b.dataset.certa === '1') dizer(reacao.certoPt, reacao.certoEn, b.dataset.dizPt, b.dataset.dizEn);
           else dizer(reacao.erradoPt, reacao.erradoEn, b.dataset.dizPt, b.dataset.dizEn);
           if (b.dataset.certa !== '1') { b.setAttribute('aria-disabled', 'true'); return; }
           r.dataset.feita = '1';
