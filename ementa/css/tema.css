@@ -1,3 +1,8 @@
+@font-face { font-family: 'Archivo Black'; font-weight: 400; src: url(../../fontes/archivo-black-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url(../../fontes/work-sans-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Work Sans'; font-weight: 700; src: url(../../fontes/work-sans-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url(../../fontes/jetbrains-mono-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 600 700; src: url(../../fontes/jetbrains-mono-latin-700-normal.woff2) format('woff2'); font-display: swap; }
 /* Meerkat.bot · cartaz em serigrafia: cinco tintas chapadas (modelo, memória, busca, ferramentas, avaliação)
    Papel #f2e7d0, coral #b8452f, verde #1f6e68, tinta-chave #25284a (GDD: serigrafia em camadas). */
 :root {

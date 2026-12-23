@@ -1,4 +1,4 @@
-// Raccoon.ml: revisão espaçada e meta semanal.
+// Meerkat.bot: revisão espaçada e meta semanal.
 // As perguntas saem das lições já concluídas (as de escolha e as de número; as bancadas ficam nas próprias lições).
 // Caixas de Leitner: acertar empurra a pergunta para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta.
 import { t, tx, L } from './i18n.js';
@@ -76,11 +76,11 @@ export function folhetoRevisao(C) {
     const n = Math.min(dev.length, POR_SESSAO);
     corpo = [h('p', {}, h('b', {}, L(`${n} ${n === 1 ? 'pergunta' : 'perguntas'} para hoje.`, `${n} ${n === 1 ? 'question' : 'questions'} for today.`)), ' ',
       L('Lembrar depois de alguns dias é o que faz a ideia ficar.', 'Remembering after a few days is what makes an idea stick.')),
-    h('a', { class: 'btn primario', href: '#/revisao' }, L('Começar a revisão', 'Start the review'))];
+    h('a', { class: 'seta-link', href: '#/revisao' }, L('Começar a revisão', 'Start the review'))];
   } else if (disp.length) {
     const em = proximaRevisaoEm(C);
     corpo = [h('p', {}, em > 0 ? L(`Nada vence hoje. A próxima pergunta volta em ${em} ${em === 1 ? 'dia' : 'dias'}.`, `Nothing is due today. The next question comes back in ${em} ${em === 1 ? 'day' : 'days'}.`) : L('Nada vence hoje.', 'Nothing is due today.')),
-      h('a', { class: 'btn alt mini', href: '#/revisao' }, L('Treinar mesmo assim', 'Practise anyway'))];
+      h('a', { class: 'seta-link', href: '#/revisao' }, L('Treinar mesmo assim', 'Practise anyway'))];
   } else {
     corpo = [h('p', {}, L('Conclua uma lição: as perguntas dela voltam aqui a partir de amanhã, em intervalos cada vez maiores.', 'Complete a lesson: its questions come back here from tomorrow, at growing intervals.'))];
   }
@@ -106,7 +106,7 @@ export function telaRevisao(C, raiz, { aoSair }) {
   };
   let acertos = 0;
   return abrirLicao(def, raiz, {
-    C, lugar: 'm12', mundo: tx(def.titulo), aoSair,
+    C, lugar: 'm09', mundo: tx(def.titulo), aoSair,
     revisao: {
       aoResponder: (ex, ok) => { if (ok) acertos++; if (!treino) E.responderRevisao(ex._item, ok); },
       aoFim: ({ palco, botao, perguntas }) => {

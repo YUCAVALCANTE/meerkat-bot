@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Saída estruturada: JSON Schema com modelos de linguagem · Meerkat.bot</title>
+<meta name="description" content="Como pedir JSON confiável a uma IA: enum, campos nulos, additionalProperties e o erro que cria alucinação.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/saida-estruturada-json-schema-llm/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/saida-estruturada-json-schema-llm/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Saída estruturada: JSON Schema com modelos de linguagem · Meerkat.bot">
+<meta property="og:description" content="Como pedir JSON confiável a uma IA: enum, campos nulos, additionalProperties e o erro que cria alucinação.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/saida-estruturada-json-schema-llm/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Saída estruturada: JSON Schema com modelos de linguagem","description":"Como pedir JSON confiável a uma IA: enum, campos nulos, additionalProperties e o erro que cria alucinação.","url":"https://yucavalcante.com/meerkat-bot/aulas/saida-estruturada-json-schema-llm/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Esquema JSON"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Saída estruturada","item":"https://yucavalcante.com/meerkat-bot/aulas/saida-estruturada-json-schema-llm/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m03-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 03</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 03 · A instrução que vira contrato</p>
+      <h1>Saída estruturada: JSON Schema com modelos de linguagem</h1>
+      <p class="lead">Como pedir JSON confiável a uma IA: enum, campos nulos, additionalProperties e o erro que cria alucinação.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m03.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O programa não lê prosa</h3>
+      <p>Se a resposta vai para outro programa, peça <strong>JSON</strong> com um <strong>esquema</strong>: quais campos, de que tipo, quais valores são aceitos. Muitas APIs prendem a geração ao esquema: a forma sai certa <strong>se a resposta terminou</strong>. Corte por <code>max_tokens</code> e recusa ainda quebram o JSON, e nem todo fornecedor aplica limites como <code>minimum</code>. Então confira o motivo da parada e valide.</p>
+      <p>Repare: a <strong>forma</strong>. Um JSON perfeito pode dizer que hoje são 31 de fevereiro.</p>
+      <h3>O campo que obriga a mentir</h3>
+      <p>Se <code>telefone</code> é obrigatório e do tipo texto, e o recado não traz telefone, o que o modelo põe lá? Alguma coisa. Você <strong>desenhou</strong> a alucinação.</p>
+      <p>Aceite <code>null</code> quando a informação pode faltar, e use <code>enum</code> com uma opção “outro” quando a lista pode não cobrir tudo.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Esquema JSON</dt><dd>Descrição dos campos, tipos e valores aceitos de um JSON, que um programa consegue conferir.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Complete o esquema da ficha: <code>categoria</code> só aceita quatro valores, e <code>unidade</code> pode ser texto <strong>ou</strong> vazia (<code>null</code>). Nenhum campo a mais.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import validate
+
+esquema = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;categoria&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;agua&quot;, &quot;barulho&quot;, &quot;elevador&quot;, &quot;outro&quot;]},
+        &quot;unidade&quot;: {&quot;type&quot;: [&quot;string&quot;, &quot;null&quot;]},
+    },
+    &quot;required&quot;: [&quot;categoria&quot;, &quot;unidade&quot;],
+    &quot;additionalProperties&quot;: False,
+}
+
+textos = [&#x27;{&quot;categoria&quot;: &quot;agua&quot;, &quot;unidade&quot;: &quot;42&quot;}&#x27;, &#x27;{&quot;categoria&quot;: &quot;outro&quot;, &quot;unidade&quot;: null}&#x27;,
+          &#x27;{&quot;categoria&quot;: &quot;Vazamento&quot;, &quot;unidade&quot;: &quot;42&quot;}&#x27;, &#x27;{&quot;categoria&quot;: &quot;barulho&quot;, &quot;unidade&quot;: &quot;42&quot;, &quot;animo&quot;: &quot;bravo&quot;}&#x27;]
+for s in textos:
+    print(validate(json.loads(s), esquema) or &quot;ok&quot;)</code></pre>
+      <p class="conclusao">Obrigatório <strong>e</strong> podendo ser nulo é uma ótima combinação: o modelo é forçado a dizer “não achei” em vez de esquecer o campo.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Esquema garante <strong>forma</strong>, não verdade. Lista fechada com “outro”, <code>null</code> para o que pode faltar, justificativa antes da decisão.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m03-3">Jogar “Saída com formato combinado”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Output in an agreed format</summary>
+      <p>If the answer goes to another program, ask for <strong>JSON</strong> with a <strong>schema</strong>: which fields, of what type, which values are accepted. Many APIs constrain generation to the schema: the form comes out right <strong>if the answer finished</strong>. A <code>max_tokens</code> cut or a refusal still breaks the JSON, and not every vendor enforces limits such as <code>minimum</code>. So check the stop reason and validate.</p>
+      <p>Note: the <strong>form</strong>. A perfect JSON can say today is 31 February.</p>
+      <p>If <code>phone</code> is required and of type string, and the note has no phone number, what will the model put there? Something. You <strong>designed</strong> the hallucination.</p>
+      <p>Accept <code>null</code> when information may be missing, and use <code>enum</code> with an “other” option when the list may not cover everything.</p>
+    <p>A schema guarantees <strong>form</strong>, not truth. Closed list with “other”, <code>null</code> for what may be missing, reasoning before the decision.</p>
+    <p><a href="../../?lang=en#/licao/m03-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../few-shot-prompting-exemplos/">Few-shot: como escolher exemplos para o prompt</a></li><li>Depois: <a href="../validar-resposta-de-ia-python/">Como validar a resposta de uma IA em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

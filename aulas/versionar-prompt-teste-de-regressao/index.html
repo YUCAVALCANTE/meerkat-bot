@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Versão de prompt e teste de regressão, na prática · Meerkat.bot</title>
+<meta name="description" content="Laço de reparo de JSON, como comparar duas versões de um prompt e por que alguns casos têm poder de veto.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/versionar-prompt-teste-de-regressao/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/versionar-prompt-teste-de-regressao/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Versão de prompt e teste de regressão, na prática · Meerkat.bot">
+<meta property="og:description" content="Laço de reparo de JSON, como comparar duas versões de um prompt e por que alguns casos têm poder de veto.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/versionar-prompt-teste-de-regressao/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Versão de prompt e teste de regressão, na prática","description":"Laço de reparo de JSON, como comparar duas versões de um prompt e por que alguns casos têm poder de veto.","url":"https://yucavalcante.com/meerkat-bot/aulas/versionar-prompt-teste-de-regressao/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Regressão"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Versão de prompt e teste de regressão, na prática","item":"https://yucavalcante.com/meerkat-bot/aulas/versionar-prompt-teste-de-regressao/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m03-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 03</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 03 · A instrução que vira contrato</p>
+      <h1>Versão de prompt e teste de regressão, na prática</h1>
+      <p class="lead">Laço de reparo de JSON, como comparar duas versões de um prompt e por que alguns casos têm poder de veto.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m03.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Devolver com o motivo</h3>
+      <p>Quando a peneira recusa, vale <strong>uma</strong> segunda chance: mande de volta a resposta e a lista exata dos problemas. “Tente de novo” sem dizer o quê é sorteio.</p>
+      <p>Uma ou duas voltas, no máximo. Se não consertou, o caso vai para uma pessoa. Laço sem fim é gasto sem fim.</p>
+      <h3>Prompt tem versão</h3>
+      <p>Mudei uma palavra para acertar o caso do seu Osvaldo. Acertou! E quebrou outros quatro que estavam bons. Só descobri na semana seguinte.</p>
+      <p>Guarde o prompt no repositório, com número de versão, e rode o <strong>mesmo conjunto de teste</strong> antes e depois. A pergunta não é só “subiu?”, é “<strong>o que piorou?</strong>”.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Regressão</dt><dd>Algo que funcionava e parou de funcionar depois de uma mudança.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Monte o laço de reparo: valide; se houver problemas, acrescente a resposta e a lista de problemas à conversa e tente mais uma vez. Depois de 2 voltas, desista e devolva <code>None</code>.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import Client, validate
+
+esquema = {&quot;type&quot;: &quot;object&quot;, &quot;required&quot;: [&quot;categoria&quot;, &quot;urgencia&quot;], &quot;properties&quot;: {
+    &quot;categoria&quot;: {&quot;enum&quot;: [&quot;agua&quot;, &quot;barulho&quot;, &quot;elevador&quot;, &quot;outro&quot;]}, &quot;urgencia&quot;: {&quot;enum&quot;: [&quot;baixa&quot;, &quot;alta&quot;]}}}
+
+def conferir(texto):
+    try:
+        return validate(json.loads(texto), esquema)
+    except json.JSONDecodeError as e:
+        return [f&quot;JSON: {e}&quot;]
+
+def extrair(cliente, relato, voltas=2):
+    mensagens = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: relato}]
+    for _ in range(voltas):
+        r = cliente.create(model=&quot;mini&quot;, max_tokens=100, messages=mensagens)
+        problemas = conferir(r.text)
+        if not problemas:
+            return json.loads(r.text)
+        mensagens += [r.message, {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Corrija: &quot; + &quot;; &quot;.join(problemas)}]
+    return None
+
+cliente = Client(script=[&#x27;{&quot;categoria&quot;: &quot;agua&quot;, &quot;urgencia&quot;: &quot;urgente&quot;}&#x27;, &#x27;{&quot;categoria&quot;: &quot;agua&quot;, &quot;urgencia&quot;: &quot;alta&quot;}&#x27;])
+print(extrair(cliente, &quot;Água no corredor!&quot;))</code></pre>
+      <p class="conclusao">Conte quantas fichas passam por reparo. Se for 1 em cada 5, o problema é a instrução, e o laço só está escondendo.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Reparo com o motivo exato, no máximo duas voltas. Prompt no repositório, mesma prova antes e depois, e atenção ao que <strong>piorou</strong>.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m03-5">Jogar “Consertar e não quebrar o resto”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Fix it without breaking the rest</summary>
+      <p>When a sieve refuses, <strong>one</strong> second chance is worthwhile: send back the answer and the exact list of problems. “Try again” without saying what is a lottery.</p>
+      <p>One or two rounds at most. If it is not fixed, the case goes to a person. An endless loop is endless spending.</p>
+      <p>I changed one word to fix Mr Osvaldo&#x27;s case. Fixed! And it broke four others that were fine. I only found out the following week.</p>
+      <p>Keep the prompt in the repository, with a version number, and run the <strong>same test set</strong> before and after. The question is not just “did it go up?”, it is “<strong>what got worse?</strong>”.</p>
+    <p>Repair with the exact reason, two rounds at most. Prompt in the repository, same test before and after, and watch what got <strong>worse</strong>.</p>
+    <p><a href="../../?lang=en#/licao/m03-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../validar-resposta-de-ia-python/">Como validar a resposta de uma IA em Python</a></li><li>Depois: <a href="../ler-nota-fiscal-com-ia-python/">Ler nota fiscal com IA em Python, com conferência</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Raccoon.ml: conquistas, os carimbos da coleção. Celebram o que o próprio jogo consegue observar (concluir um mundo,
+// Meerkat.bot: conquistas, os carimbos da coleção. Celebram o que o próprio jogo consegue observar (concluir um mundo,
 // prever bem, acertar sem errar, revisar). Não liberam nada: XP e carimbos não substituem domínio.
 import { L } from './i18n.js';
 import { h, icone } from './ui.js';
@@ -13,26 +13,18 @@ const doMundo = (no, icone, pt, en, dpt, den) => ({
 });
 
 export const CONQUISTAS = [
-  doMundo('01', 'lupa', 'Quem só chuta?', 'Who just guesses?', 'a pergunta certa e a baseline ao lado', 'the right question with the baseline beside it'),
-  doMundo('02', 'camadas', 'Dias que não se misturam', 'Days that never mix', 'treino, validação e teste sem vazamento', 'train, validation and test without leakage'),
-  doMundo('03', 'regua', 'Régua na mesma escala', 'Same-scale ruler', 'colunas transformadas sem espiar o teste', 'columns transformed without peeking at the test'),
-  doMundo('04', 'seta', 'Reta domada', 'Tamed line', 'regressão com o excesso de ajuste sob controle', 'regression with overfitting under control'),
-  doMundo('05', 'pino', 'Linha na areia', 'Line in the sand', 'logística, kNN e fronteiras', 'logistic regression, kNN and boundaries'),
-  doMundo('06', 'casa', 'Floresta inteira', 'Whole forest', 'árvores e florestas', 'trees and forests'),
-  doMundo('07', 'ajustes', 'Rua mais larga', 'Widest street', 'margens e kernels', 'margins and kernels'),
-  doMundo('08', 'livro', 'Contar para decidir', 'Count to decide', 'Naive Bayes e seus pressupostos', 'Naive Bayes and its assumptions'),
-  doMundo('09', 'rosa', 'Grupos sem rótulo', 'Groups without labels', 'k-means e agrupamento hierárquico', 'k-means and hierarchical clustering'),
-  doMundo('10', 'lampada', 'Sombra que resume', 'A shadow that sums up', 'PCA e escalonamento', 'PCA and scaling'),
-  doMundo('11', 'medalha', 'Régua certa', 'The right ruler', 'métricas escolhidas pelo problema', 'metrics chosen for the problem'),
-  doMundo('12', 'volta', 'Dobras honestas', 'Honest folds', 'validação cruzada sem tocar no teste', 'cross-validation without touching the test'),
-  doMundo('13', 'rodar', 'Botões no lugar', 'Knobs in place', 'hiperparâmetros dentro de um pipeline', 'hyperparameters inside a pipeline'),
-  doMundo('14', 'bandeira', 'Raro, mas achado', 'Rare, but found', 'limiares e custos para a classe rara', 'thresholds and costs for the rare class'),
-  doMundo('15', 'pessoa', 'Alarme explicado', 'Alarm explained', 'interpretabilidade e equidade', 'interpretability and fairness'),
-  doMundo('16', 'chama', 'Sem espiar o futuro', 'No peeking at the future', 'validação no tempo e previsão', 'time validation and forecasting'),
-  doMundo('17', 'errado', 'Sensor desconfiado', 'Suspicious sensor', 'mudança de distribuição percebida', 'distribution shift spotted'),
-  doMundo('18', 'estrela', 'Pipeline assinado', 'Signed pipeline', 'um projeto inteiro, do dado ao relatório', 'a whole project, from data to report'),
+  doMundo('01', 'lupa', 'Triagem aberta', 'Triage open', 'regra, busca ou modelo, pelo preço do erro', 'rule, search or model, by the price of an error'),
+  doMundo('02', 'rodar', 'Chamada segura', 'Safe call', 'tokens, custo, espera e nova tentativa', 'tokens, cost, waiting and retries'),
+  doMundo('03', 'livro', 'Contrato assinado', 'Signed contract', 'instrução clara e saída validada', 'clear instruction and validated output'),
+  doMundo('04', 'camadas', 'Fio da conversa', 'Thread of talk', 'histórico, resumo e memória', 'history, summary and memory'),
+  doMundo('05', 'rosa', 'Vizinhança certa', 'Right neighbourhood', 'vetores, busca híbrida e reordenação', 'vectors, hybrid search and reranking'),
+  doMundo('06', 'certo', 'Fonte na mesa', 'Source on the table', 'recorte, citação e recusa honesta', 'chunking, citation and honest refusal'),
+  doMundo('07', 'ajustes', 'Mãos com luvas', 'Gloves on', 'ferramentas com contrato e permissão', 'tools with contracts and permission'),
+  doMundo('08', 'seta', 'Passos contados', 'Counted steps', 'agentes que sabem parar', 'agents that know when to stop'),
+  doMundo('09', 'cadeado', 'Olho aberto', 'Eyes open', 'provas, ataques e defesas', 'tests, attacks and defences'),
+  doMundo('10', 'estrela', 'Colônia de pé', 'Colony standing', 'um assistente inteiro, com os limites escritos', 'a whole assistant, with its limits in writing'),
   {
-    id: 'previsor', icone: 'lampada', nome: { pt: 'Faro de guaxinim', en: 'Raccoon nose' },
+    id: 'previsor', icone: 'lampada', nome: { pt: 'Faro de suricato', en: 'Meerkat nose' },
     desc: { pt: 'Acertou 6 previsões antes de testar.', en: 'Got 6 predictions right before testing.' },
     medir: (C, st) => ({ feitos: Math.min((st.previsoes || []).filter(p => p.certa).length, 6), total: 6 }),
   },
@@ -42,13 +34,13 @@ export const CONQUISTAS = [
     medir: (C, st) => ({ feitos: Math.min((st.previsoes || []).filter(p => p.conf === 3 && !p.certa).length, 2), total: 2 }),
   },
   {
-    id: 'limpo', icone: 'certo', nome: { pt: 'Ficha sem rasura', en: 'Record without a smudge' },
+    id: 'limpo', icone: 'certo', nome: { pt: 'Tiragem limpa', en: 'Clean print run' },
     desc: { pt: 'Concluiu 5 lições sem errar nenhuma resposta.', en: 'Completed 5 lessons without a single wrong answer.' },
     medir: (C, st) => ({ feitos: Math.min(Object.values(st.licoes).filter(r => r.concluida && r.semErro).length, 5), total: 5 }),
   },
   {
-    id: 'memoria', icone: 'chama', nome: { pt: 'Memória de mão-pelada', en: 'Raccoon memory' },
-    desc: { pt: 'Fez a revisão em 3 dias diferentes. Mão-pelada lembra onde escondeu cada caranguejo.', en: 'Did the review on 3 different days. A raccoon remembers where it hid every crab.' },
+    id: 'memoria', icone: 'chama', nome: { pt: 'Memória de colônia', en: 'Colony memory' },
+    desc: { pt: 'Fez a revisão em 3 dias diferentes. Suricato lembra o caminho de cada toca.', en: 'Did the review on 3 different days. A meerkat remembers the way to every burrow.' },
     medir: (C, st) => ({ feitos: Math.min((st.revisoes || []).length, 3), total: 3 }),
   },
 ];
@@ -62,12 +54,11 @@ export function calcularConquistas(C, st) {
 export const idsGanhas = (C, st) => new Set(calcularConquistas(C, st).filter(c => c.ganha).map(c => c.id));
 export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c => c.ganha && !antes.has(c.id));
 
-// O carimbo: um bloco de madeira entintado com o ícone vazado; por ganhar, só o contorno
-// Os carimbos de mundo levam a cena do mundo entintada (o objeto daquela bancada); os outros, o ícone.
+// O carimbo redondo: os de mundo levam a cena do mundo impressa; os outros, o ícone. Por ganhar, só uma tinta.
 export const seloSVG = (c, ganha = true) => {
   const no = c.id.startsWith('mundo-') ? c.id.slice(6) : null;
   return h('span', { class: `carimbo ${ganha ? 'ganho' : ''} ${no ? 'de-mundo' : ''}`, 'aria-hidden': 'true' },
-    no ? h('img', { class: 'carimbo-cena', src: `img/cenas/m${no}.svg`, alt: '', loading: 'lazy' }) : icone(c.icone),
+    no ? h('img', { class: 'carimbo-cena', src: `img/cenas/m${no}.webp`, alt: '', loading: 'lazy' }) : icone(c.icone),
     no ? h('span', { class: 'carimbo-n' }, no) : null);
 };
 

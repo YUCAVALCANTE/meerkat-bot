@@ -1,6 +1,6 @@
-// Raccoon.ml · ponta a ponta: um navegador joga as 72 lições e missões até o fim, com as respostas tiradas do próprio
-// conteúdo, inclusive o Python de verdade (Pyodide + scikit-learn) em cada missão de código. Confere também: errar faz a
-// pergunta voltar, XP sobe, o mapa libera em ordem, o projeto final dá nota e entrega os arquivos, as telas abrem, e o
+// Meerkat.bot · ponta a ponta: um navegador joga as 60 lições e missões até o fim, com as respostas tiradas do próprio
+// conteúdo, inclusive o Python de verdade (Pyodide, com o modelo simulado) em cada missão de código. Confere também: errar faz a
+// pergunta voltar, XP sobe, o mapa libera em ordem, o painel do turno aparece, o projeto final dá nota e entrega os arquivos, as telas abrem, e o
 // console fica limpo. As bancadas são resolvidas com as mesmas contas do jogo (js/jogo/logica.js).
 // Uso: node testes/jogo.mjs http://localhost:8765/   (servidor na raiz do repositório)
 //   FOTOS=/pasta guarda uma captura de cada bancada e missão · CELULAR=1 joga em tela de celular
@@ -11,7 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
-const { confusao, mae, acuraciaKnn, corteArvore } = await import('../js/jogo/logica.js');
+const { confusao, recortar, vaoDe, contaOrcamento, recallHibrida } = await import('../js/jogo/logica.js');
 const { chromium } = require('playwright');
 
 const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/');
@@ -28,7 +28,7 @@ const T = (pt, en) => (LG === 'en' ? en : pt);
 const soLetras = s => String(s).replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim();
 const CONTINUAR = T('Continuar', 'Continue');
 
-let falhas = 0, oks = 0;
+let falhas = 0, oks = 0, paineis = 0;
 const ok = (cond, msg) => { if (cond) oks++; else { falhas++; console.log('  FALHOU:', msg); } };
 const erros = [], envios = [];
 const b = await chromium.launch();
@@ -46,7 +46,7 @@ async function novaPagina(estado) {
   p.on('response', r => { if (r.status() >= 400 && !new URL(r.url()).pathname.startsWith('/code-fauna/')) erros.push(`${r.status()} ${r.url()}`); });
   p.on('pageerror', e => erros.push('PAGEERROR ' + e.message));
   p.on('request', r => { if (/supabase\.co\/rest\/v1\/eventos/.test(r.url())) envios.push(r.url()); });
-  if (estado) await ctx.addInitScript(e => { if (!localStorage.getItem('raccoon-ml:v1')) localStorage.setItem('raccoon-ml:v1', JSON.stringify(e)); }, estado);
+  if (estado) await ctx.addInitScript(e => { if (!localStorage.getItem('meerkat-bot:v1')) localStorage.setItem('meerkat-bot:v1', JSON.stringify(e)); }, estado);
   return p;
 }
 const comConcluidas = n => ({ v: 1, ajustes: { idioma: LG, sons: false, metricas: false }, licoes: Object.fromEntries(IDS.slice(0, n).map(id => [id, { concluida: true, concluidaEm: Date.now(), passo: 0 }])), xp: 0, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], previsoes: [], diagnostico: null, antesVisto: true });
@@ -72,24 +72,40 @@ async function resolverBancada(p, ex) {
     const passa = c => (m.recall_min == null || c.recall >= m.recall_min - 1e-9) && (m.precisao_min == null || c.precisao >= m.precisao_min - 1e-9) && (m.custo_max == null || custo(c) <= m.custo_max + 1e-9);
     const v = passos({ min: 0, max: 1, passo: d.passo || 0.05 }).find(l => passa(confusao(d.itens, l)));
     ok(v != null, `${ex.id}: nenhum limiar cumpre a meta`); await deslizar(v); await conferir();
-  } else if (d.tipo === 'reta') {
-    let melhor = null;
-    for (const a of passos(d.a)) for (const b of passos(d.b)) { const e = mae(d.pontos, a, b); if (!melhor || e < melhor[2]) melhor = [a, b, e]; }
-    ok(melhor[2] <= d.meta.mae_max + 1e-9, `${ex.id}: nenhuma reta dos controles cumpre a meta`);
-    await deslizar(melhor[0], 0); await deslizar(melhor[1], 1); await conferir();
-  } else if (d.tipo === 'vizinhos') {
-    const melhorK = Math.max(...d.ks.map(k => acuraciaKnn(d.treino, d.val, k)));
-    ok(d.aceita.every(k => acuraciaKnn(d.treino, d.val, k) === melhorK), `${ex.id}: "aceita" não bate com o melhor k da validação`);
-    await area.locator(`.k-op input[value="${d.aceita[0]}"]`).check(); await conferir();
-  } else if (d.tipo === 'corte') {
-    const xs = d.pontos.map(q => q[0]);
-    const v = passos({ min: Math.min(...xs), max: Math.max(...xs) + d.passo, passo: d.passo }).find(c => corteArvore(d.pontos, c).erros <= d.meta.erros_max);
-    ok(v != null, `${ex.id}: nenhum corte cumpre a meta`); await deslizar(v); await conferir();
-  } else if (d.tipo === 'centros') {
-    for (let g = 0; g < 40; g++) {
-      const bts = area.locator('.acoes-banc .btn');
-      if (await bts.first().isDisabled()) break;
-      await bts.nth(g % 2).click(); await p.waitForTimeout(30);
+  } else if (d.tipo === 'hibrida') {
+    const v = passos({ min: 0, max: 1, passo: 0.1 }).find(w => recallHibrida(d, w) >= d.recall_min - 1e-9);
+    ok(v != null, `${ex.id}: nenhum peso cumpre a meta`); await deslizar(v); await conferir();
+  } else if (d.tipo === 'rastro') {
+    const errada = d.certa ? 0 : 1;
+    await area.locator('.rastro-passo').nth(errada).click(); await conferir();
+    ok(await area.locator('.rastro-passo.errado').count() === 1, `${ex.id}: o passo errado não foi marcado`);
+    await area.locator('.rastro-passo').nth(d.certa).click(); await conferir();
+  } else if (d.tipo === 'contexto') {
+    for (const [i, x] of d.pecas.entries()) if (x.papel === 'precisa') await area.locator('.ctx-peca').nth(i).click();
+    await conferir();
+  } else if (d.tipo === 'recorte') {
+    const texto = tx(d.texto), vaos = d.respostas.map(r => vaoDe(texto, tx(r.trecho)));
+    const serve = (t, s) => { const cs = recortar(texto, t, s); return vaos.every(([a, b]) => cs.some(([x, y]) => x <= a && b <= y)) && cs.map(([x, y]) => y - x).sort((a, b) => b - a).slice(0, d.k).reduce((a, b) => a + b, 0) <= d.maximo; };
+    let achou = null;
+    d.tamanhos.forEach((t, i) => (t ? d.sobras : [0]).forEach((s, k) => { if (!achou && !(t && s >= t) && serve(t, s)) achou = [i, t ? k : null]; }));
+    ok(achou, `${ex.id}: nenhum recorte serve`);
+    await area.locator('.chaves').nth(0).locator('input').nth(achou[0]).check();
+    if (achou[1] != null) await area.locator('.chaves').nth(1).locator('input').nth(achou[1]).check();
+    await conferir();
+  } else if (d.tipo === 'orcamento') {
+    let achou = null;
+    const tenta = esc => { if (achou) return; if (esc.length === d.controles.length) { const r = contaOrcamento(d, esc); if (r.custo <= d.custo_max && r.q >= d.qualidade_min && r.s <= d.espera_max + 1e-9) achou = esc; return; } d.controles[esc.length].opcoes.forEach((_, i) => tenta([...esc, i])); };
+    tenta([]); ok(achou, `${ex.id}: nenhuma combinação cumpre as metas`);
+    for (const [k, i] of achou.entries()) await area.locator('.chaves').nth(k).locator('input').nth(i).check();
+    await conferir();
+  } else if (d.tipo === 'aprovar') {
+    // erra a primeira de propósito: ela tem de voltar no fim da fila
+    let errou = false;
+    for (let g = 0; g < d.acoes.length + 1; g++) {
+      const nome = (await area.locator('.pedido-nome').innerText()).trim(), ctx = await area.locator('.pedido > p').last().innerText();
+      const a = d.acoes.find(x => tx(x.nome) === nome && soLetras(tx(x.contexto)) === soLetras(ctx));
+      const alvo = errou ? a.certa : ['liberar', 'pedir', 'barrar'].find(x => x !== a.certa); errou = true;
+      await area.locator(`.carimbar.c-${alvo}`).click(); await area.locator('.cancela-volta .btn').click();
     }
   }
 }
@@ -121,10 +137,10 @@ async function jogar(p, id, { errarPrimeira = false } = {}) {
       await foto(p, exId);
       let passou = await p.locator('.foco-rodape.ok').count();
       // SEM_PYTHON=1: sem acesso ao Pyodide (máquina sem rede), segue pela solução comentada para testar o resto
-      if (!passou && process.env.SEM_PYTHON) { await p.getByRole('button', { name: T('Ver a solução e seguir', 'See the solution and move on') }).click(); await p.waitForTimeout(80); passou = 1; continue; }
+      if (!passou && process.env.SEM_PYTHON) { await p.getByRole('button', { name: T('Ver a solução e seguir', 'See the solution and go on') }).click(); await p.waitForTimeout(80); passou = 1; continue; }
       ok(passou, `${exId}: a solução não passou no navegador: ${(await p.locator('.foco-retorno').innerText()).slice(0, 200)}`);
       if (!passou) return { travou: true };
-      if (!ex.semPrancha && /plotar\(|fronteira\(/.test(ex.solucao.pt)) ok(await p.locator('.prancha-missao svg .pr-alfinete, .prancha-missao svg .pr-linha, .prancha-missao svg .pr-barra, .prancha-missao svg .pr-regiao').count() > 0, `${exId}: a prancha ficou vazia`);
+if (await p.locator('.turno-painel:visible').count()) paineis++;
     } else {
       if (ex.previsao) { await p.locator('.pv-op input').nth(ex.previsao.certa).check(); await p.locator('.pv-conf input').nth(1).check(); await btn.click(); await p.waitForSelector('.bancada'); }
       await foto(p, exId);
@@ -153,30 +169,31 @@ await Promise.all(Array.from({ length: Math.min(3, fila.length) }, async () => {
         if (DEF[id].projeto && !process.env.SEM_PYTHON) {
           ok(/100/.test(await p.locator('.rubrica caption').innerText()), 'a nota do projeto não apareceu');
           const baixado = {};
-          for (const [k, nome] of ['pipeline.py', 'README.md'].entries()) {
+          for (const [k, nome] of ['assistente.py', 'meerkat.py', 'README.md'].entries()) {
             const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('.atlas-arquivos .btn').nth(k).click()]);
             ok(dl.suggestedFilename() === nome, `arquivo do projeto: ${dl.suggestedFilename()}`);
             baixado[nome] = fs.readFileSync(await dl.path(), 'utf8');
             if (process.env.SAIDA) fs.writeFileSync(path.join(process.env.SAIDA, nome), baixado[nome]);
           }
-          ok(baixado['pipeline.py'].includes('sklearn') && !/undefined/.test(baixado['README.md']), 'os arquivos do projeto saíram incompletos');
+          ok(/import meerkat|from meerkat/.test(baixado['assistente.py']) && baixado['meerkat.py'].includes('class Client') && !/undefined/.test(baixado['README.md']), 'os arquivos do projeto saíram incompletos');
         }
       }
-      const st = await p.evaluate(() => JSON.parse(localStorage.getItem('raccoon-ml:v1')));
+      const st = await p.evaluate(() => JSON.parse(localStorage.getItem('meerkat-bot:v1')));
       ok(ids.every(id => st.licoes[id]?.concluida || (process.env.SEM_PYTHON && DEF[id].projeto)), `mundo ${m.numero}: nem tudo ficou concluído`);
       ok(st.xp >= 80, `mundo ${m.numero}: XP baixo (${st.xp})`);
       console.log(`  ✓ mundo ${m.numero}`);
-    } catch (e) { ok(false, `mundo ${m.numero}: ${e.message.split('\n')[0]}`); }
+    } catch (e) { ok(false, `mundo ${m.numero}: ${e.message.split('\n').slice(0, 6).join(' | ')}`); }
     await p.context().close();
   }
 }));
 
 // 2. telas
 if (!quais) {
+  ok(process.env.SEM_PYTHON || paineis > 20, `o painel do turno apareceu só ${paineis} vezes`);
   let p = await novaPagina();
-  await p.goto(`${BASE}?lang=pt`); await p.waitForSelector('.capa-cartela');
+  await p.goto(`${BASE}?lang=pt`); await p.waitForSelector('.bilhete');
   ok(await p.locator('.voltar-cf').count() === 1, 'falta o botão "< Code Fauna" no topo');
-  ok(await p.locator('.marcos').count() === 18, 'o mapa não mostra os 18 mundos');
+  ok(await p.locator('.marcos').count() === 10, 'o mapa não mostra os 10 mundos');
   await p.goto(`${BASE}?lang=pt#/licao/${IDS[1]}`); await p.waitForTimeout(400);
   ok(!(await p.locator('.foco').count()), 'abriu uma lição travada pelo endereço');
   await p.context().close();
@@ -186,8 +203,8 @@ if (!quais) {
     await p.goto(`${BASE}?lang=pt#/${rota}`); await p.waitForTimeout(500);
     ok(await p.locator(sel).count() > 0, `a tela ${rota || 'início'} não mostrou ${sel}`);
   }
-  await p.goto(`${BASE}?lang=en#/`); await p.waitForSelector('.capa-cartela');
-  ok(/World 01/i.test(await p.locator('.alas').textContent()), 'a versão em inglês não traduziu o mapa');
+  await p.goto(`${BASE}?lang=en#/`); await p.waitForSelector('.bilhete');
+  ok(/World 01/i.test(await p.locator('.oficina').textContent()), 'a versão em inglês não traduziu o mapa');
   await p.context().close();
 
   // diagnóstico num navegador limpo: acertar tudo libera o mundo 01
@@ -198,7 +215,7 @@ if (!quais) {
     if (ex.tipo === 'escolha') await p.locator('.opcao').nth(ex.opcoes.findIndex(o => o.ok)).click(); else await p.locator('.campo-num').fill(String(ex.valor).replace('.', ','));
     await p.locator('.foco-btn').click(); await p.waitForTimeout(60); await p.locator('.foco-btn').click(); await p.waitForTimeout(60);
   }
-  const st = await p.evaluate(() => JSON.parse(localStorage.getItem('raccoon-ml:v1')));
+  const st = await p.evaluate(() => JSON.parse(localStorage.getItem('meerkat-bot:v1')));
   ok(MUNDOS[0].licoes.every(id => st.licoes[id]?.concluida), 'o diagnóstico não liberou o Mundo 01');
 }
 ok(envios.length === 0, 'métricas foram enviadas em localhost');

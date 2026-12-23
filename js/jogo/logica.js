@@ -1,44 +1,42 @@
-// Raccoon.ml: regras puras (sem tela), testadas em testes/jogo.mjs. Contas das bancadas, números digitados, níveis e XP.
+// Meerkat.bot: regras puras (sem tela), testadas em testes/jogo.mjs. Contas das bancadas, números digitados, níveis e XP.
 
-// ---------- as contas das bancadas (as mesmas do scikit-learn, em miniatura) ----------
-// Matriz de confusão para um limiar: positivo quando a probabilidade é >= limiar. itens: [[probabilidade, 0|1], ...]
+// ---------- as contas das bancadas ----------
+// Quem passa no corte: passa quando a nota é >= corte. itens: [[nota, 0|1], ...]
 export function confusao(itens, limiar) {
   const m = { vp: 0, fp: 0, fn: 0, vn: 0 };
   for (const [p, y] of itens) { const prev = p >= limiar - 1e-9 ? 1 : 0; m[prev ? (y ? 'vp' : 'fp') : (y ? 'fn' : 'vn')]++; }
   m.precisao = m.vp + m.fp ? m.vp / (m.vp + m.fp) : 0;
   m.recall = m.vp + m.fn ? m.vp / (m.vp + m.fn) : 0;
-  m.acuracia = (m.vp + m.vn) / itens.length;
   return m;
 }
-// Erro absoluto médio da reta y = a·x + b
-export const mae = (pontos, a, b) => pontos.reduce((s, [x, y]) => s + Math.abs(y - (a * x + b)), 0) / pontos.length;
-// kNN: classe da maioria dos k vizinhos mais perto (distância euclidiana); empate fica com o vizinho mais perto
-export function knn(treino, [x, y], k) {
-  const viz = treino.map(t => [Math.hypot(t[0] - x, t[1] - y), t[2]]).sort((p, q) => p[0] - q[0]).slice(0, k);
-  const votos = {};
-  viz.forEach(([, c]) => { votos[c] = (votos[c] || 0) + 1; });
-  const max = Math.max(...Object.values(votos));
-  return viz.find(([, c]) => votos[c] === max)[1];
+const palavras = s => s.trim().split(/\s+/);
+// Recorte por número de palavras; tamanho 0 = por seção (linha em branco). A mesma conta de ferramentas/base.py.
+export function recortar(texto, tamanho, sobra) {
+  const r = [];
+  if (!tamanho) {
+    let n = 0;
+    for (const sec of texto.split('\n\n')) { const k = palavras(sec).length; r.push([n, n + k]); n += k; }
+    return r;
+  }
+  const n = palavras(texto).length;
+  for (let i = 0; i < n; i += tamanho - sobra) { r.push([i, Math.min(n, i + tamanho)]); if (i + tamanho >= n) break; }
+  return r;
 }
-export const acuraciaKnn = (treino, pontos, k) => pontos.filter(p => knn(treino, p, k) === p[2]).length / pontos.length;
-// Primeiro corte de uma árvore: cada lado vale a classe da maioria; devolve erros e Gini ponderado
-export function corteArvore(pontos, c) {
-  const lado = ps => {
-    const n = ps.length, cont = {};
-    ps.forEach(p => { cont[p[1]] = (cont[p[1]] || 0) + 1; });
-    const maior = Object.entries(cont).sort((a, b) => b[1] - a[1])[0];
-    return { n, cont, classe: maior?.[0] ?? null, erros: n - (maior?.[1] || 0), gini: n ? 1 - Object.values(cont).reduce((s, v) => s + (v / n) ** 2, 0) : 0 };
-  };
-  const esq = lado(pontos.filter(p => p[0] < c)), dir = lado(pontos.filter(p => p[0] >= c));
-  return { esq, dir, erros: esq.erros + dir.erros, gini: (esq.n * esq.gini + dir.n * dir.gini) / pontos.length };
+// Em que palavras do texto está o trecho: [começo, fim)
+export function vaoDe(texto, trecho) {
+  const ws = palavras(texto), a = palavras(trecho);
+  const j = ws.findIndex((_, i) => a.every((w, k) => ws[i + k] === w));
+  return [j, j + a.length];
 }
-// k-means: atribuir cada ponto ao centro mais perto, e mover cada centro para a média dos seus pontos
-export const atribuir = (pontos, centros) => pontos.map(([x, y]) => centros.reduce((m, c, i) => (Math.hypot(c[0] - x, c[1] - y) < Math.hypot(centros[m][0] - x, centros[m][1] - y) ? i : m), 0));
-export function mover(pontos, grupos, centros) {
-  return centros.map((c, i) => {
-    const ps = pontos.filter((_, j) => grupos[j] === i);
-    return ps.length ? [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length] : c;
-  });
+// Custo do mês (preço por milhão de tokens; o trecho fixo lido do cache custa um décimo), pontos e segundos
+export function contaOrcamento({ volume, controles }, escolha) {
+  const s = c => controles.reduce((a, x, i) => a + (x.opcoes[escolha[i]][c] || 0), 0);
+  const lido = s('cache') ? s('fixo') : 0, ent = s('entrada') + s('fixo');
+  return { custo: volume * ((ent - lido) * s('pin') + lido * s('pin') * .1 + s('saida') * s('pout')) / 1e6, q: s('q'), s: s('s') };
+}
+export const ordemHibrida = (docs, w) => [...docs].sort((a, b) => (w * b.sentido + (1 - w) * b.palavras) - (w * a.sentido + (1 - w) * a.palavras));
+export function recallHibrida({ consultas, k }, w) {
+  return consultas.reduce((s, { docs }) => s + ordemHibrida(docs, w).slice(0, k).filter(d => d.relevante).length / docs.filter(d => d.relevante).length, 0) / consultas.length;
 }
 
 // ---------- números digitados ----------

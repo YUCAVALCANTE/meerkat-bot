@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Dados pessoais em chatbots de IA: o que guardar e mascarar · Meerkat.bot</title>
+<meta name="description" content="LGPD na prática para assistentes com IA: minimizar, mascarar telefone e CPF em Python e definir prazo para apagar.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/lgpd-dados-pessoais-em-chatbot-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/lgpd-dados-pessoais-em-chatbot-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Dados pessoais em chatbots de IA: o que guardar e mascarar · Meerkat.bot">
+<meta property="og:description" content="LGPD na prática para assistentes com IA: minimizar, mascarar telefone e CPF em Python e definir prazo para apagar.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/lgpd-dados-pessoais-em-chatbot-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Dados pessoais em chatbots de IA: o que guardar e mascarar","description":"LGPD na prática para assistentes com IA: minimizar, mascarar telefone e CPF em Python e definir prazo para apagar.","url":"https://yucavalcante.com/meerkat-bot/aulas/lgpd-dados-pessoais-em-chatbot-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O que não se guarda"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Dados pessoais em chatbots de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/lgpd-dados-pessoais-em-chatbot-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m04-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 04</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 04 · A conversa que não se perde</p>
+      <h1>Dados pessoais em chatbots de IA: o que guardar e mascarar</h1>
+      <p class="lead">LGPD na prática para assistentes com IA: minimizar, mascarar telefone e CPF em Python e definir prazo para apagar.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m04.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Menos dado, menos problema</h3>
+      <p>A conversa traz nome, telefone, CPF, doença, briga de vizinho. Pela LGPD, dado pessoal precisa de finalidade, e só se usa o <strong>necessário</strong> para ela. Dado de saúde é <strong>sensível</strong> e pede cuidado maior.</p>
+      <p>Quatro perguntas antes de guardar: preciso disso para responder? precisa sair do meu servidor? quem pode ler depois? quando apago?</p>
+      <h3>Trocar por etiqueta</h3>
+      <p>O modelo não precisa do telefone para redigir uma resposta. Troque por <code>[FONE_1]</code> antes de enviar, guarde a correspondência no seu servidor e devolva o valor na resposta final.</p>
+      <p>Isso é <strong>pseudonimizar</strong>: com o mapa, dá para voltar, então continua sendo dado pessoal para a lei. E regra por padrão de texto deixa escapar: “meu número é nove, oito, oito...”.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Complete <code>mascarar</code>: troque cada telefone por uma etiqueta numerada e guarde a correspondência. O mesmo telefone recebe sempre a <strong>mesma</strong> etiqueta.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import re
+
+FONE = r&quot;\(?\d{2}\)?\s?\d{4,5}-\d{4}&quot;
+
+def mascarar(texto, mapa):  # mapa da conversa: telefone -&gt; etiqueta
+    def trocar(achado):
+        telefone = achado.group()
+        if telefone not in mapa:
+            mapa[telefone] = f&quot;[FONE_{len(mapa) + 1}]&quot;
+        return mapa[telefone]
+    return re.sub(FONE, trocar, texto)
+
+def restaurar(texto, mapa):
+    for telefone, etiqueta in mapa.items():
+        texto = texto.replace(etiqueta, telefone)
+    return texto
+
+mapa = {}
+seguro = mascarar(&quot;Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.&quot;, mapa)
+print(seguro)
+print(restaurar(&quot;Vou ligar para [FONE_1].&quot;, mapa))</code></pre>
+      <p class="conclusao">O modelo trabalhou sem ver nenhum telefone. Etiqueta igual para o mesmo número importa: assim ele entende que é a mesma pessoa.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Só o <strong>necessário</strong>, mascarado antes do modelo, com prazo para apagar. Registro e casos de teste também são dado pessoal.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m04-4">Jogar “O que não se guarda”</a></p>
+  </section>
+  <details lang="en"><summary>In English: What you don&#x27;t keep</summary>
+      <p>Conversations carry names, phone numbers, ID numbers, illnesses, neighbour feuds. Under laws such as Brazil&#x27;s LGPD or the EU&#x27;s GDPR, personal data needs a purpose, and you use only what is <strong>necessary</strong> for it. Health data is <strong>sensitive</strong> and needs greater care.</p>
+      <p>Four questions before storing: do I need it to answer? must it leave my server? who can read it later? when do I delete it?</p>
+      <p>The model does not need the phone number to draft a reply. Swap it for <code>[PHONE_1]</code> before sending, keep the mapping on your server and put the value back in the final answer.</p>
+      <p>This is <strong>pseudonymising</strong>: with the mapping you can go back, so it is still personal data by law. And pattern rules let things slip: “my number is nine, eight, eight...”.</p>
+    <p>Only what is <strong>necessary</strong>, masked before the model, with a deletion date. Logs and test cases are personal data too.</p>
+    <p><a href="../../?lang=en#/licao/m04-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../memoria-estado-estruturado-agente-ia/">Memória de assistente: resumo ou estado estruturado?</a></li><li>Depois: <a href="../chatbot-quando-transferir-para-humano/">Quando o chatbot deve passar para um atendente humano</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

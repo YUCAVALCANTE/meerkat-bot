@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Latência, streaming e temperatura em modelos de linguagem · Meerkat.bot</title>
+<meta name="description" content="Entenda o que deixa uma resposta de IA lenta, para que serve o streaming e o que a temperatura faz de verdade.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/latencia-streaming-temperatura-llm/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/latencia-streaming-temperatura-llm/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Latência, streaming e temperatura em modelos de linguagem · Meerkat.bot">
+<meta property="og:description" content="Entenda o que deixa uma resposta de IA lenta, para que serve o streaming e o que a temperatura faz de verdade.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/latencia-streaming-temperatura-llm/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Latência, streaming e temperatura em modelos de linguagem","description":"Entenda o que deixa uma resposta de IA lenta, para que serve o streaming e o que a temperatura faz de verdade.","url":"https://yucavalcante.com/meerkat-bot/aulas/latencia-streaming-temperatura-llm/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Temperatura"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Latência, streaming e temperatura em modelos de linguagem","item":"https://yucavalcante.com/meerkat-bot/aulas/latencia-streaming-temperatura-llm/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m02-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 02</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 02 · A chamada que não estoura</p>
+      <h1>Latência, streaming e temperatura em modelos de linguagem</h1>
+      <p class="lead">Entenda o que deixa uma resposta de IA lenta, para que serve o streaming e o que a temperatura faz de verdade.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m02.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O relógio da resposta</h3>
+      <p>A espera tem duas partes: o tempo até o <strong>primeiro token</strong> e o tempo para escrever o resto. A primeira cresce com o tamanho da entrada; a segunda, com o tamanho da <strong>saída</strong>.</p>
+      <p>Mostrar o texto conforme sai (<strong>streaming</strong>) não acelera nada, mas a pessoa começa a ler em 1 segundo em vez de encarar a tela por 8. Só não faça isso com resposta que ainda precisa ser conferida: depois de mostrada, não dá para retirar.</p>
+      <h3>O dado que o modelo joga</h3>
+      <p>A cada passo o modelo tem uma lista de tokens prováveis e <strong>sorteia</strong> um. A <strong>temperatura</strong> muda esse sorteio: perto de 0, quase sempre o mais provável; mais alta, mais variedade.</p>
+      <p>Temperatura 0 não é garantia de resposta igual, nem de resposta certa. Um erro muito provável sai igualzinho todas as vezes. E alguns modelos recentes nem deixam mexer nesse controle.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Temperatura</dt><dd>Controle do sorteio de tokens: baixa concentra no mais provável, alta espalha.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Dez avaliações de clientes para resumir, uma chamada cada. Os relógios simulados mostram a diferença: calcule o tempo <strong>em fila</strong> e o tempo com <strong>5 de cada vez</strong>.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>tempos = [2.1, 1.8, 2.4, 9.5, 2.0, 1.9, 2.2, 2.3, 1.7, 2.1]  # segundos de cada chamada
+
+em_fila = sum(tempos)
+
+# de 5 em 5: cada grupo termina quando a chamada mais lenta termina
+grupos = [tempos[i:i + 5] for i in range(0, len(tempos), 5)]
+em_grupos = sum(max(g) for g in grupos)
+
+print(f&quot;em fila: {em_fila:.1f} s · de 5 em 5: {em_grupos:.1f} s&quot;)</code></pre>
+      <p class="conclusao">De 28 para 11,8 segundos, e quase tudo por causa de <strong>uma</strong> chamada de 9,5 s. Por isso se acompanha o percentil 95, e não a média: é a cauda lenta que a pessoa sente. E cuidado: 5 em paralelo gastam o limite por minuto 5 vezes mais rápido. Grupos fixos ainda desperdiçam: com uma fila em que cada vaga pega a próxima chamada assim que termina, os dez acabam em 9,5 s.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Tempo = primeiro token + saída ÷ velocidade. <strong>Saída curta é o que mais acelera.</strong> Temperatura baixa dá repetição, não acerto.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m02-5">Jogar “Rápido, igual ou variado”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Fast, repeatable or varied</summary>
+      <p>The wait has two parts: the time to the <strong>first token</strong> and the time to write the rest. The first grows with input size; the second with <strong>output</strong> size.</p>
+      <p>Showing the text as it comes (<strong>streaming</strong>) speeds nothing up, but the person starts reading in 1 second instead of staring at the screen for 8. Just do not do it with an answer that still needs checking: once shown, it cannot be taken back.</p>
+      <p>At each step the model has a list of likely tokens and <strong>draws</strong> one. <strong>Temperature</strong> changes that draw: near 0, almost always the likeliest; higher, more variety.</p>
+      <p>Temperature 0 guarantees neither the same answer nor the right one. A very likely mistake comes out identical every time. And some recent models do not even let you touch this control.</p>
+    <p>Time = first token + output ÷ speed. <strong>Short output is what speeds things up most.</strong> Low temperature gives repetition, not correctness.</p>
+    <p><a href="../../?lang=en#/licao/m02-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../retry-backoff-exponencial-api-ia-python/">Retry com espera exponencial em chamadas de IA, em Python</a></li><li>Depois: <a href="../como-escrever-prompt-de-sistema/">Como escrever um prompt de sistema que dá para testar</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

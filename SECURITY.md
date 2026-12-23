@@ -8,6 +8,7 @@ Encontrou uma falha? Não abra uma issue pública. Use **Security → Report a v
 - **Métricas anônimas e opcionais**, sem nome, conta ou o que a pessoa digita; nada sai com "Não rastrear" ligado nem em localhost.
 - **Content Security Policy** em todas as páginas: nenhum script inline. As conexões externas são a do Supabase (conta), a do contador de visitas e, só nas lições com código, a do jsDelivr, de onde vem o Python.
 - **O código do aluno roda isolado**, num worker sem acesso à página, à conta nem à rede, com limite de 15 segundos. Nada do que ele escreve sai do navegador.
+- **Modelo simulado.** Nenhum texto é enviado a serviço de IA: `js/python/meerkat.py` responde no próprio navegador. O jogo nunca pede chave de API; a que aparece nas lições (`mk-sim-0000`) é de mentira.
 - **Fontes locais**, sem chamadas a serviços de terceiros.
 - **CI só de leitura** (`permissions: contents: read`), com a action de checkout fixada por hash e sem credenciais persistidas.
-- **Branch main protegida** por ruleset (`docs/github/ruleset-raccoon-ml.json`): PR obrigatório, check `conteudo` verde, sem force push e sem exclusão.
+- **Branch main protegida** por ruleset (`docs/github/ruleset-meerkat-bot.json`): PR obrigatório, check `conteudo` verde, sem force push e sem exclusão.

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Chunking: como dividir documentos para RAG · Meerkat.bot</title>
+<meta name="description" content="Recorte por seção, tamanho e sobra (overlap), com exemplo em Python e os erros que deixam a resposta sem contexto.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/chunking-rag-como-dividir-documentos/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/chunking-rag-como-dividir-documentos/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Chunking: como dividir documentos para RAG · Meerkat.bot">
+<meta property="og:description" content="Recorte por seção, tamanho e sobra (overlap), com exemplo em Python e os erros que deixam a resposta sem contexto.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/chunking-rag-como-dividir-documentos/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Chunking: como dividir documentos para RAG","description":"Recorte por seção, tamanho e sobra (overlap), com exemplo em Python e os erros que deixam a resposta sem contexto.","url":"https://yucavalcante.com/meerkat-bot/aulas/chunking-rag-como-dividir-documentos/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Sobra (overlap)"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Chunking","item":"https://yucavalcante.com/meerkat-bot/aulas/chunking-rag-como-dividir-documentos/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m06-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 06</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 06 · Nenhuma resposta sem fonte</p>
+      <h1>Chunking: como dividir documentos para RAG</h1>
+      <p class="lead">Recorte por seção, tamanho e sobra (overlap), com exemplo em Python e os erros que deixam a resposta sem contexto.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m06.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O pedaço é a unidade de tudo</h3>
+      <p>Documento grande é recortado em pedaços, e é o <strong>pedaço</strong> que a busca acha e o modelo lê. Pequeno demais, perde o sentido: “é de 200 reais por dia” (o quê?). Grande demais, mistura assuntos e a nota fica morna.</p>
+      <p>Corte onde o autor já cortou: artigo, seção, item. Só depois, dentro de uma seção comprida, corte por tamanho com uma <strong>sobra</strong> entre pedaços vizinhos.</p>
+      <h3>O pedaço que sabe de onde veio</h3>
+      <p>“Não é permitido após as 22h.” Achei! Mas... o quê não é permitido?</p>
+      <p>Grude o contexto no pedaço <strong>antes</strong> de gerar o vetor: título do documento, capítulo, artigo. “Regulamento, Salão de festas, art. 8: não é permitido após as 22h.” A busca melhora e a citação sai pronta.</p>
+      <h3>Antes do recorte: ler direito</h3>
+      <p>O arquivo de verdade é um PDF em duas colunas, com tabela, rodapé repetido e página escaneada. O extrator mistura as colunas e a tabela vira “180 320 45 90”. Nenhum recorte conserta isso.</p>
+      <p>Tire cabeçalho e rodapé, leve o nome da coluna para cada linha da tabela, passe <strong>OCR</strong> no que for imagem, ou mande a página como imagem a um modelo que enxerga. E abra 20 trechos no olho antes de indexar: é a hora mais bem gasta do projeto.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Sobra (overlap)</dt><dd>Trecho repetido no fim de um pedaço e no começo do próximo, para não partir uma frase importante ao meio.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva o recorte por seção com reserva: seção curta fica inteira; seção com mais de <code>max_palavras</code> palavras é cortada em janelas com sobra. Todo pedaço leva o título na frente.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>def recortar(secoes, max_palavras=20, sobra=5):
+    pedacos = []
+    for titulo, texto in secoes:
+        palavras = texto.split()
+        passo = max_palavras if len(palavras) &lt;= max_palavras else max_palavras - sobra
+        for i in range(0, len(palavras), passo):
+            trecho = palavras[i:i + max_palavras]
+            pedacos.append(f&quot;{titulo}: &quot; + &quot; &quot;.join(trecho))
+            if i + max_palavras &gt;= len(palavras):
+                break
+    return pedacos
+
+secoes = [(&quot;Art. 8&quot;, &quot;Festas no salão terminam às 22h.&quot;), (&quot;Art. 9&quot;, &quot; &quot;.join(f&quot;p{n}&quot; for n in range(1, 46)))]
+for p in recortar(secoes):
+    print(p)</code></pre>
+      <p class="conclusao">Título em todos os pedaços, seção curta inteira, comprida com sobra. Sobra demais tem preço: o mesmo texto ocupa duas vagas entre os resultados.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Corte onde o <strong>autor</strong> cortou; tamanho e sobra só nas seções compridas. Cada pedaço leva título e artigo <strong>antes</strong> de virar vetor.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m06-2">Jogar “Onde passar a tesoura”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Where to cut</summary>
+      <p>A large document is cut into chunks, and the <strong>chunk</strong> is what the search finds and the model reads. Too small and it loses meaning: “is 200 per day” (what is?). Too large and it mixes subjects, with lukewarm scores.</p>
+      <p>Cut where the author already cut: article, section, item. Only then, within a long section, cut by size with some <strong>overlap</strong> between neighbouring chunks.</p>
+      <p>“Not allowed after 10pm.” Found it! But... what is not allowed?</p>
+      <p>Attach the context to the chunk <strong>before</strong> generating the vector: document title, chapter, article. “Rules, Party hall, art. 8: not allowed after 10pm.” Search improves and the citation comes ready-made.</p>
+      <p>The real file is a two-column PDF with a table, a repeated footer and a scanned page. The extractor mixes up the columns and the table becomes “180 320 45 90”. No chunking fixes that.</p>
+      <p>Remove headers and footers, carry the column name into each table row, run <strong>OCR</strong> on anything that is an image, or send the page as an image to a model that can see. And read 20 chunks yourself before indexing: it is the best-spent hour of the project.</p>
+    <p>Cut where the <strong>author</strong> cut; size and overlap only for long sections. Every chunk carries title and article <strong>before</strong> becoming a vector.</p>
+    <p><a href="../../?lang=en#/licao/m06-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../o-que-e-rag-python/">O que é RAG: como responder com fonte, em Python</a></li><li>Depois: <a href="../citacao-de-fontes-em-rag/">Como conferir as citações de um RAG com código</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

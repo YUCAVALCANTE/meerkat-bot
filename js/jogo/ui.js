@@ -1,4 +1,4 @@
-// Raccoon.ml: peças de tela.
+// Meerkat.bot: peças de tela.
 import { t, tx, L } from './i18n.js';
 
 export function h(tag, attrs = {}, ...filhos) {
@@ -47,22 +47,22 @@ export function svgUso(simbolo, viewBox, classe) {
   return s('svg', { viewBox, 'aria-hidden': 'true', class: classe }, s('use', { href: `#${simbolo}` }));
 }
 
-// Ícones entalhados (símbolos na página, de img/ui/icones.svg)
+// Ícones de tinta (símbolos na página, de img/ui/icones.svg)
 export const icone = (nome, classe = '') => svgUso(`i-${nome}`, '0 0 64 64', `ic ${classe}`);
 
-// Os bichos: Raccoon (mão-pelada, guia), Nina (gambá-de-orelha-branca, aprendiz) e Dr. Tavares (morcego-fruteiro, chefe).
-// Cada um é um <template> na página; clonar deixa as partes (cabeça, olhos, pálpebras, cauda) livres para se mexer.
-const QUEM = { raccoon: ['Raccoon', 'Raccoon'], nina: ['Nina', 'Nina'], tavares: ['Dr. Tavares', 'Dr. Tavares'] };
-export const nomeQuem = q => L(...(QUEM[q] || QUEM.raccoon));
+// Os bichos: Meerkat (suricato, vigia e guia), Tico (esquilo-da-terra-do-cabo, aprendiz) e Dona Ocre (calau-de-bico-amarelo, chefe).
+// Cada um é uma estampa em duas camadas, corpo e cabeça, para a cabeça se mexer sem redesenhar a tinta.
+const QUEM = { meerkat: [230, 285], tico: [250, 240], ocre: [260, 290] };
+export const nomeQuem = q => ({ tico: 'Tico', ocre: 'Dona Ocre' })[q] || 'Meerkat';
 export function bicho(quem, classe = '') {
-  const el = (document.getElementById(`tpl-${quem}`) || document.getElementById('tpl-raccoon')).content.firstElementChild.cloneNode(true);
-  el.setAttribute('class', `vivo vivo-${quem} ${classe}`); el.setAttribute('aria-hidden', 'true');
-  return el;
+  if (!QUEM[quem]) quem = 'meerkat';
+  const [width, height] = QUEM[quem], img = parte => h('img', { src: `img/bichos/${quem}-${parte}.webp`, alt: '', width, height, decoding: 'async', draggable: 'false' });
+  return h('div', { class: `vivo vivo-${quem} ${classe}`, 'aria-hidden': 'true' }, img('corpo'), h('div', { class: 'cabeca' }, img('cabeca'), h('i', { class: 'palpebra' })));
 }
-// A cena de cada mundo: um canto do laboratório da estação, montado em recorte de papel
+// A cena de cada mundo: um pôster em serigrafia
 export function cena(nome, classe = '') {
   return h('div', { class: `cena ${classe}`, 'aria-hidden': 'true' },
-    h('img', { src: `img/cenas/${nome}.svg`, alt: '', width: 560, height: 420, decoding: 'async' }));
+    h('img', { src: `img/cenas/${nome}.webp`, alt: '', width: 960, height: 720, decoding: 'async' }));
 }
 // Reação momentânea do bicho: feliz (pula), pensa (inclina a cabeça), erro (encolhe), festa (dança)
 export function reagir(el, tipo) {
@@ -72,7 +72,7 @@ export function reagir(el, tipo) {
   el.classList.add('r-' + tipo);
   clearTimeout(el._r); el._r = setTimeout(() => el.classList.remove('r-' + tipo), 1400);
 }
-// Pose que fica: no acerto a cabeça sobe e a cauda abana, no erro a cabeça baixa e o olho semicerra
+// Pose que fica: no acerto a cabeça sobe e a cauda abana, no erro a cabeça baixa e a cor recua
 export function posar(el, tipo) {
   el.classList.remove('p-feliz', 'p-erro', 'p-festa');
   if (tipo) el.classList.add('p-' + tipo);
@@ -98,7 +98,7 @@ export function retorno(tipo, titulo, ...texto) {
     h('p', { class: 'retorno-titulo' }, titulo), ...texto.filter(Boolean).map(x => typeof x === 'string' || (x && !(x instanceof Node)) ? rico(x) : x));
 }
 
-// Tabela simples de dados (fichas de campo). Valor null aparece como "sem registro".
+// Tabela simples de dados Valor null aparece como "sem registro".
 export function tabelaDados({ colunas, linhas, legenda }) {
   return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(legenda) || L('Tabela de dados', 'Data table') },
     h('table', { class: 'tab-dados' },

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Reranker, reescrita de pergunta e permissões em RAG · Meerkat.bot</title>
+<meta name="description" content="Como refinar a busca de um RAG com reordenador, tratar perguntas de continuação e filtrar documentos por permissão.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/reranker-e-reescrita-de-pergunta-rag/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/reranker-e-reescrita-de-pergunta-rag/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Reranker, reescrita de pergunta e permissões em RAG · Meerkat.bot">
+<meta property="og:description" content="Como refinar a busca de um RAG com reordenador, tratar perguntas de continuação e filtrar documentos por permissão.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/reranker-e-reescrita-de-pergunta-rag/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Reranker, reescrita de pergunta e permissões em RAG","description":"Como refinar a busca de um RAG com reordenador, tratar perguntas de continuação e filtrar documentos por permissão.","url":"https://yucavalcante.com/meerkat-bot/aulas/reranker-e-reescrita-de-pergunta-rag/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Reordenador (reranker)"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Reranker, reescrita de pergunta e permissões em RAG","item":"https://yucavalcante.com/meerkat-bot/aulas/reranker-e-reescrita-de-pergunta-rag/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m06-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 06</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 06 · Nenhuma resposta sem fonte</p>
+      <h1>Reranker, reescrita de pergunta e permissões em RAG</h1>
+      <p class="lead">Como refinar a busca de um RAG com reordenador, tratar perguntas de continuação e filtrar documentos por permissão.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m06.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Funil de duas etapas</h3>
+      <p>A busca é rápida e grosseira. Traga 30 candidatos com ela e passe um <strong>reordenador</strong>, que lê pergunta e trecho <strong>juntos</strong>, para escolher os 4 melhores. Mais lento por item, mas são só 30.</p>
+      <p>Mandar os 30 ao modelo seria mais simples e pior: com contexto comprido, muitos modelos usam bem o começo e o fim e deixam passar o que está no <strong>meio</strong>. Poucos e bons, com o melhor em destaque.</p>
+      <h3>“E no domingo?”</h3>
+      <p>Buscar “e no domingo?” traz qualquer coisa sobre domingo. Antes da busca, <strong>reescreva</strong> a pergunta com a conversa: “pode fazer obra no domingo?”. Uma chamada pequena que muda tudo num chat.</p>
+      <p>Mas mostre no registro a pergunta reescrita. Se a reescrita errar, a busca vai errar com toda a confiança.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Reordenador (reranker)</dt><dd>Modelo que dá nota a um par pergunta e trecho, usado para refinar os candidatos da busca.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Monte o funil: filtre versão vigente e permissão, pegue os 4 primeiros pela busca e escolha 2 com o reordenador. Depois ponha o <strong>melhor por último</strong>, perto da pergunta.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine, log_search
+
+def funil(pergunta, publico, muitos=4, poucos=2):
+    q = embed(pergunta)
+    pode = [d for d in acervo if d[&quot;vigente&quot;] and publico in d[&quot;publico&quot;]]
+    candidatos = sorted(pode, key=lambda d: cosine(q, embed(d[&quot;texto&quot;])), reverse=True)[:muitos]
+    melhores = sorted(candidatos, key=lambda d: reordenar(pergunta, d[&quot;texto&quot;]), reverse=True)[:poucos]
+    log_search(pergunta, [(d[&quot;id&quot;], reordenar(pergunta, d[&quot;texto&quot;])) for d in melhores])
+    return [d[&quot;id&quot;] for d in reversed(melhores)]
+
+print(funil(&quot;posso fazer obra com barulho no sábado?&quot;, &quot;morador&quot;))</code></pre>
+      <p class="conclusao">O funil lê 4 com atenção em vez de todos. Se a posição do melhor faz diferença no <strong>seu</strong> modelo, só o teste diz.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Muitos pela busca, poucos pelo <strong>reordenador</strong>. Reescreva a pergunta com a conversa, filtre versão e permissão no <strong>código</strong>, antes de tudo.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m06-5">Jogar “Reordenar, reescrever, proteger”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Rerank, rewrite, protect</summary>
+      <p>Search is fast and rough. Bring 30 candidates with it and apply a <strong>reranker</strong>, which reads question and passage <strong>together</strong>, to choose the best 4. Slower per item, but there are only 30.</p>
+      <p>Sending all 30 to the model would be simpler and worse: with long context, many models use the beginning and end well and miss what is in the <strong>middle</strong>. Few and good, with the best one prominent.</p>
+      <p>Searching for “and on Sunday?” brings anything about Sundays. Before searching, <strong>rewrite</strong> the question using the conversation: “are works allowed on Sunday?”. One small call that changes everything in a chat.</p>
+      <p>But log the rewritten question. If the rewrite is wrong, the search will be wrong with full confidence.</p>
+    <p>Many from search, few from the <strong>reranker</strong>. Rewrite the question using the conversation, and filter version and permission in <strong>code</strong>, before everything.</p>
+    <p><a href="../../?lang=en#/licao/m06-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../rag-alucinacao-dizer-nao-sei/">Como fazer um RAG dizer “não sei”</a></li><li>Depois: <a href="../tool-calling-function-calling-python/">Tool calling em Python: quem pede e quem executa</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

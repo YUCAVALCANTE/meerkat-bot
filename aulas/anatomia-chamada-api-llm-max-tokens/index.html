@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Anatomia de uma chamada de API de IA: max_tokens e stop_reason · Meerkat.bot</title>
+<meta name="description" content="O que vai e o que volta em uma chamada a um modelo de linguagem, e como tratar resposta cortada em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/anatomia-chamada-api-llm-max-tokens/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/anatomia-chamada-api-llm-max-tokens/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Anatomia de uma chamada de API de IA: max_tokens e stop_reason · Meerkat.bot">
+<meta property="og:description" content="O que vai e o que volta em uma chamada a um modelo de linguagem, e como tratar resposta cortada em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/anatomia-chamada-api-llm-max-tokens/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Anatomia de uma chamada de API de IA: max_tokens e stop_reason","description":"O que vai e o que volta em uma chamada a um modelo de linguagem, e como tratar resposta cortada em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/anatomia-chamada-api-llm-max-tokens/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Anatomia de uma chamada"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Anatomia de uma chamada de API de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/anatomia-chamada-api-llm-max-tokens/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m02-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 02</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 02 · A chamada que não estoura</p>
+      <h1>Anatomia de uma chamada de API de IA: max_tokens e stop_reason</h1>
+      <p class="lead">O que vai e o que volta em uma chamada a um modelo de linguagem, e como tratar resposta cortada em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m02.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O que vai, o que volta</h3>
+      <p>Vai: o <strong>modelo</strong> escolhido, a <strong>instrução de sistema</strong>, a lista de <strong>mensagens</strong> e um teto de saída, <code>max_tokens</code>. Volta: o texto, o <strong>uso</strong> em tokens e o <strong>motivo da parada</strong>.</p>
+      <p>Quase todo iniciante lê só o texto. Quem é do ramo olha o motivo da parada <strong>antes</strong> do texto.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">stop_reason</th><th scope="col">significa</th><th scope="col">o que fazer</th></tr></thead><tbody><tr><td>end_turn</td><td>terminou de falar</td><td>usar a resposta</td></tr><tr><td>max_tokens</td><td>bateu no teto, foi cortada</td><td>não confiar: está pela metade</td></tr><tr><td>tool_use</td><td>pediu uma ferramenta</td><td>executar e devolver o resultado</td></tr><tr><td>refusal</td><td>recusou por segurança</td><td>não repetir igual; mostrar uma saída honesta</td></tr><tr><td>janela cheia</td><td>acabou o espaço do contexto</td><td>encurtar a entrada e refazer</td></tr></tbody></table></div>
+      <h3>A resposta cortada</h3>
+      <p>Pus <code>max_tokens=20</code> para economizar. O assistente respondeu “A obra é permitida no sábado” e parou. O resto era “das 9h às 13h”. A frase cortada <strong>parecia</strong> completa!</p>
+      <p>O teto não ensina o modelo a ser breve. Ele só corta a frase no meio. Quer resposta curta? Peça resposta curta, e deixe o teto como cinto de segurança.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva a função que só devolve texto <strong>completo</strong>. Se a resposta veio cortada, dobre o teto e tente de novo, no máximo até 800.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client
+
+LONGA = &quot;Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.&quot;
+cliente = Client(script=[LONGA] * 6)
+
+def completa(pergunta, teto=20):
+    while teto &lt;= 800:
+        r = cliente.create(model=&quot;mini&quot;, max_tokens=teto, messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: pergunta}])
+        if r.stop_reason != &quot;max_tokens&quot;:
+            return r.text
+        teto = teto * 2
+    raise RuntimeError(&quot;resposta longa demais&quot;)
+
+print(completa(&quot;Quais são as regras de obra?&quot;))</code></pre>
+      <p class="conclusao">Olhe o painel: três chamadas pagas para uma resposta. Na próxima, comece com um teto folgado: teto que sobra não é cobrado, só o que foi escrito.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Leia o <strong>stop_reason</strong> antes do texto. <code>max_tokens</code> quer dizer resposta cortada; o teto protege do pior caso, não ensina brevidade.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m02-1">Jogar “Anatomia de uma chamada”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Anatomy of a call</summary>
+      <p>Going out: the chosen <strong>model</strong>, the <strong>system prompt</strong>, the list of <strong>messages</strong> and an output ceiling, <code>max_tokens</code>. Coming back: the text, the <strong>usage</strong> in tokens and the <strong>stop reason</strong>.</p>
+      <p>Almost every beginner reads only the text. Professionals look at the stop reason <strong>before</strong> the text.</p>
+      <p>I set <code>max_tokens=20</code> to save money. The assistant answered “Works are allowed on Saturday” and stopped. The rest was “from 9am to 1pm”. The cut sentence <strong>looked</strong> complete!</p>
+      <p>The ceiling does not teach the model to be brief. It just cuts the sentence in the middle. Want a short answer? Ask for one, and keep the ceiling as a seat belt.</p>
+    <p>Read the <strong>stop_reason</strong> before the text. <code>max_tokens</code> means a cut-off answer; the ceiling guards the worst case, it does not teach brevity.</p>
+    <p><a href="../../?lang=en#/licao/m02-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../roteador-de-pedidos-ia-python/">Roteador de pedidos com IA em Python</a></li><li>Depois: <a href="../custo-de-tokens-e-cache-de-prompt/">Quanto custa uma chamada de IA: tokens e cache de prompt</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

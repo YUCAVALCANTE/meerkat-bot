@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Custo por conversa resolvida e cascata de modelos · Meerkat.bot</title>
+<meta name="description" content="Calcule o custo real de um assistente com IA, a economia da cascata barato e caro e a carga no horário de pico.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/custo-por-conversa-resolvida-cascata-modelos/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/custo-por-conversa-resolvida-cascata-modelos/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Custo por conversa resolvida e cascata de modelos · Meerkat.bot">
+<meta property="og:description" content="Calcule o custo real de um assistente com IA, a economia da cascata barato e caro e a carga no horário de pico.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/custo-por-conversa-resolvida-cascata-modelos/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Custo por conversa resolvida e cascata de modelos","description":"Calcule o custo real de um assistente com IA, a economia da cascata barato e caro e a carga no horário de pico.","url":"https://yucavalcante.com/meerkat-bot/aulas/custo-por-conversa-resolvida-cascata-modelos/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["A conta do mês e a hora do pico"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Custo por conversa resolvida e cascata de modelos","item":"https://yucavalcante.com/meerkat-bot/aulas/custo-por-conversa-resolvida-cascata-modelos/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m10-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 10</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 10 · A colônia inteira de pé</p>
+      <h1>Custo por conversa resolvida e cascata de modelos</h1>
+      <p class="lead">Calcule o custo real de um assistente com IA, a economia da cascata barato e caro e a carga no horário de pico.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m10.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Custo por problema resolvido</h3>
+      <p>Custo por chamada não diz muito. Conte tudo o que uma conversa gasta (busca, reparo, juiz, repetições) e divida pelas <strong>resolvidas</strong>. Um assistente barato que resolve metade pode custar mais que um caro que resolve quase tudo.</p>
+      <p>Uma economia clássica é a <strong>cascata</strong>: o modelo barato tenta; se uma conferência objetiva reprova, o caro assume.</p>
+      <h3>Quantas ao mesmo tempo?</h3>
+      <p>O fornecedor limita pedidos e tokens <strong>por minuto</strong>. A média do dia não ajuda: o que derruba é o pico. Conversas ao mesmo tempo ≈ chegadas por segundo × duração em segundos (a <strong>lei de Little</strong>).</p>
+      <p>Passou do limite? Fila com aviso honesto de espera, tarefa que pode esperar fora do pico, e resposta reduzida em vez de erro.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Compare custo por conversa <strong>resolvida</strong>. O que não se resolve vai para uma pessoa, que custa 2 créditos por atendimento. E veja a cascata.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>PESSOA = 2.0  # créditos por atendimento humano
+
+def custo_total(custo_ia, resolve):
+    &quot;&quot;&quot;custo médio de levar uma conversa até o fim&quot;&quot;&quot;
+    return custo_ia + (1 - resolve) * PESSOA
+
+def cascata(barato, caro, resolve_barato, resolve_caro):
+    &quot;&quot;&quot;todas passam pelo barato; as que a conferência reprova passam também pelo caro&quot;&quot;&quot;
+    custo_ia = barato + (1 - resolve_barato) * caro
+    resolve = resolve_barato + (1 - resolve_barato) * resolve_caro
+    return custo_total(custo_ia, resolve)
+
+print(&quot;mini   &quot;, round(custo_total(0.01, 0.60), 3))
+print(&quot;max    &quot;, round(custo_total(0.08, 0.85), 3))
+print(&quot;mini&gt;max&quot;, round(cascata(0.01, 0.08, 0.60, 0.70), 3))</code></pre>
+      <p class="conclusao">0,81, 0,38 e 0,28. O <code>mini</code> sozinho, “8 vezes mais barato”, é o mais caro de todos. A cascata só funciona se a conferência souber mesmo dizer quando o barato errou.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Meça custo por <strong>resolvida</strong>, com a pessoa na conta. Cascata exige boa conferência. E dimensione pelo <strong>pico</strong>: chegadas × duração.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m10-2">Jogar “A conta do mês e a hora do pico”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The month&#x27;s bill and the peak hour</summary>
+      <p>Cost per call says little. Count everything a conversation spends (search, repairs, judge, retries) and divide by those <strong>resolved</strong>. A cheap assistant that solves half may cost more than a pricey one that solves almost all.</p>
+      <p>A classic saving is the <strong>cascade</strong>: the cheap model tries; if an objective check fails, the pricey one takes over.</p>
+      <p>The vendor limits requests and tokens <strong>per minute</strong>. The daily average does not help: the peak is what brings you down. Simultaneous conversations ≈ arrivals per second × duration in seconds (<strong>Little&#x27;s law</strong>).</p>
+      <p>Over the limit? A queue with an honest wait notice, jobs that can wait moved off-peak, and a reduced answer instead of an error.</p>
+    <p>Measure cost per <strong>resolved</strong> case, with people in the bill. A cascade needs a good check. And size for the <strong>peak</strong>: arrivals × duration.</p>
+    <p><a href="../../?lang=en#/licao/m10-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/">RAG, agente ou fine-tuning? Como escolher a arquitetura</a></li><li>Depois: <a href="../lancar-assistente-de-ia-limites-fallback/">Como lançar um assistente de IA: limites e plano de queda</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

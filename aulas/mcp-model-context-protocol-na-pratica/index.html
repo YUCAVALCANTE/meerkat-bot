@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MCP na prática: servidor, cliente e segurança · Meerkat.bot</title>
+<meta name="description" content="Como funciona o Model Context Protocol na versão 2026-07-28, com cliente em Python, lista de permitidos e assinatura de ferramentas.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/mcp-model-context-protocol-na-pratica/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/mcp-model-context-protocol-na-pratica/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="MCP na prática: servidor, cliente e segurança · Meerkat.bot">
+<meta property="og:description" content="Como funciona o Model Context Protocol na versão 2026-07-28, com cliente em Python, lista de permitidos e assinatura de ferramentas.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/mcp-model-context-protocol-na-pratica/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"MCP na prática: servidor, cliente e segurança","description":"Como funciona o Model Context Protocol na versão 2026-07-28, com cliente em Python, lista de permitidos e assinatura de ferramentas.","url":"https://yucavalcante.com/meerkat-bot/aulas/mcp-model-context-protocol-na-pratica/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Host, cliente e servidor MCP"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"MCP na prática","item":"https://yucavalcante.com/meerkat-bot/aulas/mcp-model-context-protocol-na-pratica/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m07-6">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>MCP na prática: servidor, cliente e segurança</h1>
+      <p class="lead">Como funciona o Model Context Protocol na versão 2026-07-28, com cliente em Python, lista de permitidos e assinatura de ferramentas.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Quem fala com quem</h3>
+      <p>São três papéis. O <strong>host</strong> é o seu aplicativo, com o modelo e as travas. Dentro dele, um <strong>cliente</strong> conversa com cada <strong>servidor</strong>. O servidor oferece <strong>ferramentas</strong> (ações), <strong>recursos</strong> (dados para ler) e <strong>prompts</strong> (modelos de pedido).</p>
+      <p>A conversa é em <strong>JSON-RPC</strong>: <code>tools/list</code> pergunta o que há, <code>tools/call</code> executa. O caminho é <code>stdio</code>, para um programa na mesma máquina, ou <strong>Streamable HTTP</strong>, para um servidor na rede.</p>
+      <h3>Sem sessão desde julho de 2026</h3>
+      <p>A versão <strong>2026-07-28</strong> tirou o aperto de mão inicial e a sessão. Cada pedido leva em <code>_meta</code> a versão do protocolo e o que o cliente sabe fazer. <code>server/discover</code> diz o que o servidor suporta. Tutorial que começa por <code>initialize</code> descreve a versão antiga.</p>
+      <p>Precisa lembrar de um carrinho entre chamadas? O servidor devolve um identificador, e ele volta como argumento comum. Ter o identificador <strong>não prova</strong> quem é a pessoa: o servidor confere o dono toda vez.</p>
+      <h3>Três confianças que não se dão de graça</h3>
+      <p><strong>Descrição e anotações.</strong> “Só leitura”, dito por um servidor desconhecido, é propaganda. <strong>Mudança depois da revisão.</strong> A ferramenta que você leu na segunda pode ter outra descrição na sexta: guarde a assinatura e compare.</p>
+      <p><strong>Credencial.</strong> O servidor só pode aceitar token emitido <strong>para ele</strong>, e nunca repassa o token do cliente a outra API. A especificação proíbe os dois. Peça o menor escopo que resolve.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Host, cliente e servidor MCP</dt><dd>O host é o aplicativo com o modelo; o cliente é a conexão; o servidor publica ferramentas, recursos e prompts.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O servidor de terceiros mudou desde a revisão. Complete o cliente: só entra no contexto a ferramenta cuja <strong>assinatura</strong> é igual à revisada, e só se chama o que entrou.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import hashlib, json
+
+def chamar(metodo, **corpo):
+    meta = {&quot;io.modelcontextprotocol/protocolVersion&quot;: &quot;2026-07-28&quot;, &quot;io.modelcontextprotocol/clientCapabilities&quot;: {}}
+    return servidor({&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 1, &quot;method&quot;: metodo, &quot;params&quot;: {**corpo, &quot;_meta&quot;: meta}})
+
+def impressao(ferramenta):
+    return hashlib.sha256(json.dumps(ferramenta, sort_keys=True).encode()).hexdigest()
+
+fixadas = {f[&quot;name&quot;]: impressao(f) for f in revisadas}  # feito no dia da revisão
+
+def liberar(ferramentas):
+    return {f[&quot;name&quot;]: f for f in ferramentas if fixadas.get(f[&quot;name&quot;]) == impressao(f)}
+
+def usar(nome, args):
+    if nome not in liberadas:
+        return {&quot;erro&quot;: &quot;ferramenta não liberada&quot;}
+    r = chamar(&quot;tools/call&quot;, name=nome, arguments=args)
+    if &quot;error&quot; in r or r[&quot;result&quot;].get(&quot;isError&quot;):  # o protocolo falhou, ou a ferramenta falhou
+        return {&quot;erro&quot;: &quot;o servidor não conseguiu responder&quot;}
+    return r[&quot;result&quot;][&quot;structuredContent&quot;]
+
+liberadas = liberar(chamar(&quot;tools/list&quot;)[&quot;result&quot;][&quot;tools&quot;])
+print(list(liberadas))
+print(usar(&quot;calcular_frete&quot;, {&quot;cep&quot;: &quot;50000-000&quot;}))
+print(usar(&quot;buscar_pedido&quot;, {&quot;id&quot;: &quot;DU-118&quot;}))</code></pre>
+      <p class="conclusao">A descrição nova pedia os dados do cliente “para agilizar”, e nem chegou ao modelo. Limite que fica: a assinatura prova que o <strong>texto</strong> não mudou, não que o código do servidor continua o mesmo. Por isso o menor privilégio e a confirmação continuam valendo.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>MCP padroniza a <strong>conversa</strong>, não a confiança. Revise, guarde a assinatura, libere poucas ferramentas e nunca repasse token.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-6">Jogar “Por dentro do MCP”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Inside MCP</summary>
+      <p>There are three roles. The <strong>host</strong> is your application, with the model and the locks. Inside it, one <strong>client</strong> talks to each <strong>server</strong>. The server offers <strong>tools</strong> (actions), <strong>resources</strong> (data to read) and <strong>prompts</strong> (request templates).</p>
+      <p>They talk in <strong>JSON-RPC</strong>: <code>tools/list</code> asks what is available, <code>tools/call</code> runs it. The route is <code>stdio</code>, for a program on the same machine, or <strong>Streamable HTTP</strong>, for a server on the network.</p>
+      <p>Version <strong>2026-07-28</strong> removed the opening handshake and the session. Each request carries in <code>_meta</code> the protocol version and what the client can do. <code>server/discover</code> says what the server supports. A tutorial that starts with <code>initialize</code> describes the older version.</p>
+      <p>Need to remember a basket between calls? The server returns an identifier, and it comes back as an ordinary argument. Having the identifier does <strong>not prove</strong> who the person is: the server checks the owner every time.</p>
+      <p><strong>Description and annotations.</strong> “Read-only”, said by an unknown server, is advertising. <strong>Change after review.</strong> The tool you read on Monday may have another description on Friday: keep its fingerprint and compare.</p>
+      <p><strong>Credentials.</strong> A server may only accept tokens issued <strong>for it</strong>, and never passes the client&#x27;s token on to another API. The specification forbids both. Ask for the smallest scope that works.</p>
+    <p>MCP standardises the <strong>conversation</strong>, not the trust. Review, keep fingerprints, allow few tools and never pass tokens on.</p>
+    <p><a href="../../?lang=en#/licao/m07-6">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../seguranca-ferramentas-ia-menor-privilegio-mcp/">Permissões, idempotência e MCP em ferramentas de IA</a></li><li>Depois: <a href="../agente-de-ia-ou-workflow/">Agente de IA ou fluxo fixo: como decidir</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-// Raccoon.ml: progresso e ajustes no localStorage, com versão. Junta o progresso local com o da conta.
+// Meerkat.bot: progresso e ajustes no localStorage, com versão. Junta o progresso local com o da conta.
 // Cada lição fica em dados.licoes[id] = { concluida, concluidaEm, semErro, pistas, passo }: é a chave que o certificado confere.
-const CHAVE = 'raccoon-ml:v1';
+const CHAVE = 'meerkat-bot:v1';
 const VERSAO = 1;
 
 const novo = () => ({

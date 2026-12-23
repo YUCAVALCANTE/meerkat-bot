@@ -1,5 +1,5 @@
-// Raccoon.ml: certificado dos 18 mundos (54 lições e 18 missões), com código de validação e QR pela base comum do hub
-// (docs/certificados.md da Code Fauna: sigla RML, emissão só para quem entrou e concluiu, conferida no banco).
+// Meerkat.bot: certificado dos 10 mundos (50 lições, 9 missões e o projeto final), com código de validação e QR pela base comum do hub
+// (docs/certificados.md da Code Fauna: sigla MKT, emissão só para quem entrou e concluiu, conferida no banco).
 // Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
 import { t, tx, L, getLang } from './i18n.js';
 import { h, anunciar, limpar, bicho } from './ui.js';
@@ -30,13 +30,13 @@ export function telaCertificado(C, raiz) {
       h('div', { class: 'diploma-espera' },
         h('div', { class: 'diploma' },
           h('span', { class: 'diploma-fita', 'aria-hidden': 'true' }),
-          h('p', { class: 'diploma-cab' }, L('Estação Mosaic · certificado de conclusão', 'Mosaic Station · certificate of completion')),
+          h('p', { class: 'diploma-cab' }, L('Colônia Meerkat · certificado de conclusão', 'Meerkat colony · certificate of completion')),
           h('p', { class: 'diploma-nome', 'aria-hidden': 'true' }, L('(seu nome aqui)', '(your name here)')),
           h('p', {}, L(`Você concluiu ${feitas} de ${total} lições e missões. O certificado sai quando os ${total} estiverem concluídos.`, `You have completed ${feitas} of ${total} lessons and missions. The certificate is available once all ${total} are complete.`)),
           h('p', { class: 'diploma-nota' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
           h('span', { class: 'diploma-carimbo', 'aria-hidden': 'true' }, `${feitas}/${total}`),
           h('div', { class: 'acoes esq' }, h('a', { class: 'btn primario', href: '#/' }, L('Voltar às lições', 'Back to the lessons')))),
-        h('div', { class: 'diploma-bichos', 'aria-hidden': 'true' }, h('div', { class: 'db-tavares' }, bicho('tavares')), h('div', { class: 'db-raccoon' }, bicho('raccoon')), h('div', { class: 'db-nina' }, bicho('nina'))))));
+        h('div', { class: 'diploma-bichos', 'aria-hidden': 'true' }, h('div', { class: 'db-ocre' }, bicho('ocre')), h('div', { class: 'db-meerkat' }, bicho('meerkat')), h('div', { class: 'db-tico' }, bicho('tico'))))));
     return;
   }
 
@@ -99,28 +99,28 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    bicho('raccoon', 'cert-bicho'),
-    h('p', { class: 'cert-marca' }, 'Code Fauna · Raccoon.ml'),
+    bicho('meerkat', 'cert-bicho'),
+    h('p', { class: 'cert-marca' }, 'Code Fauna · Meerkat.bot'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L('concluiu as 54 lições e as 18 missões dos 18 mundos de Raccoon.ml · Machine learning clássico com Python e scikit-learn: formulação e baseline, dados e divisão sem vazamento, pré-processamento, regressão e regularização, classificação, árvores e florestas, SVM, Naive Bayes, agrupamento, PCA, métricas, validação cruzada, ajuste de hiperparâmetros em pipelines, classes raras e limiares, interpretabilidade e equidade, previsão no tempo, mudança de distribuição, e o projeto final Pipeline da estação.', 'completed all 54 lessons and 18 missions in the 18 worlds of Raccoon.ml · Classic machine learning with Python and scikit-learn: problem framing and baselines, leak-free data splits, preprocessing, regression and regularisation, classification, trees and forests, SVMs, Naive Bayes, clustering, PCA, metrics, cross-validation, hyperparameter tuning in pipelines, rare classes and thresholds, interpretability and fairness, time-series forecasting, distribution shift, and the final project Station pipeline.')),
+      L('concluiu as 50 lições, as 9 missões e o projeto final dos 10 mundos de Meerkat.bot · Aplicações com IA, RAG e agentes em Python: arquitetura e critérios de aceite, chamadas, tokens, custo e novas tentativas, instruções e saída estruturada com validação, conversa e memória, vetores, busca híbrida e reordenação, respostas com fonte (RAG) e recusa, ferramentas com contrato e aprovação humana, agentes com limites de passo, avaliação, segurança contra instruções injetadas, e um assistente completo com relatório de limites.', 'completed all 50 lessons, 9 missions and the final project in the 10 worlds of Meerkat.bot · AI applications, RAG and agents with Python: architecture and acceptance criteria, calls, tokens, cost and retries, instructions and validated structured output, conversation and memory, vectors, hybrid search and reranking, sourced answers (RAG) and refusal, tools with contracts and human approval, agents with step limits, evaluation, security against injected instructions, and a complete assistant with a limitations report.')),
     h('ul', { class: 'cert-labs' }, C.mundos.filter(m => m.jogavel).map(m => h('li', {}, h('b', {}, L(`Mundo ${m.numero}`, `World ${m.numero}`)), ' · ', h('span', { lang: 'en' }, m.nome), ` · ${tx(m.titulo)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, seloSVG(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
     h('p', { class: 'cert-data' }, dataLonga(quando)),
     validacao,
-    h('p', { class: 'cert-nota' }, L('Raccoon.ml é um jogo gratuito e open source da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Raccoon.ml is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
+    h('p', { class: 'cert-nota' }, L('Meerkat.bot é um jogo gratuito e open source da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Meerkat.bot is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);
   // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
   carregarAjudanteCert().then(CF => {
-    const hrs = CF?.cargaHoraria?.('ml');
+    const hrs = CF?.cargaHoraria?.('bot');
     if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-    h('p', { class: 'sobre' }, 'Raccoon.ml'), h('h1', { tabindex: '-1' }, titulo),
+    h('p', { class: 'sobre' }, 'Meerkat.bot'), h('h1', { tabindex: '-1' }, titulo),
     blocoEmitir, certificado,
     h('div', { class: 'acoes esq' }, h('button', { class: 'btn alt', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
 }

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Quanto custa uma chamada de IA: tokens e cache de prompt · Meerkat.bot</title>
+<meta name="description" content="Aprenda a calcular o custo de uma aplicação com IA por tokens de entrada, cache e saída. Exercício em Python grátis.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/custo-de-tokens-e-cache-de-prompt/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/custo-de-tokens-e-cache-de-prompt/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Quanto custa uma chamada de IA: tokens e cache de prompt · Meerkat.bot">
+<meta property="og:description" content="Aprenda a calcular o custo de uma aplicação com IA por tokens de entrada, cache e saída. Exercício em Python grátis.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/custo-de-tokens-e-cache-de-prompt/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Quanto custa uma chamada de IA: tokens e cache de prompt","description":"Aprenda a calcular o custo de uma aplicação com IA por tokens de entrada, cache e saída. Exercício em Python grátis.","url":"https://yucavalcante.com/meerkat-bot/aulas/custo-de-tokens-e-cache-de-prompt/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Cache de prompt"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Quanto custa uma chamada de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/custo-de-tokens-e-cache-de-prompt/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m02-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 02</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 02 · A chamada que não estoura</p>
+      <h1>Quanto custa uma chamada de IA: tokens e cache de prompt</h1>
+      <p class="lead">Aprenda a calcular o custo de uma aplicação com IA por tokens de entrada, cache e saída. Exercício em Python grátis.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m02.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O modelo cobra por pedacinho</h3>
+      <p>Texto é partido em <strong>tokens</strong>: pedaços de palavra, em média uns 4 caracteres em inglês e um pouco menos em português. Você paga por milhão de tokens de <strong>entrada</strong> e, mais caro, por milhão de tokens de <strong>saída</strong>.</p>
+      <p>Na oficina os preços são em créditos simulados. Preço de verdade muda toda hora: consulte a tabela do fornecedor, nunca a memória de ninguém, nem a do modelo.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">modelo</th><th scope="col">entrada</th><th scope="col">entrada do cache</th><th scope="col">saída</th></tr></thead><tbody><tr><td>mini</td><td>1</td><td>0,1</td><td>5</td></tr><tr><td>max</td><td>5</td><td>0,5</td><td>25</td></tr></tbody></table></div>
+      <h3>A parte que se repete</h3>
+      <p>Num assistente, a instrução e os documentos fixos vão de novo <strong>em toda chamada</strong>. Muitos fornecedores guardam esse começo em <strong>cache</strong> e cobram uma fração quando ele se repete idêntico.</p>
+      <p>Tem letra miúda. O cache <strong>vence</strong> em minutos ou horas, só vale acima de um tamanho mínimo (de uns 500 a 4.000 tokens, conforme o modelo) e, em alguns fornecedores, <strong>gravar</strong> custa mais que a entrada comum. O que conta é a taxa de acerto, e ela se mede.</p>
+      <p>Idêntico mesmo: uma data com segundos no topo da instrução muda o começo e joga o cache fora. Por isso, o que é fixo vem <strong>primeiro</strong> e o que varia vem <strong>depois</strong>.</p>
+      <h3>O que você paga e não vê</h3>
+      <p>Muitos modelos <strong>raciocinam</strong> antes de responder. Esses tokens nem sempre aparecem na tela, mas entram na conta como <strong>saída</strong> e gastam o <code>max_tokens</code>. O controle costuma ser um <strong>nível de esforço</strong>: baixo para classificar, alto para problema difícil. Teste do mais baixo para cima.</p>
+      <p>E o que não tem pressa pode ir em <strong>lote</strong>: você entrega milhares de pedidos de uma vez, recebe depois (em geral em até 24 horas) e, em vários fornecedores, paga a metade. Serve para avaliação, resumo noturno e reclassificação; não para chat.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Cache de prompt</dt><dd>Desconto na entrada quando o começo do pedido é igual ao de uma chamada recente.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O assistente do condomínio manda 6.000 tokens fixos (instrução e regulamento) mais a pergunta. Complete a função de custo contando o <strong>cache</strong>, e compare os dois cenários.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>PRECO = {&quot;entrada&quot;: 1.0, &quot;cache&quot;: 0.1, &quot;saida&quot;: 5.0}  # por milhão de tokens
+
+def custo(novos, lidos_do_cache, saida):
+    return (novos * PRECO[&quot;entrada&quot;] + lidos_do_cache * PRECO[&quot;cache&quot;] + saida * PRECO[&quot;saida&quot;]) / 1_000_000
+
+conversas = 20_000
+sem_cache = conversas * custo(6_000 + 100, 0, 150)
+com_cache = conversas * custo(100, 6_000, 150)
+
+print(f&quot;sem cache: {sem_cache:.1f}&quot;)
+print(f&quot;com cache: {com_cache:.1f}&quot;)
+print(f&quot;economia: {1 - com_cache / sem_cache:.0%}&quot;)</code></pre>
+      <p class="conclusao">De 137 para 29 créditos por mês, sem mexer em uma palavra da resposta. Em assistentes com contexto fixo grande, organizar o cache costuma render mais que trocar de modelo. Fornecedores reais podem cobrar um extra para gravar o cache; confira a tabela.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Custo = tokens de cada tipo × preço ÷ 1 milhão. <strong>Fixo primeiro, variável depois</strong> para aproveitar o cache; saída é a parte cara.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m02-2">Jogar “Tokens e a fatura”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Tokens and the bill</summary>
+      <p>Text is split into <strong>tokens</strong>: pieces of words, about 4 characters on average in English and a little less in Portuguese. You pay per million <strong>input</strong> tokens and, at a higher price, per million <strong>output</strong> tokens.</p>
+      <p>In the workshop, prices are in simulated credits. Real prices change all the time: check the vendor&#x27;s table, never anyone&#x27;s memory, the model&#x27;s included.</p>
+      <p>In an assistant, the instruction and fixed documents go again <strong>on every call</strong>. Many vendors keep that beginning in a <strong>cache</strong> and charge a fraction when it repeats identically.</p>
+      <p>There is small print. The cache <strong>expires</strong> after minutes or hours, only applies above a minimum size (about 500 to 4,000 tokens, depending on the model) and, with some vendors, <strong>writing</strong> to it costs more than ordinary input. What counts is the hit rate, and you measure it.</p>
+      <p>Truly identical: a timestamp with seconds at the top of the instruction changes the beginning and throws the cache away. So what is fixed goes <strong>first</strong> and what varies goes <strong>after</strong>.</p>
+      <p>Many models <strong>reason</strong> before answering. Those tokens do not always show on screen, but they are charged as <strong>output</strong> and use up <code>max_tokens</code>. The control is usually an <strong>effort level</strong>: low for classifying, high for hard problems. Test from the lowest up.</p>
+      <p>And work that is not urgent can go in a <strong>batch</strong>: you hand over thousands of requests at once, get them back later (usually within 24 hours) and, with several vendors, pay half. Good for evaluation, nightly summaries and reclassification; not for chat.</p>
+    <p>Cost = tokens of each kind × price ÷ 1 million. <strong>Fixed first, variable after</strong> to use the cache; output is the expensive part.</p>
+    <p><a href="../../?lang=en#/licao/m02-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../anatomia-chamada-api-llm-max-tokens/">Anatomia de uma chamada de API de IA: max_tokens e stop_reason</a></li><li>Depois: <a href="../proteger-chave-de-api-python/">Como proteger a chave de API do seu app com IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

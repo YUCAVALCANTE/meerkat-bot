@@ -1,4 +1,4 @@
-// Raccoon.ml: o editor de Python. Um <textarea> comum (teclado, leitor de tela e celular funcionam como em qualquer campo),
+// Meerkat.bot: o editor de Python. Um <textarea> comum (teclado, leitor de tela e celular funcionam como em qualquer campo),
 // com as cores por baixo, números de linha e peças que preenchem a próxima lacuna ___.
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
@@ -16,7 +16,7 @@ export function colorir(cod) {
   fr.append(cod.slice(u)); return fr;
 }
 // Trecho de código só para ler
-export const trecho = cod => h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': L('Trecho de código Python', 'Python code snippet') }, h('code', {}, colorir(cod)));
+export const trecho = cod => h('pre', { class: 'trecho', tabindex: '0', role: 'group', 'aria-label': L('Trecho de código Python', 'Python code snippet') }, h('code', {}, colorir(cod)));
 
 export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
   const area = h('textarea', { class: 'ed-area', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': rotulo || L('Código Python', 'Python code') });

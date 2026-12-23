@@ -6,22 +6,19 @@
  "slogan": "Build it. Watch it.",
  "num": 37,
  "linha": "Code Fauna Core",
- "versao_css": 3,
+ "versao_css": 4,
  "esquema": "light",
  "cores": {
   "fundo": "#f2e7d0"
  },
- "fontes": {
-  "google": "family=Archivo+Black&family=Work+Sans:wght@400;700&family=JetBrains+Mono:wght@400;600"
- },
  "seo": {
   "titulo": {
-   "pt": "Curso de aplicações com IA, RAG e agentes grátis · Meerkat.bot",
-   "en": "Free AI apps, RAG and agents course · Meerkat.bot"
+   "pt": "Ementa do curso de aplicações com IA, RAG e agentes · Meerkat.bot",
+   "en": "AI apps, RAG and agents course syllabus · Meerkat.bot"
   },
   "desc": {
-   "pt": "Curso grátis para construir aplicações com IA em Python, jogando: 10 mundos de chamadas de API, saída estruturada, chatbots, busca semântica, RAG, ferramentas, agentes com aprovação humana e avaliação. Em breve, em português e inglês.",
-   "en": "Free course on building AI applications in Python, played as a game: 10 worlds of API calls, structured output, chatbots, semantic search, RAG, tools, agents with human approval and evaluation. Coming soon, in Portuguese and English."
+   "pt": "Ementa do curso grátis de aplicações com IA em Python: 10 mundos, 50 lições, 9 missões e projeto final sobre chamadas, saída estruturada, conversa, busca semântica, RAG, ferramentas, MCP, agentes, avaliação e segurança.",
+   "en": "Syllabus of the free course on AI applications in Python: 10 worlds, 50 lessons, 9 missions and a final project on calls, structured output, chat, semantic search, RAG, tools, MCP, agents, evaluation and security."
   },
   "ensina": [
    "aplicações com IA",
@@ -536,17 +533,39 @@
   "en": "For the certificate: the essential missions of all ten worlds and the final project with at least 75% on the rubric, with no critical security or evidence-honesty failure. It's a free-course completion certificate."
  },
  "mvp": {
-  "texto": {
-   "pt": "O primeiro recorte traz os mundos 1 a 6: simulador de API, saída estruturada, diálogo, índice local e RAG com dados fictícios, sem conta e sem cobrança.",
-   "en": "The first slice brings worlds 1 to 6: API simulator, structured output, dialogue, local index and RAG with fictional data, with no account and no charges."
+  "titulo": {
+   "pt": "Prática em todos os mundos",
+   "en": "Practice in every world"
   },
-  "mundos": [
-   "Post",
-   "Call",
-   "Brief",
-   "Dialogue",
-   "Burrow",
-   "Sources"
+  "texto": {
+   "pt": "São 188 exercícios. Você escreve Python que chama um modelo simulado e vê, no painel do turno, cada chamada, busca, ferramenta, espera e falha que o seu código provocou.",
+   "en": "There are 188 exercises. You write Python that calls a simulated model and see, on the shift panel, every call, search, tool, wait and failure your code caused."
+  },
+  "itens": [
+   {
+    "pt": "50 lições",
+    "en": "50 lessons"
+   },
+   {
+    "pt": "9 missões e o projeto final",
+    "en": "9 missions and the final project"
+   },
+   {
+    "pt": "Python no navegador",
+    "en": "Python in the browser"
+   },
+   {
+    "pt": "Bancadas de contexto, recorte, orçamento e aprovação",
+    "en": "Benches for context, chunking, budget and approval"
+   },
+   {
+    "pt": "Revisão espaçada",
+    "en": "Spaced review"
+   },
+   {
+    "pt": "Certificado com código",
+    "en": "Certificate with a code"
+   }
   ]
  },
  "principios_titulo": {
@@ -595,14 +614,6 @@
    }
   }
  ],
- "enquanto": {
-  "slug": "coral-py",
-  "nome": "Coral.py",
-  "texto": {
-   "pt": "O Coral.py já está no ar e é gratuito: Python do zero, direto no navegador.",
-   "en": "Coral.py is already live and free: Python from scratch, right in the browser."
-  }
- },
  "nivel": "Intermediário",
  "slogan_par": {
   "pt": "Monte. E fique de olho.",
@@ -800,5 +811,9 @@
     "en": "You fixed the search, required the source and taught the assistant to say “I do not know”. And if the rules change tomorrow? In the game, your test will have to notice."
    }
   }
+ },
+ "jogar": {
+  "pt": "O jogo completo está no ar: abre no navegador, em português e inglês, sem instalar nada, sem conta obrigatória e sem chave de API.",
+  "en": "The full game is live: it opens in your browser, in Portuguese and English, with nothing to install, no required account and no API key."
  }
 }

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>LLM como juiz: calibração, kappa e correção de viés · Meerkat.bot</title>
+<meta name="description" content="Como usar um modelo para avaliar outro sem se enganar: critérios, viés de posição, kappa de Cohen e taxa corrigida em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/llm-como-juiz-calibracao-kappa/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/llm-como-juiz-calibracao-kappa/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="LLM como juiz: calibração, kappa e correção de viés · Meerkat.bot">
+<meta property="og:description" content="Como usar um modelo para avaliar outro sem se enganar: critérios, viés de posição, kappa de Cohen e taxa corrigida em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/llm-como-juiz-calibracao-kappa/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"LLM como juiz: calibração, kappa e correção de viés","description":"Como usar um modelo para avaliar outro sem se enganar: critérios, viés de posição, kappa de Cohen e taxa corrigida em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/llm-como-juiz-calibracao-kappa/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Kappa de Cohen"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"LLM como juiz","item":"https://yucavalcante.com/meerkat-bot/aulas/llm-como-juiz-calibracao-kappa/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m09-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 09</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 09 · Desconfiar como método</p>
+      <h1>LLM como juiz: calibração, kappa e correção de viés</h1>
+      <p class="lead">Como usar um modelo para avaliar outro sem se enganar: critérios, viés de posição, kappa de Cohen e taxa corrigida em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m09.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Um modelo dando nota</h3>
+      <p>Usar um modelo como <strong>juiz</strong> permite avaliar milhares de respostas livres. Mas ele tem manias: prefere a resposta mais comprida, a que aparece primeiro, a escrita parecida com a dele.</p>
+      <p>Dê um critério <strong>por vez</strong>, com exemplos do que passa e do que não passa, resposta sim ou não com justificativa <strong>antes</strong>, e a opção “não dá para saber”. “Nota de 1 a 10 para a qualidade” é sorteio.</p>
+      <h3>Calibrar contra gente</h3>
+      <p>Primeiro, duas <strong>pessoas</strong> avaliam as mesmas respostas, com um guia escrito. Se elas discordam entre si, o critério está vago: conserte o guia antes de culpar o juiz.</p>
+      <p>Antes de confiar, compare o juiz com pessoas nas <strong>mesmas</strong> 100 respostas. Concordância de 90% engana quando 90% das respostas são boas: um juiz que diz “sim” para tudo também acerta 90%.</p>
+      <p>O <strong>kappa</strong> desconta o acaso: 0 é concordar por sorte, 1 é concordar sempre. E olhe os dois lados: quantas <strong>boas</strong> ele aprova (sensibilidade) e quantas <strong>ruins</strong> ele pega (especificidade).</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Kappa de Cohen</dt><dd>(acordo observado − acordo esperado por acaso) ÷ (1 − acordo por acaso).</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Calcule o acordo e o <strong>kappa</strong> entre humano e juiz. Veja o que acontece com o juiz que aprova tudo.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>def kappa(humano, juiz):
+    n = len(humano)
+    acordo = sum(h == j for h, j in zip(humano, juiz)) / n
+    ph, pj = sum(humano) / n, sum(juiz) / n  # fração de “sim” de cada um
+    acaso = ph * pj + (1 - ph) * (1 - pj)
+    return acordo, 0.0 if acaso == 1 else (acordo - acaso) / (1 - acaso)
+
+humano = [1] * 90 + [0] * 10
+sim_para_tudo = [1] * 100
+cuidadoso = [1] * 84 + [0] * 6 + [0] * 8 + [1] * 2
+
+for nome, j in {&quot;sim para tudo&quot;: sim_para_tudo, &quot;cuidadoso&quot;: cuidadoso}.items():
+    a, k = kappa(humano, j)
+    print(f&quot;{nome}: acordo {a:.0%} · kappa {k:.2f}&quot;)</code></pre>
+      <p class="conclusao">90% contra 92% de acordo: quase iguais. Kappa 0 contra 0,62: um não serve para nada e o outro serve. Kappa também tem seus defeitos com classes raras, então olhe junto os dois tipos de erro.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Juiz: <strong>um critério</strong>, sim ou não, justificativa antes. Calibre contra pessoas com kappa e os dois tipos de erro, e <strong>corrija</strong> a taxa.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m09-3">Jogar “Quem julga o juiz?”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Who judges the judge?</summary>
+      <p>Using a model as <strong>judge</strong> lets you grade thousands of free-form answers. But it has quirks: it prefers the longer answer, the one shown first, writing similar to its own.</p>
+      <p>Give it <strong>one</strong> criterion at a time, with examples of pass and fail, a yes or no answer with the reasoning <strong>first</strong>, and a “can&#x27;t tell” option. “Quality from 1 to 10” is a lottery.</p>
+      <p>First, two <strong>people</strong> grade the same answers, with a written guide. If they disagree with each other, the criterion is vague: fix the guide before blaming the judge.</p>
+      <p>Before trusting it, compare the judge with people on the <strong>same</strong> 100 answers. 90% agreement misleads when 90% of answers are good: a judge that says “yes” to everything also gets 90%.</p>
+      <p><strong>Kappa</strong> discounts chance: 0 is agreeing by luck, 1 is always agreeing. And look at both sides: how many <strong>good</strong> ones it passes (sensitivity) and how many <strong>bad</strong> ones it catches (specificity).</p>
+    <p>A judge: <strong>one criterion</strong>, yes or no, reasoning first. Calibrate against people with kappa and both error types, and <strong>correct</strong> the rate.</p>
+    <p><a href="../../?lang=en#/licao/m09-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../groundedness-alucinacao-diagnostico-rag/">Fundamentação e alucinação: como diagnosticar um RAG</a></li><li>Depois: <a href="../prompt-injection-indireta-defesa/">Prompt injection indireta: ataque e defesa na prática</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

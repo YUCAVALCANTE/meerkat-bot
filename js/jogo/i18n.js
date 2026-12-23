@@ -1,4 +1,4 @@
-// Raccoon.ml: textos fixos da interface em PT e EN. tx() lê os textos {pt, en} do conteúdo; L(pt, en) escolhe na hora.
+// Meerkat.bot: textos fixos da interface em PT e EN. tx() lê os textos {pt, en} do conteúdo; L(pt, en) escolhe na hora.
 let lang = 'pt';
 export const getLang = () => lang;
 export function setLang(l) { lang = l === 'en' ? 'en' : 'pt'; document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR'; }
@@ -7,7 +7,7 @@ export const L = (pt, en) => lang === 'en' ? en : pt;
 
 const T = {
   pt: {
-    titulo: 'Raccoon.ml · curso de machine learning grátis, jogando', voltarMapa: 'Voltar à estação', ajustes: 'Ajustes', fechar: 'Fechar',
+    titulo: 'Meerkat.bot · curso de aplicações com IA, RAG e agentes, grátis', voltarMapa: 'Voltar à colônia', ajustes: 'Ajustes', fechar: 'Fechar',
     conferir: 'Conferir', responder: 'Responder', suaResposta: 'Sua resposta', ok: 'Isso!', quase: 'Quase', nao: 'Ainda não',
     numeroInvalido: 'Escreva um número, como 12 ou 1.000.', mundo: 'Mundo {n}', emBreve: 'Em breve',
     certeza: 'Quanta certeza você tem?', certeza1: 'É um chute', certeza2: 'Acho que sim', certeza3: 'Tenho certeza',
@@ -16,7 +16,7 @@ const T = {
     erroCarregar: 'Não deu para abrir o jogo. Verifique a conexão e atualize a página.',
   },
   en: {
-    titulo: 'Raccoon.ml · free machine learning course, by playing', voltarMapa: 'Back to the station', ajustes: 'Settings', fechar: 'Close',
+    titulo: 'Meerkat.bot · free course on AI apps, RAG and agents', voltarMapa: 'Back to the colony', ajustes: 'Settings', fechar: 'Close',
     conferir: 'Check', responder: 'Answer', suaResposta: 'Your answer', ok: 'That\'s it!', quase: 'Almost', nao: 'Not yet',
     numeroInvalido: 'Type a number, such as 12 or 1,000.', mundo: 'World {n}', emBreve: 'Coming soon',
     certeza: 'How sure are you?', certeza1: 'It\'s a guess', certeza2: 'I think so', certeza3: 'I\'m sure',

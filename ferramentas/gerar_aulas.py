@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Gera as aulas abertas do Raccoon.ml: aulas/<slug>/index.html, uma por lição (as missões ficam só no jogo), e o índice aulas/.
+"""Gera as aulas abertas do Meerkat.bot: aulas/<slug>/index.html, uma por lição (as missões ficam só no jogo), e o índice aulas/.
 
 Cada página é estática, legível sem JavaScript e indexável: a ideia da lição, as palavras, um exemplo resolvido, a regra do
-caderno e o convite para praticar no jogo. O texto vem de conteudo/jogo/ e os títulos de busca de ferramentas/aulas_seo.py.
+caderno e o convite para praticar no jogo. O texto vem de conteudo/jogo/ e os títulos de busca do campo seo de cada lição (ferramentas/mundos/).
 
     python3 ferramentas/gerar_aulas.py             # grava aulas/ e imprime as URLs para o sitemap do site
     python3 ferramentas/gerar_aulas.py --conferir  # falha se alguma página estiver desatualizada (CI)
@@ -13,8 +13,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from aulas_seo import SEO  # noqa: E402
+from gerar_conteudo import MODULOS  # noqa: E402
 from gerar_pagina import RAIZ, URL, cabeca, e, mundos  # noqa: E402
+
+SEO = {f"m{m.MUNDO['numero']}-{i}": u["seo"] for m in MODULOS for i, u in enumerate(m.LICOES, 1)}
 
 JOGO = RAIZ / "conteudo/jogo"
 
@@ -55,10 +57,10 @@ def json_ld(d):
     dado = [{"@context": "https://schema.org", "@type": "LearningResource", "name": titulo, "description": desc, "url": url, "inLanguage": "pt-BR", "isAccessibleForFree": True,
              "learningResourceType": ["Lesson", "Game"], "educationalLevel": "Intermediário", "teaches": [c["termo"]["termo"]["pt"] for c in d["cartoes"] if c.get("termo")] or [d["titulo"]["pt"]],
              "image": URL + "img/og.png", "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-             "isPartOf": {"@type": "Course", "name": "Curso de machine learning grátis com Python · Raccoon.ml", "url": URL, "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}}},
+             "isPartOf": {"@type": "Course", "name": "Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot", "url": URL, "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}}},
             {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Code Fauna", "item": "https://yucavalcante.com/code-fauna/"},
-                {"@type": "ListItem", "position": 2, "name": "Raccoon.ml", "item": URL},
+                {"@type": "ListItem", "position": 2, "name": "Meerkat.bot", "item": URL},
                 {"@type": "ListItem", "position": 3, "name": titulo.split(":")[0], "item": url}]}]
     return '<script type="application/ld+json">' + json.dumps(dado, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
@@ -78,14 +80,14 @@ def topo(raiz, jogar, texto):
     return f"""<a class="pular" href="#aula">Pular para o conteúdo</a>
 <header class="topo"><div class="topo-in">
   <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
-  <a class="marca" href="{raiz}"><img src="{raiz}img/icone.svg" alt="" width="36" height="36"><span>Raccoon<b>.ml</b></span></a>
+  <a class="marca" href="{raiz}"><img src="{raiz}img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
   <a class="btn" href="{jogar}">{texto}</a>
 </div></header>"""
 
 
 RODAPE = """<footer class="rodape">
-  <p>Raccoon.ml faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
-  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/raccoon-ml">Código no GitHub</a></p>
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
 </footer>
 <script src="/code-fauna/js/medicao.js" defer></script>"""
 
@@ -108,7 +110,7 @@ def html_pagina(titulo, desc, url, raiz, corpo, extra="", tipo="article"):
 
 def cena(d, m, raiz):
     f = d.get("figura") or m["lugar"]
-    return f'<div class="cena" aria-hidden="true"><img src="{raiz}img/cenas/{f}.svg" alt="" width="560" height="420"></div>'
+    return f'<div class="cena" aria-hidden="true"><img src="{raiz}img/cenas/{f}.webp" alt="" width="960" height="720"></div>'
 
 
 def pagina(m, d, todas):
@@ -129,7 +131,7 @@ def pagina(m, d, todas):
     nl = "\n"
     corpo = f"""{topo("../../", jogar, "Praticar no jogo")}
 <main id="aula" class="folha">
-  <nav class="trilha" aria-label="Você está em"><a href="../../">Raccoon.ml</a> › <a href="../">Aulas</a> › Mundo {m["numero"]}</nav>
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo {m["numero"]}</nav>
   <div class="abre">
     <div>
       <p class="kicker">Aula grátis · Mundo {m["numero"]} · {e(m["titulo"]["pt"])}</p>
@@ -147,8 +149,8 @@ def pagina(m, d, todas):
   <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
     <p>{rico(d["diario"]["pt"])}</p>
   </section>
-  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, na bancada</h2>
-    <p>No jogo, esta lição vira prática: você mexe nos controles da bancada, escreve Python com scikit-learn de verdade no navegador e vê o resultado na prancha. Grátis, sem instalar nada e sem precisar de conta.</p>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
     <p><a class="btn" href="{jogar}">Jogar “{e(d["titulo"]["pt"])}”</a></p>
   </section>
   <details lang="en"><summary>In English: {e(d["titulo"]["en"])}</summary>
@@ -158,7 +160,7 @@ def pagina(m, d, todas):
   </details>
   <nav class="vizinhas" aria-label="Outras aulas"><ul>{viz}<li><a href="../">Todas as {len(todas)} aulas</a></li></ul></nav>
 </main>"""
-    return html_pagina(f"{titulo} · Raccoon.ml", desc, f"{URL}aulas/{slug}/", "../../", corpo, json_ld(d))
+    return html_pagina(f"{titulo} · Meerkat.bot", desc, f"{URL}aulas/{slug}/", "../../", corpo, json_ld(d))
 
 
 def indice(todas):
@@ -168,16 +170,16 @@ def indice(todas):
         blocos.append(f'  <section class="mundo" aria-labelledby="m{m["numero"]}">{cena({}, m, "../")}<div><h2 id="m{m["numero"]}"><small>Mundo {m["numero"]}</small> {e(m["titulo"]["pt"])}</h2><ul>{itens}</ul></div></section>')
     corpo = f"""{topo("../", "../", "Jogar")}
 <main id="aula" class="folha">
-  <h1>{len(todas)} aulas grátis de machine learning com Python</h1>
+  <h1>{len(todas)} aulas grátis de aplicações com IA, em Python</h1>
   <p class="lead">Cada aula é uma lição do jogo escrita para ler: a ideia, um exemplo resolvido em Python e a regra para o caderno.</p>
 {chr(10).join(blocos)}
 </main>"""
-    return html_pagina("Aulas grátis de machine learning com Python · Raccoon.ml", f"{len(todas)} aulas curtas e gratuitas de machine learning com Python e scikit-learn: baseline, validação, regressão, árvores, SVM, k-means, PCA, métricas e pipeline.", f"{URL}aulas/", "../", corpo, tipo="website")
+    return html_pagina("Aulas grátis de aplicações com IA, RAG e agentes · Meerkat.bot", f"{len(todas)} aulas curtas e gratuitas para construir aplicações com IA em Python: tokens e custo, saída estruturada, memória, busca semântica, RAG, ferramentas, MCP, agentes, avaliação e segurança.", f"{URL}aulas/", "../", corpo, tipo="website")
 
 
 def arquivos():
     todas = carregar()
-    assert {d["id"] for _, d in todas} == set(SEO), "aulas_seo.py não bate com as lições"
+    assert {d["id"] for _, d in todas} == set(SEO), "toda lição precisa do campo seo"
     assert len({s[0] for s in SEO.values()}) == len(SEO), "slug repetido"
     saida = {RAIZ / "aulas" / SEO[d["id"]][0] / "index.html": pagina(m, d, todas) for m, d in todas}
     saida[RAIZ / "aulas/index.html"] = indice(todas)

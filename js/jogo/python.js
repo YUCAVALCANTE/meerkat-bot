@@ -1,5 +1,5 @@
-// Raccoon.ml: conversa com o Python que roda no worker (js/python/trabalhador.js).
-// preparar(pacotes) adianta o download; rodar(pedido) devolve { ok, saida, erro, camadas, verifica } ou { falha } se o Python não abriu.
+// Meerkat.bot: conversa com o Python que roda no worker (js/python/trabalhador.js).
+// preparar() adianta o download; rodar(pedido) devolve { ok, saida, erro, eventos, segundos, verifica } ou { falha } se o Python não abriu.
 let W = null, n = 0;
 const espera = new Map();
 const TEMPO = 15000; // depois de começar a rodar; o download não conta
@@ -10,7 +10,7 @@ function trabalhador() {
   W.onmessage = e => {
     const p = espera.get(e.data.id);
     if (!p) return;
-    if (e.data.fase === 'rodando') { p.aoRodar?.(); p.t = setTimeout(() => { desligar(); p.ok({ ok: false, erro: { tipo: 'Tempo' }, saida: '', camadas: [] }); }, TEMPO); return; }
+    if (e.data.fase === 'rodando') { p.aoRodar?.(); p.t = setTimeout(() => { desligar(); p.ok({ ok: false, erro: { tipo: 'Tempo' }, saida: '', eventos: [] }); }, TEMPO); return; }
     clearTimeout(p.t); espera.delete(e.data.id);
     p.ok(e.data.falha ? { falha: e.data.falha } : e.data.r || {});
   };
@@ -26,5 +26,5 @@ function pedir(tipo, pedido, aoRodar) {
     try { trabalhador().postMessage({ id, tipo, pedido }); } catch (e) { espera.delete(id); ok({ falha: String(e) }); }
   });
 }
-export const preparar = pacotes => pedir('preparar', { pacotes });
+export const preparar = () => pedir('preparar', {});
 export const rodar = (pedido, aoRodar) => pedir('rodar', pedido, aoRodar);

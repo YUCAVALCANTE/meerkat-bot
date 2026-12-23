@@ -1,17 +1,16 @@
-// Raccoon.ml: o projeto final (mundo 18). Nota por critério e os arquivos do projeto para levar embora.
+// Meerkat.bot: o projeto final (mundo 10). Nota por critério e os arquivos do projeto para levar embora.
 import { L, tx } from './i18n.js';
 import { h, icone } from './ui.js';
 
-// Pesos da rubrica do projeto final (GDD: baseline, pré-processamento sem vazamento, comparação e métrica, relatório
-// de limites). Quem resolve sozinho, mesmo depois de tentar várias vezes, leva o critério inteiro; quem precisou da
-// resposta pronta leva 60%. Com 75 o projeto conta, e dá para refazer quantas vezes quiser.
-export const RUBRICA = { formulacao: 20, pipeline: 30, avaliacao: 25, relatorio: 25 };
+// Pesos da rubrica do projeto final. Quem resolve sozinho, mesmo depois de tentar várias vezes, leva o critério
+// inteiro; quem precisou da resposta pronta leva 60%. Com 75 o projeto conta, e dá para refazer quantas vezes quiser.
+export const RUBRICA = { arquitetura: 20, fundamentacao: 25, limites: 25, avaliacao: 30 };
 export const MINIMO = 75;
 const NOMES = {
-  formulacao: ['Pergunta, dados e baseline', 'Question, data and baseline'],
-  pipeline: ['Pipeline sem vazamento', 'Leak-free pipeline'],
-  avaliacao: ['Comparação, métrica e teste usado uma vez', 'Comparison, metric and test used once'],
-  relatorio: ['Relatório de limites', 'Limitations report'],
+  arquitetura: ['Arquitetura justificada', 'Justified architecture'],
+  fundamentacao: ['Resposta com fonte vigente', 'Answers from current sources'],
+  limites: ['Ações com limite e aprovação', 'Actions with limits and approval'],
+  avaliacao: ['Prova, ataques e relatório', 'Tests, attacks and report'],
 };
 export const pontos = notas => Object.entries(RUBRICA).reduce((s, [k, p]) => s + Math.round(p * (notas[k] ?? 0)), 0);
 
@@ -21,78 +20,48 @@ export function tabelaRubrica(notas) {
     h('tbody', {}, Object.entries(RUBRICA).map(([k, p]) => h('tr', {}, h('th', { scope: 'row' }, L(...NOMES[k])), h('td', {}, `${Math.round(p * (notas[k] ?? 0))}/${p}`)))));
 }
 
-// O SVG do jogo depende do CSS da página; para abrir fora daqui, cada peça leva o próprio estilo.
-const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'paint-order', 'letter-spacing'];
-export function svgSolto(svg) {
-  const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
-  a.forEach((x, i) => {
-    if (x.closest('defs')) return;
-    const e = getComputedStyle(x);
-// como atributos, e não como style: a política de segurança da página recusa o atributo style
-    for (const k of PROPS) { const v = e.getPropertyValue(k); if (v && v !== 'normal' && v !== 'auto') b[i].setAttribute(k, v.replace(/url\(["'][^"'#]*#/g, m => `url(${m[4]}#`)); }
-    b[i].removeAttribute('class');
-  });
-  c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  const [, , w, alt] = svg.getAttribute('viewBox').split(/\s+/);
-  c.setAttribute('width', w); c.setAttribute('height', alt);
-  return new XMLSerializer().serializeToString(c);
-}
-
 const baixar = (nome, tipo, txt) => {
   const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: `${tipo};charset=utf-8` })), download: nome });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 
-// plotar() e fronteira() só existem no jogo: no roteiro baixado, viram gráficos do Matplotlib.
-const CABECALHO = () => L(`# Pipeline da estação Mosaic, feito no Raccoon.ml
-# Precisa de: pip install scikit-learn matplotlib
-import matplotlib.pyplot as plt
-
-def plotar(x, y=None, classes=None, tipo="pontos", tinta=None, nome=None):
-    plt.plot(x, y, label=nome) if tipo == "linha" else plt.scatter(x, y, c=classes, label=nome)
-
-def fronteira(modelo, X, nome=None, passos=36):
-    pass  # no jogo, pinta a região de cada classe
-
-`, `# Mosaic station pipeline, made in Raccoon.ml
-# Needs: pip install scikit-learn matplotlib
-import matplotlib.pyplot as plt
-
-def plot(x, y=None, classes=None, kind="points", ink=None, name=None):
-    plt.plot(x, y, label=name) if kind == "line" else plt.scatter(x, y, c=classes, label=name)
-
-def boundary(model, X, name=None, steps=36):
-    pass  # in the game, paints each class region
-
-`);
-
-const leiame = (p, notas, ex) => {
+const leiame = (p, notas) => {
   const linhas = Object.entries(RUBRICA).map(([k, v]) => `| ${L(...NOMES[k])} | ${Math.round(v * (notas[k] ?? 0))}/${v} |`).join('\n');
-  return L(`# Pipeline da estação Mosaic
+  return L(`# O assistente da Biblioteca Baobá
 
-${ex.fonte ? `## Dados\n${tx(ex.fonte)}\n\n` : ''}## Relatório
+Feito no Meerkat.bot, projeto final do curso de aplicações com IA, RAG e agentes.
+
+## Relatório
 \`\`\`
 ${p.saida.trim()}
 \`\`\`
 
-## Como reproduzir
-\`python pipeline.py\` (com scikit-learn 1.6 ou mais novo). Todo sorteio usa random_state fixo.
+## Como rodar
+\`python assistente.py\`, com meerkat.py na mesma pasta. Não precisa instalar nada nem ter chave.
 
-## Nota no Raccoon.ml
+O arquivo meerkat.py é um modelo **simulado**: responde sempre igual, para dar para testar. Para usar um modelo de
+verdade, troque o cliente pelo SDK do seu provedor e refaça a prova: os números acima valem só para o simulado.
+
+## Nota no Meerkat.bot
 | Critério | Pontos |
 | --- | --- |
 ${linhas}
-`, `# Mosaic station pipeline
+`, `# The Baobab Library assistant
 
-${ex.fonte ? `## Data\n${tx(ex.fonte)}\n\n` : ''}## Report
+Made in Meerkat.bot, final project of the course on AI applications, RAG and agents.
+
+## Report
 \`\`\`
 ${p.saida.trim()}
 \`\`\`
 
-## How to reproduce
-\`python pipeline.py\` (with scikit-learn 1.6 or newer). Every random draw uses a fixed random_state.
+## How to run
+\`python assistente.py\`, with meerkat.py in the same folder. Nothing to install and no key needed.
 
-## Score in Raccoon.ml
+The file meerkat.py is a **simulated** model: it always answers the same way, so it can be tested. To use a real model,
+swap the client for your provider's SDK and run the tests again: the numbers above only hold for the simulated one.
+
+## Score in Meerkat.bot
 | Criterion | Points |
 | --- | --- |
 ${linhas}
@@ -101,7 +70,9 @@ ${linhas}
 
 export function botoesProjeto(p, notas, ex) {
   const b = (rot, fn) => h('button', { class: 'btn alt mini', type: 'button', onclick: fn }, icone('baixar'), rot);
+  const sdk = async () => baixar('meerkat.py', 'text/x-python', await (await fetch(new URL('../python/meerkat.py', import.meta.url))).text());
   return h('div', { class: 'atlas-arquivos', role: 'group', 'aria-label': L('Baixar o projeto', 'Download the project') },
-    b(L('Roteiro (.py)', 'Script (.py)'), () => baixar('pipeline.py', 'text/x-python', CABECALHO() + p.codigo.trimEnd() + '\n')),
-    b(L('Relatório (README.md)', 'Report (README.md)'), () => baixar('README.md', 'text/markdown', leiame(p, notas, ex))));
+    b(L('Assistente (.py)', 'Assistant (.py)'), () => baixar('assistente.py', 'text/x-python', `${ex.antes ? `${tx(ex.antes).trimEnd()}\n\n` : ''}${p.codigo.trimEnd()}\n`)),
+    b(L('Modelo simulado (.py)', 'Simulated model (.py)'), sdk),
+    b(L('Relatório (README.md)', 'Report (README.md)'), () => baixar('README.md', 'text/markdown', leiame(p, notas))));
 }

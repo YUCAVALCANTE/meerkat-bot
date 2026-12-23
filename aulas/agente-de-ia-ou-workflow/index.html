@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Agente de IA ou fluxo fixo: como decidir · Meerkat.bot</title>
+<meta name="description" content="A diferença entre workflow e agente, os padrões de fluxo (roteamento, paralelo, avaliação) e quando a autonomia vale a pena.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/agente-de-ia-ou-workflow/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/agente-de-ia-ou-workflow/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Agente de IA ou fluxo fixo: como decidir · Meerkat.bot">
+<meta property="og:description" content="A diferença entre workflow e agente, os padrões de fluxo (roteamento, paralelo, avaliação) e quando a autonomia vale a pena.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/agente-de-ia-ou-workflow/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Agente de IA ou fluxo fixo: como decidir","description":"A diferença entre workflow e agente, os padrões de fluxo (roteamento, paralelo, avaliação) e quando a autonomia vale a pena.","url":"https://yucavalcante.com/meerkat-bot/aulas/agente-de-ia-ou-workflow/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Agente"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Agente de IA ou fluxo fixo","item":"https://yucavalcante.com/meerkat-bot/aulas/agente-de-ia-ou-workflow/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m08-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Agente de IA ou fluxo fixo: como decidir</h1>
+      <p class="lead">A diferença entre workflow e agente, os padrões de fluxo (roteamento, paralelo, avaliação) e quando a autonomia vale a pena.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Quem escolhe o caminho</h3>
+      <p>Num <strong>fluxo</strong>, o seu código define os passos, e o modelo trabalha dentro deles: classifica, redige, resume. Num <strong>agente</strong>, o modelo decide qual é o próximo passo, em um laço, até terminar.</p>
+      <p>Se você consegue desenhar o caminho no papel, faça um fluxo: mais barato, mais rápido, fácil de testar. Agente é para quando o número de passos e a ordem <strong>dependem do que se encontra</strong> no meio.</p>
+      <h3>Peças de fluxo</h3>
+      <p>Em <strong>sequência</strong>: um passo alimenta o outro. <strong>Roteamento</strong>: classifica e manda para o caminho certo. <strong>Paralelo</strong>: divide e junta. <strong>Escrever e avaliar</strong>: um redige, outro critica, com limite de voltas.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col"></th><th scope="col">fluxo</th><th scope="col">agente</th></tr></thead><tbody><tr><td>caminho</td><td>seu código</td><td>o modelo, a cada passo</td></tr><tr><td>custo</td><td>previsível</td><td>varia muito</td></tr><tr><td>teste</td><td>passo a passo</td><td>pelo resultado e pelo rastro</td></tr><tr><td>bom para</td><td>tarefa conhecida</td><td>investigação aberta</td></tr></tbody></table></div>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Agente</dt><dd>Sistema em que o modelo escolhe as próximas ações em um laço, usando ferramentas, até cumprir a tarefa ou bater em um limite.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Monte o roteamento: uma chamada barata classifica, e o <strong>código</strong> escolhe o caminho. Classe desconhecida vai para uma pessoa.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client
+
+cliente = Client(script=[&quot;entrega&quot;, &quot;troca&quot;, &quot;poema sobre o mar&quot;])
+
+rotas = {
+    &quot;entrega&quot;: lambda t: &quot;consultar rastreio&quot;,
+    &quot;troca&quot;: lambda t: &quot;buscar política de troca&quot;,
+}
+
+def atender(texto):
+    r = cliente.create(model=&quot;mini&quot;, max_tokens=10, system=&quot;Responda só com: entrega ou troca.&quot;,
+                       messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texto}])
+    classe = r.text.strip().lower()
+    rota = rotas.get(classe, lambda t: &quot;passar para uma pessoa&quot;)
+    return rota(texto)
+
+for t in [&quot;cadê meu pacote?&quot;, &quot;não serviu&quot;, &quot;me faça um poema&quot;]:
+    print(atender(t))</code></pre>
+      <p class="conclusao">Uma chamada de 10 tokens decide o caminho, e cada rota pode ter a própria instrução, curta e boa. Uma instrução única para tudo ficaria enorme.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Caminho conhecido: <strong>fluxo</strong>. Caminho que depende do que se acha: <strong>agente</strong>. Comece pela montagem mais simples que passa nos testes.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m08-1">Jogar “Fluxo ou agente?”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Workflow or agent?</summary>
+      <p>In a <strong>workflow</strong>, your code defines the steps and the model works inside them: classify, draft, summarise. In an <strong>agent</strong>, the model decides what the next step is, in a loop, until done.</p>
+      <p>If you can draw the path on paper, build a workflow: cheaper, faster, easy to test. An agent is for when the number of steps and their order <strong>depend on what is found</strong> along the way.</p>
+      <p>In <strong>sequence</strong>: one step feeds the next. <strong>Routing</strong>: classify and send down the right path. <strong>Parallel</strong>: split and join. <strong>Write and evaluate</strong>: one drafts, another critiques, with a cap on rounds.</p>
+    <p>Known path: <strong>workflow</strong>. A path that depends on what you find: <strong>agent</strong>. Start with the simplest set-up that passes the tests.</p>
+    <p><a href="../../?lang=en#/licao/m08-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../mcp-model-context-protocol-na-pratica/">MCP na prática: servidor, cliente e segurança</a></li><li>Depois: <a href="../limites-para-agente-de-ia-loop-infinito/">Como impedir que um agente de IA entre em loop</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Por que o chatbot esquece: histórico de mensagens na API · Meerkat.bot</title>
+<meta name="description" content="Modelos de linguagem não têm memória entre chamadas. Aprenda a manter o histórico em Python e quanto isso custa.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/memoria-de-chatbot-historico-de-mensagens/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/memoria-de-chatbot-historico-de-mensagens/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Por que o chatbot esquece: histórico de mensagens na API · Meerkat.bot">
+<meta property="og:description" content="Modelos de linguagem não têm memória entre chamadas. Aprenda a manter o histórico em Python e quanto isso custa.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/memoria-de-chatbot-historico-de-mensagens/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Por que o chatbot esquece: histórico de mensagens na API","description":"Modelos de linguagem não têm memória entre chamadas. Aprenda a manter o histórico em Python e quanto isso custa.","url":"https://yucavalcante.com/meerkat-bot/aulas/memoria-de-chatbot-historico-de-mensagens/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Quem lembra é o código"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Por que o chatbot esquece","item":"https://yucavalcante.com/meerkat-bot/aulas/memoria-de-chatbot-historico-de-mensagens/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.ml</b></span></a>
+  <a class="btn" href="../../#/licao/m04-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 04</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 04 · A conversa que não se perde</p>
+      <h1>Por que o chatbot esquece: histórico de mensagens na API</h1>
+      <p class="lead">Modelos de linguagem não têm memória entre chamadas. Aprenda a manter o histórico em Python e quanto isso custa.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m04.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Memória nenhuma</h3>
+      <p>Cada chamada começa do zero. Se a pessoa diz “sou a Lia” e depois pergunta “qual é o meu nome?”, o modelo só sabe se o seu código mandar <strong>a conversa inteira de novo</strong>.</p>
+      <p>Por isso a lista de mensagens alterna: <code>user</code>, <code>assistant</code>, <code>user</code>... A resposta do modelo também precisa entrar na lista, ou ele não sabe o que já prometeu.</p>
+      <h3>A conta que cresce ao quadrado</h3>
+      <p>Se cada turno soma 200 tokens e você reenvia tudo, o turno 1 manda 200, o 2 manda 400, o 30 manda 6.000. No total são 200 × (1 + 2 + ... + 30) = <strong>93.000</strong> tokens de entrada.</p>
+      <p>Dobrar a conversa <strong>quadruplica</strong> a conta. É aqui que o piloto barato vira a fatura assustadora. (Algumas APIs guardam o histórico para você, mas os tokens continuam sendo cobrados.)</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O assistente esquece o nome da pessoa. Conserte <code>atender</code> para que o histórico guarde <strong>os dois lados</strong> da conversa.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client
+
+cliente = Client(script=[&quot;Oi, Lia!&quot;, &quot;Seu nome é Lia.&quot;])
+historico = []
+
+def atender(texto):
+    historico.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texto})
+    r = cliente.create(model=&quot;mini&quot;, max_tokens=60, messages=historico)
+    historico.append(r.message)
+    return r.text
+
+print(atender(&quot;Oi, sou a Lia.&quot;))
+print(atender(&quot;Qual é o meu nome?&quot;))
+print([m[&quot;role&quot;] for m in cliente.calls[-1][&quot;messages&quot;]])</code></pre>
+      <p class="conclusao">Três mensagens na segunda chamada. A memória é sua lista. Num servidor, ela mora no banco, separada por conversa: lista global mistura pessoas.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>O modelo não lembra; o seu código reenvia. Guarde <strong>os dois lados</strong>, separe por conversa e lembre que o custo cresce ao <strong>quadrado</strong>.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m04-1">Jogar “Quem lembra é o código”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The code does the remembering</summary>
+      <p>Every call starts from scratch. If someone says “I&#x27;m Lia” and later asks “what&#x27;s my name?”, the model only knows if your code sends <strong>the whole conversation again</strong>.</p>
+      <p>That is why the message list alternates: <code>user</code>, <code>assistant</code>, <code>user</code>... The model&#x27;s reply must go in the list too, or it does not know what it has already promised.</p>
+      <p>If each turn adds 200 tokens and you resend everything, turn 1 sends 200, turn 2 sends 400, turn 30 sends 6,000. In total that is 200 × (1 + 2 + ... + 30) = <strong>93,000</strong> input tokens.</p>
+      <p>Doubling the conversation <strong>quadruples</strong> the bill. This is where the cheap pilot becomes the scary invoice. (Some APIs store the history for you, but the tokens are still charged.)</p>
+    <p>The model does not remember; your code resends. Keep <strong>both sides</strong>, separate by conversation and remember that cost grows with the <strong>square</strong>.</p>
+    <p><a href="../../?lang=en#/licao/m04-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../ler-nota-fiscal-com-ia-python/">Ler nota fiscal com IA em Python, com conferência</a></li><li>Depois: <a href="../janela-de-contexto-cortar-historico/">Janela de contexto: como cortar o histórico sem quebrar</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

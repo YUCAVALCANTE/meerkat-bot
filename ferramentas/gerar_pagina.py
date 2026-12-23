@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera index.html (o jogo, no endereço raiz) e 404.html, com a arte dos bichos e os ícones embutidos.
+"""Gera index.html (o jogo, no endereço raiz) e 404.html, com os ícones embutidos.
 
   python3 ferramentas/gerar_pagina.py             # regrava
   python3 ferramentas/gerar_pagina.py --conferir  # falha se estiver desatualizado (CI)
@@ -11,11 +11,11 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-URL = "https://yucavalcante.com/raccoon-ml/"
+URL = "https://yucavalcante.com/meerkat-bot/"
 VERSAO = "1"
-TITULO = "Curso de machine learning grátis, com Python · Raccoon.ml"
-DESC = "Aprenda machine learning de graça e jogando, com Python e scikit-learn de verdade no navegador: baseline, dados sem vazamento, regressão, árvores, SVM, métricas, validação cruzada e pipelines. 18 mundos."
-OG_ALT = "Mão-pelada de papel recortado na bancada de um laboratório de manguezal à noite, com uma prancha de pontos alfinetados e o nome Raccoon.ml."
+TITULO = "Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot"
+DESC = "Aprenda a construir aplicações com IA de graça e jogando, em Python no navegador: chamadas, custo, saída estruturada, RAG com fonte, ferramentas, agentes, avaliação e segurança. 10 mundos, sem chave de API."
+OG_ALT = "Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot."
 SUPABASE = "https://mssudkzjvzbbdnlwnxso.supabase.co"
 CSP = (f"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; "
        f"connect-src 'self' {SUPABASE} https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'")
@@ -29,12 +29,12 @@ def cabeca(titulo, desc, url, raiz="", tipo="website", extra=""):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="theme-color" content="#1b2150">
+<meta name="theme-color" content="#f2e7d0">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="pt-BR" href="{url}">
-<link rel="icon" href="{raiz}img/icone.svg" type="image/svg+xml">
 <link rel="icon" href="{raiz}img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="{raiz}img/icone-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="{raiz}img/apple-touch-icon.png">
 <link rel="manifest" href="{raiz}manifest.webmanifest">
 <meta property="og:type" content="{tipo}">
@@ -56,11 +56,11 @@ def mundos():
 
 def json_ld():
     d = {"@context": "https://schema.org", "@type": "Course", "name": TITULO, "description": DESC, "url": URL, "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True,
-         "educationalLevel": "Intermediário", "coursePrerequisites": "Noções de Python: variáveis, listas, funções e condições",
-         "teaches": ["Machine learning", "Python", "scikit-learn", "Baseline", "Divisão treino, validação e teste", "Vazamento de dados", "Regressão linear e regularização", "Classificação", "Árvores de decisão e florestas aleatórias", "SVM", "Naive Bayes", "K-means", "PCA", "Métricas de avaliação", "Validação cruzada", "Pipelines", "Classes desbalanceadas", "Interpretabilidade", "Séries temporais", "Mudança de distribuição"],
+         "educationalLevel": "Intermediário", "coursePrerequisites": "Python básico: funções, listas, dicionários e exceções",
+         "teaches": ["Aplicações com modelos de linguagem", "Python", "Tokens e custo", "Novas tentativas e limites de uso", "Engenharia de instruções", "Saída estruturada e validação", "Memória de conversa", "Vetores e busca semântica", "Busca híbrida e reordenação", "RAG", "Citação de fontes", "Uso de ferramentas", "MCP", "Agentes", "Aprovação humana", "Avaliação de aplicações com IA", "Segurança contra injeção de instruções"],
          "image": URL + "img/og.png", "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"},
          "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"},
-         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT14H"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT12H"}, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
          "syllabusSections": [{"@type": "Syllabus", "name": f"Mundo {m['numero']}: {m['titulo']['pt']}", "description": m["competencia"]["pt"]} for m in mundos()]}
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
@@ -71,13 +71,9 @@ def simbolos():
     return re.sub(r"^<svg[^>]*>", '<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">', s)
 
 
-def bichos():
-    return "\n".join(f'<template id="tpl-{q}">{(RAIZ / f"img/bichos/{q}.svg").read_text(encoding="utf-8").strip()}</template>' for q in ("raccoon", "nina", "tavares"))
-
-
 def pagina():
     ms = "".join(f"<li><b>{e(m['titulo']['pt'])}</b>: {e(m['competencia']['pt'])}.</li>" for m in mundos())
-    pre = '<link rel="preload" href="fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="fontes/source-serif-4-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>'
+    pre = '<link rel="preload" href="fontes/work-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="preload" href="fontes/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -92,7 +88,7 @@ def pagina():
 <header id="topo" class="topo"></header>
 <main id="app" tabindex="-1">
   <div class="envelope vazio">
-    <h1>Raccoon.ml: curso de machine learning com Python, grátis</h1>
+    <h1>Meerkat.bot: curso grátis de aplicações com IA, RAG e agentes em Python</h1>
     <p>{e(DESC)}</p>
     <ol>{ms}</ol>
     <p><a href="ementa/">Ementa completa</a> · <a href="aulas/">Aulas abertas</a> · <a href="/code-fauna/">Todos os jogos da Code Fauna</a></p>
@@ -101,7 +97,6 @@ def pagina():
 </main>
 <div id="anuncio" class="visualmente-oculto" role="status" aria-live="polite"></div>
 {simbolos()}
-{bichos()}
 <script type="module" src="js/jogo/app.js"></script>
 <script src="/code-fauna/js/medicao.js" defer></script>
 </body>
@@ -113,17 +108,17 @@ def pagina_404():
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
-{cabeca("Ficha perdida · Raccoon.ml", "Esta página não existe no Raccoon.ml.", URL, "/raccoon-ml/").replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"', 1)}
-<link rel="stylesheet" href="/raccoon-ml/css/jogo.css?v={VERSAO}">
+{cabeca("Toca vazia · Meerkat.bot", "Esta página não existe no Meerkat.bot.", URL, "/meerkat-bot/").replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"', 1)}
+<link rel="stylesheet" href="/meerkat-bot/css/jogo.css?v={VERSAO}">
 </head>
 <body>
-<header class="topo"><div class="envelope topo-linha"><a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a><a class="marca" href="/raccoon-ml/">Raccoon<b>.ml</b></a></div></header>
+<header class="topo"><div class="envelope topo-linha"><a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;</span><span class="vt" aria-hidden="true"> Code Fauna</span></a><a class="marca" href="/meerkat-bot/">Meerkat<b>.ml</b></a></div></header>
 <main class="envelope pagina">
-  <img src="/raccoon-ml/img/bichos/raccoon.svg" alt="" width="390" height="256">
-  <h1>Ficha perdida</h1>
-  <p class="lead">Este endereço não existe no catálogo. Nem a baseline acertaria esta.</p>
-  <p class="lead" lang="en">This address is not in the catalogue. Not even the baseline would get this one right.</p>
-  <p><a class="btn primario" href="/raccoon-ml/">Voltar ao jogo / Back to the game</a></p>
+  <img src="/meerkat-bot/img/bichos/meerkat.webp" alt="" width="230" height="285">
+  <h1>Toca vazia</h1>
+  <p class="lead">Procurei e não achei: este endereço não existe. Prefiro dizer isso a inventar uma página.</p>
+  <p class="lead" lang="en">I looked and found nothing: this address does not exist. I would rather say so than make up a page.</p>
+  <p><a class="btn primario" href="/meerkat-bot/">Voltar ao jogo / Back to the game</a></p>
 </main>
 <script src="/code-fauna/js/medicao.js" defer></script>
 </body>
