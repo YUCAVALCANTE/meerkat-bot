@@ -39,3 +39,24 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) { .st-pisca, .st-flutua { animation: none; } }
 .no { box-shadow: 3px 3px 0 #e0553c; border-width: 2px; } .placa { border-radius: 4px; border: 2px solid #25284a; box-shadow: 5px 5px 0 #e0553c, 9px 9px 0 #25284a; }
 .pers li:nth-child(2) .p-rosto { width: min(230px, 100%); }
+
+/* ---------- Mapa, pergunta e personagens deste curso ---------- */
+/* cartazes: cada mundo é um selo colado na areia */
+.trilha { display: none; } .widget { display: none; }
+.hero-txt { background: #f6ecd8; border: 3px solid #25284a; border-radius: 0; box-shadow: 9px 9px 0 #e0553c; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.com-lugares .no { width: 160px; background: none; box-shadow: none !important; border: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 0; } .com-lugares .no .lugar { width: 98px; margin: 0 25px 6px; }
+.com-lugares .no-nome { order: 2; margin: 0; font: 700 1.04rem/1.2 var(--fonte); padding: 4px 9px 4px 4px; background: #25284a; color: #fff; border-radius: 0; box-shadow: none; }
+.com-lugares .no-n { order: 1; position: static; height: auto; min-width: 0; font: 700 1.04rem/1.2 var(--fonte); padding: 4px 4px 4px 9px; background: #25284a; color: #f7c96a; border-radius: 0; box-shadow: none; }
+.com-lugares .no[aria-pressed="true"] .no-nome, .com-lugares .no[aria-pressed="true"] .no-n { background: #b8452f; color: #fff; box-shadow: none; }
+.atos-rot .ato-rot { background: #f2e7d0; box-shadow: none; padding: 3px 8px; color: #25284a; white-space: nowrap; border: 0; border-radius: 0; text-align: left; width: 212px; box-sizing: border-box; } .atos-rot .ato-rot b { color: #a63d29; font: 700 1rem var(--fonte); letter-spacing: 0; } .atos-rot .ato-nome { color: #25284a; font: 400 1.3rem/1.1 var(--titulo); }
+/* prova de impressão */
+.pg-rodada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pg-tela { background: #faf3e3; border: 3px solid #25284a; border-radius: 0; padding: 16px; box-shadow: 7px 7px 0 #e0553c; } .pg-arte { border-radius: 0; overflow: hidden; }
+.pg-aviso { text-align: left; margin: 0 0 12px; font: 700 1.05rem var(--fonte); color: #25284a; } .pg-situacao { font-size: 1.18rem; } .pg-op { border-radius: 0; }
+.pg-fala { grid-template-columns: 170px 1fr; } .pg-balao { border-radius: 0; background: #faf3e3; } .pg-guia { background: #f0a0a8; padding: 12px 6px 0; box-sizing: border-box; border: 3px solid #25284a; } .pg-guia > svg { transform: scaleX(-1); display: block; } .pg-amigo { width: 170px; background: #e7b45a; border: 3px solid #25284a; padding: 8px; box-sizing: border-box; }
+/* cada bicho no seu cartaz */
+.palco-arte { display: none; } .p-desc { background: none; }
+.pers li .p-rosto, .pers li:nth-child(2) .p-rosto { width: calc(100% - 10px) !important; height: 340px; box-sizing: border-box; margin: 0 0 22px; padding: 24px 18px 0; border-radius: 0; border: 3px solid #25284a; box-shadow: 8px 8px 0 #25284a; background: radial-gradient(circle at 50% 46%, #e7b45a 0 104px, #f0a0a8 105px 142px, transparent 143px), #faf3e3; filter: none; animation: none; display: flex; align-items: flex-end; justify-content: center; } .pers li .p-rosto svg { max-height: 100%; }
+.pers li:nth-child(2) .p-rosto { background: linear-gradient(#f0a0a8 0 74%, #e7b45a 74%); padding-bottom: 26px; } .pers li:nth-child(3) .p-rosto { background: radial-gradient(circle at 50% 46%, #f7dfb0 0 130px, transparent 131px), #6db5a8; }
+.pers .p-papel { color: #a63d29; background: none; border: 0; box-shadow: none; padding: 0; }
+.placa.placa .guia { background: #f0a0a8; border-radius: 0; } .rodape-guia { background: none; }
+@media (max-width: 880px) { .com-lugares .no { width: 156px; } .com-lugares .no .lugar { width: 88px; } .com-lugares .no-nome, .com-lugares .no-n { font-size: 1rem; } .atos-rot .ato-rot { width: 256px; } .atos-rot .ato-nome { font-size: 1.15rem; } .pg-rodada { grid-template-columns: minmax(0, 1fr); } .pg-tela { padding: 10px; } .pg-fala { grid-template-columns: 110px 1fr; } .pg-amigo { width: 130px; } }

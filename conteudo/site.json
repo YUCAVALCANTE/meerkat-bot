@@ -6,7 +6,7 @@
  "slogan": "Build it. Watch it.",
  "num": 37,
  "linha": "Code Fauna Core",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "light",
  "cores": {
   "fundo": "#f2e7d0"
@@ -110,12 +110,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, do pedido ao turno de vigia",
-   "en": "Four acts, from the request to the watch shift"
+   "pt": "Um cartaz, quatro tintas: cada ato imprime mais uma camada",
+   "en": "One poster, four inks: each act prints one more layer"
   },
   "texto": {
-   "pt": "Cada missão imprime uma camada nova no cartaz da oficina. Teste que falha fica marcado para revisão, e dá para rever qualquer missão.",
-   "en": "Each mission prints a new layer on the workshop poster. A failing test is marked for review, and you can revisit any mission."
+   "pt": "No primeiro cartaz há só areia e sol. No último, o suricato já está de vigia. Teste que falha fica marcado para revisão, e dá para rever qualquer missão.",
+   "en": "The first poster has only sand and sun. On the last one, the meerkat is already on watch. A failing test is marked for review, and you can revisit any mission."
+  },
+  "toque": {
+   "pt": "Toque num selo do cartaz",
+   "en": "Tap a stamp on the poster"
   }
  },
  "atos": [
@@ -177,7 +181,8 @@
    "sabe": {
     "pt": "Justificar a escolha com objetivo e critério verificável.",
     "en": "Justify the choice with a goal and a checkable criterion."
-   }
+   },
+   "nome_pt": "Posto"
   },
   {
    "n": 2,
@@ -195,7 +200,8 @@
    "sabe": {
     "pt": "Estimar custo e chamar sem expor nenhum segredo.",
     "en": "Estimate cost and call without exposing any secret."
-   }
+   },
+   "nome_pt": "Chamada"
   },
   {
    "n": 3,
@@ -213,7 +219,8 @@
    "sabe": {
     "pt": "Validar a estrutura e rejeitar campo errado ou ausente.",
     "en": "Validate the structure and reject wrong or missing fields."
-   }
+   },
+   "nome_pt": "Instrução"
   },
   {
    "n": 4,
@@ -231,7 +238,8 @@
    "sabe": {
     "pt": "Manter o estado certo e tratar a falha.",
     "en": "Keep the right state and handle failure."
-   }
+   },
+   "nome_pt": "Conversa"
   },
   {
    "n": 5,
@@ -249,7 +257,8 @@
    "sabe": {
     "pt": "Ler o ranking e testar a relevância da busca.",
     "en": "Read the ranking and test search relevance."
-   }
+   },
+   "nome_pt": "Toca"
   },
   {
    "n": 6,
@@ -267,7 +276,8 @@
    "sabe": {
     "pt": "Citar a fonte certa e dizer \"não sei\" quando precisa.",
     "en": "Cite the right source and say \"I don't know\" when needed."
-   }
+   },
+   "nome_pt": "Fontes"
   },
   {
    "n": 7,
@@ -285,7 +295,8 @@
    "sabe": {
     "pt": "Usar só a ferramenta permitida, com argumentos válidos.",
     "en": "Use only the allowed tool, with valid arguments."
-   }
+   },
+   "nome_pt": "Ferramentas"
   },
   {
    "n": 8,
@@ -303,7 +314,8 @@
    "sabe": {
     "pt": "Limitar passos e pedir aprovação antes de ação sensível.",
     "en": "Limit steps and ask for approval before a sensitive action."
-   }
+   },
+   "nome_pt": "Agentes"
   },
   {
    "n": 9,
@@ -321,7 +333,8 @@
    "sabe": {
     "pt": "Classificar falhas com testes repetíveis e proteger os dados.",
     "en": "Classify failures with repeatable tests and protect data."
-   }
+   },
+   "nome_pt": "Vigia"
   },
   {
    "n": 10,
@@ -339,7 +352,8 @@
    "sabe": {
     "pt": "Entregar fluxo, fontes, testes, orçamento, limites e documentação.",
     "en": "Deliver flow, sources, tests, budget, limits and documentation."
-   }
+   },
+   "nome_pt": "Colônia"
   }
  ],
  "ciclo": [
@@ -589,5 +603,202 @@
    "en": "Coral.py is already live and free: Python from scratch, right in the browser."
   }
  },
- "nivel": "Intermediário"
+ "nivel": "Intermediário",
+ "slogan_par": {
+  "pt": "Monte. E fique de olho.",
+  "en": "Build it. Watch it."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-aprendiz",
+  "nome_rodada": {
+   "pt": "Teste",
+   "en": "Test"
+  },
+  "aviso": {
+   "pt": "Assistente do condomínio, simulado",
+   "en": "Building assistant, simulated"
+  },
+  "convite": {
+   "pt": "O Tico montou um assistente que responde pelo regulamento do prédio. Um morador acreditou, fez obra no sábado à tarde e levou multa. Ache o erro.",
+   "en": "Tico built an assistant that answers from the building rules. A resident trusted it, did works on Saturday afternoon and got fined. Find the mistake."
+  },
+  "comeco": {
+   "pt": "A resposta é bonita. Mas de onde ela veio?",
+   "en": "It is a pretty answer. But where did it come from?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "Antes de responder, o assistente busca trechos do regulamento. Compare os trechos com a pergunta.",
+     "en": "Before answering, the assistant searches the rules for passages. Compare the passages with the question."
+    },
+    "situacao_fim": {
+     "pt": "Com o regulamento dividido por assunto, a busca achou o trecho que faltava.",
+     "en": "With the rules split by subject, search found the missing passage."
+    },
+    "pergunta": {
+     "pt": "Onde começou o erro?",
+     "en": "Where did the mistake start?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "No regulamento, que não fala de obra",
+       "en": "In the rules, which do not mention works"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Fala sim, no trecho 5. Só que ele não chegou até aqui. Olhe de novo.",
+       "en": "They do, in passage 5. It just never got here. Look again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Na busca, que trouxe os trechos errados",
+       "en": "In the search, which brought the wrong passages"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Festa e piscina não respondem sobre obra. Primeiro se conserta a busca.",
+       "en": "That's it. Parties and pool say nothing about works. Fix the search first."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No tom, que deveria ser mais sério",
+       "en": "In the tone, which should be more serious"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Mudar o tom deixa o erro mais sério, não mais certo. Olhe de novo.",
+       "en": "Changing the tone makes the mistake more serious, not more right. Look again."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "Agora o trecho certo chegou. Mesmo assim, a resposta esqueceu uma parte.",
+     "en": "Now the right passage arrived. Even so, the answer left something out."
+    },
+    "situacao_fim": {
+     "pt": "O morador vê o horário e pode conferir a fonte sozinho.",
+     "en": "The resident sees the hours and can check the source on their own."
+    },
+    "pergunta": {
+     "pt": "O que exigir da resposta?",
+     "en": "What should the answer be required to do?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Ser mais comprida",
+       "en": "Be longer"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Dá para escrever muito e ainda esquecer o horário. Tente outra vez.",
+       "en": "You can write a lot and still forget the hours. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir desculpas no fim",
+       "en": "Apologise at the end"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Educação não evita a multa. Tente outra vez.",
+       "en": "Good manners do not prevent the fine. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trazer o limite e citar o trecho",
+       "en": "Include the limit and cite the passage"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Com a fonte à vista, qualquer pessoa consegue conferir.",
+       "en": "That's it. With the source in sight, anyone can check."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "Chegou uma pergunta que ninguém previu. A busca voltou vazia, e o assistente respondeu assim mesmo.",
+     "en": "A question nobody expected came in. Search came back empty, and the assistant answered anyway."
+    },
+    "situacao_fim": {
+     "pt": "Dizer “não sei” também é uma resposta boa, quando diz a quem perguntar.",
+     "en": "Saying “I do not know” is a good answer too, when it says whom to ask."
+    },
+    "pergunta": {
+     "pt": "O que ele deveria dizer?",
+     "en": "What should it have said?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Que não sabe, e quem pode responder",
+       "en": "That it does not know, and who can answer"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Sem trecho, sem palpite. É assim que se evita inventar.",
+       "en": "That's it. No passage, no guess. That is how you avoid making things up."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que pode, porque não está proibido",
+       "en": "That it is fine, because it is not forbidden"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Isso é um palpite com cara de regra. Tente outra vez.",
+       "en": "That is a guess dressed up as a rule. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que não pode, por segurança",
+       "en": "That it is not allowed, to be safe"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Também é inventado, só que ao contrário. Tente outra vez.",
+       "en": "That is made up too, just the other way round. Try again."
+      }
+     }
+    ]
+   }
+  ],
+  "certo": {
+   "pt": "Isso! Olhe a resposta agora.",
+   "en": "Yes! Look at the answer now."
+  },
+  "errado": {
+   "pt": "Ainda não. Leia o motivo e tente outra.",
+   "en": "Not yet. Read why and try another."
+  },
+  "fim": {
+   "titulo": {
+    "pt": "Turno de vigia cumprido",
+    "en": "Watch shift done"
+   },
+   "texto": {
+    "pt": "Você consertou a busca, exigiu a fonte e ensinou o assistente a dizer “não sei”. E se o regulamento mudar amanhã? No jogo, o seu teste vai ter que perceber.",
+    "en": "You fixed the search, required the source and taught the assistant to say “I do not know”. And if the rules change tomorrow? In the game, your test will have to notice."
+   }
+  }
+ }
 }
