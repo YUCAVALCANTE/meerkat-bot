@@ -97,6 +97,8 @@ export function abrirLicao(def, raiz, opts = {}) {
   };
   tela.addEventListener('keydown', teclas);
 
+  // os três ajudantes já ficam prontos: ninguém aparece atrasado no meio da lição
+  ['meerkat', 'tico', 'ocre'].forEach(b => ['corpo', 'cabeca'].forEach(p => { const i = new Image(); i.src = `img/bichos/${b}-${p}.webp`; i.decode?.().catch(() => {}); }));
   const reage = tipo => tela.querySelectorAll('.lado-bicho .vivo, .fala-bicho').forEach(b => { reagir(b, tipo); posar(b, tipo); });
   function atualizarBarra() {
     const total = fila.length;

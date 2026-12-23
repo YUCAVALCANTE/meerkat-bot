@@ -297,3 +297,4 @@ dialog { border: 4px solid var(--azul); background: var(--papel); color: var(--a
   .cert-selos { display: grid; grid-template-columns: repeat(3, 1fr); } .cert-selos .selo { width: auto; }
 }
 .cert-canhoto .vivo-ocre::before { bottom: -9px; }
+.fala-bicho:not(.vivo-ocre) { border-bottom: 3px solid var(--azul); } .fala-bicho:not(.vivo-ocre) img { margin-bottom: -2px; }

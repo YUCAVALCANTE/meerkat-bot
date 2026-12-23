@@ -56,7 +56,7 @@ const QUEM = { meerkat: [230, 285], tico: [250, 240], ocre: [260, 290] };
 export const nomeQuem = q => ({ tico: 'Tico', ocre: 'Dona Ocre' })[q] || 'Meerkat';
 export function bicho(quem, classe = '') {
   if (!QUEM[quem]) quem = 'meerkat';
-  const [width, height] = QUEM[quem], img = parte => h('img', { src: `img/bichos/${quem}-${parte}.webp`, alt: '', width, height, decoding: 'async', draggable: 'false' });
+  const [width, height] = QUEM[quem], img = parte => h('img', { src: `img/bichos/${quem}-${parte}.webp`, alt: '', width, height, draggable: 'false' });
   return h('div', { class: `vivo vivo-${quem} ${classe}`, 'aria-hidden': 'true' }, img('corpo'), h('div', { class: 'cabeca' }, img('cabeca'), h('i', { class: 'palpebra' })));
 }
 // A cena de cada mundo: um pôster em serigrafia

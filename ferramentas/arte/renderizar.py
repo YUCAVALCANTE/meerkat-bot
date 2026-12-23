@@ -124,8 +124,10 @@ def vigia():
     """A cena do topo da ementa: a capa já impressa, com o suricato em cima do cupinzeiro."""
     bicho = Image.open(RAIZ / "img/bichos/meerkat.webp").convert("RGBA")
     # capa, saída, topo do cupinzeiro, altura do suricato e meio dos pés (em pontos da capa)
-    for capa, saida, topo, alto, meio in (("capa", "vigia", 726, 470, 1518), ("capa-cel", "vigia-cel", 568, 400, 558)):
+    for capa, saida, topo, alto, meio in (("capa", "vigia", 737, 470, 1518), ("capa-cel", "vigia-cel", 577, 400, 558)):
         fundo = Image.open(RAIZ / f"img/cenas/{capa}.webp").convert("RGBA")
+        if saida == "vigia":  # a marca de registro ficaria cortada na beira da página: papel liso no lugar
+            fundo.paste(fundo.crop((1720, 25, 1790, 95)), (1826, 25))
         escala = alto / bicho.height
         fundo.alpha_composite(bicho.resize((round(bicho.width * escala), alto), Image.LANCZOS), (round(meio - 228 * escala), round(topo - 677 * escala)))
         fundo.convert("RGB").save(RAIZ / f"img/cenas/{saida}.webp", quality=86, method=6)
