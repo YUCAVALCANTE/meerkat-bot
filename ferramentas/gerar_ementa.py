@@ -10,6 +10,7 @@ jogo (lado do texto, forma das divisórias, trilha e posição dos mundos no map
 Uso: python3 ferramentas/gerar_ementa.py            (escreve ementa/index.html)
      python3 ferramentas/gerar_ementa.py --conferir (falha se estiver desatualizado)
 """
+import random
 import html, json, re, sys
 from pathlib import Path
 
@@ -62,15 +63,19 @@ n_mundos, n_atos = len(S["mundos"]), len(S["atos"])
 linha = S["linha"]
 
 
+usadas = iter(range(1, 99))
+
+
 def divisor(cls=""):
-    """Borda de cima de uma faixa, com a forma do cenário do jogo (ondas, colinas, circuito...)."""
-    return f'<svg class="divisor {cls}" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="d-tinta" d="{C["divisor"]}"/><path d="{C["divisor"]}"/></svg>'
+    """Borda de cima de uma faixa: papel rasgado com a tinta-chave por baixo. Cada uma é um rasgo diferente."""
+    sorte = random.Random(f"{S['slug']}-{next(usadas)}")
+    pts, x = [], sorte.randint(9, 34)
+    while x < 1440:
+        pts.append(f"L{x} {sorte.uniform(20, 27) if sorte.random() < .16 else sorte.uniform(6, 20):.1f}")
+        x += sorte.randint(9, 34)
+    d = f"M0 14 {' '.join(pts)} L1440 12 V40 H0Z"
+    return f'<svg class="divisor {cls}" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="d-tinta" d="{d}"/><path d="{d}"/></svg>'
 
-
-# ---------- cena do topo no celular: recorte {x, y, w, h} (em unidades do desenho, 1440 x 860) em volta do mascote ----------
-cel = C["hero"].get("celular")
-cena_attr = (f' style="--cel-ar:{cel["w"]}/{cel["h"]};--cel-l:{144000 / cel["w"]:.2f}%;--cel-x:{-cel["x"] * 100 / cel["w"]:.2f}%;'
-             f'--cel-y:{-cel["y"] * 100 / cel["h"]:.2f}%"') if cel else ""
 
 JOGAR = L("Jogar agora, grátis", "Play now, free")
 
@@ -421,7 +426,7 @@ pagina = f'''<!doctype html>
 
 <main id="principal">
   <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte{" com-recorte" if cel else ""}"{cena_attr}><picture><source media="(max-width: 880px)" srcset="../img/cenas/vigia-cel.webp" width="900" height="900"><img src="../img/cenas/vigia.webp" alt="" width="1920" height="1147" fetchpriority="high"></picture></div>
+    <div class="cena-arte"><picture><source media="(max-width: 880px)" srcset="../img/cenas/vigia-cel.webp" width="900" height="900"><img src="../img/cenas/vigia.webp" alt="" width="1920" height="1147" fetchpriority="high"></picture></div>
     <div class="wrap cena-in">
       <div class="hero-txt">
         <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / {T(S["hero"]["kicker"])}</p>

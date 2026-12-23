@@ -35,3 +35,4 @@ details { margin-top: 2.4rem; padding: .7rem 1.1rem; background: var(--branco); 
 @media (max-width: 360px) { .marca span { display: none; } }
 @media (max-width: 700px) { pre.codigo { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .84rem; padding: .9rem .9rem; } }
 @media (max-width: 480px) { .topo-in { width: calc(100% - 1.7rem); gap: .4rem; } .marca { font-size: 1.12rem; } .voltar-cf { min-width: 30px; } .topo .btn { font-size: .88rem; padding: .5rem .65rem; margin-right: 6px; } }
+pre.codigo { white-space: pre-wrap; overflow-wrap: anywhere; }

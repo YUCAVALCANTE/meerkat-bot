@@ -178,8 +178,8 @@ function cartaz(m, prox) {
   const nn = m.numero, rot = v => v ? L('Fechar as lições', 'Hide the lessons') : L('Ver as lições', 'Show the lessons');
   const lista = h('ol', { class: 'marcos', id: `marcos-${nn}` }, ids.map(id => marco(id, id === prox)));
   const li = h('li', { class: `cartaz tom-${m.lugar} ${aberta ? 'aberto' : 'fechado'} ${aqui ? 'aqui expandido' : ''} ${fim ? 'completo' : ''}` },
-    h('span', { class: 'prendedor', 'aria-hidden': 'true' }), h('span', { class: 'prendedor pr-d', 'aria-hidden': 'true' }),
-    h('div', { class: 'cartaz-arte' }, cena(m.lugar), fim ? h('span', { class: 'carimbo-mini', 'aria-hidden': 'true' }, L('impresso', 'printed')) : null),
+    h('span', { class: 'corda', 'aria-hidden': 'true' }), h('span', { class: 'prendedor', 'aria-hidden': 'true' }), h('span', { class: 'prendedor pr-d', 'aria-hidden': 'true' }),
+    h('div', { class: 'cartaz-arte' }, cena(m.lugar)), fim ? h('span', { class: 'carimbo-mini', 'aria-hidden': 'true' }, L('impresso', 'printed')) : null,
     h('div', { class: 'cartaz-pe' }, h('div', {},
       h('span', { class: 'cartaz-n', 'aria-hidden': 'true' }, nn),
       h('h3', {}, h('span', { class: 'cartaz-m' }, t('mundo', { n: nn }), ` · ${n}/${ids.length}`), tx(m.titulo)),

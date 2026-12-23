@@ -118,7 +118,7 @@ def m02(k="c2"):
         peças += ret(x, y, w, 22, (CREME, BRANCO, ROSA)[i % 3], 3, f'stroke="{AZUL}" stroke-width="2.4"') + t(f"M{x + 7} {y + 11} h{w - 14}", w=3)
         x += w + 8
     s += camada(k, peças, 0, 0, 1, "normal")
-    s += cupim(k, 104, 372, 222, 54) + poe(suricato(k), 108, 226, .74, True)
+    s += cupim(k, 118, 372, 222, 54) + poe(suricato(k), 122, 226, .74, True)
     s += cupim(k, 470, 318, 222, 34) + poe(suricato(k), 464, 224, .42)
     s += camada(k, balao(356, 78, 92, 50, VERDE, "d", linhas(370, 95, (62, 40), BRANCO, 14, 5)), 0, 0, 1, "normal")
     # moedas: cada pedacinho tem preço
@@ -187,7 +187,7 @@ def m05(k="c5"):
 
 # ---------- 06 Fontes: a resposta sai da pedra gravada, com a linha certa marcada ----------
 def m06(k="c6"):
-    s = sol(k, 104, 92, 44, CREME, "#f3c9c0") + arvore(k, 470, 222, 168) + chao(k, 226)
+    s = sol(k, 104, 92, 44, CREME, "#f3c9c0") + arvore(k, 456, 222, 160) + chao(k, 226)
     agua = "M36 342 C86 312 220 308 300 322 C360 330 366 362 316 380 C230 404 90 400 50 380 C28 368 22 352 36 342Z"
     s += camada(k, f(agua, VERDE), 0, 0, 1, "normal") + camada(k, t("M96 340 h70 M190 334 h54 M80 362 h90 M206 370 h76 M250 350 h50", BRANCO, 3.4), 0, 0, .8, "normal") + chave(k, t(agua, w=2.2, op=.6))
     rocha = "M196 300 C186 268 190 226 214 206 C226 178 262 176 284 160 C316 140 356 146 380 166 C412 170 432 196 430 226 C446 250 442 284 432 306 C360 316 270 314 196 300Z"
@@ -196,13 +196,14 @@ def m06(k="c6"):
     grav = "".join(t(f"M{x} {y} h{n}", BRANCO if y == 252 else AZUL, 4.6) for y, ns in ((218, (44, 70)), (235, (60, 38)), (252, (52, 64)), (269, (36, 50)), (286, (66, 30))) for x, n in zip((232, 232 + ns[0] + 14), ns))
     s += camada(k, f(rocha, "#cbb79f") + ret(220, 243, 158, 18, CORAL, 3) + grav, 0, 0, 1, "normal") + camada(k, retic(k, sombra, op=.5)) + chave(k, t(rocha, w=2.4) + t(fenda, w=2, op=.7))
     s += camada(k, f("M300 156 C312 146 326 146 334 156 M0 0", AZUL, 0), 0, 0, 1, "normal")
-    s += poe(suricato4(k), 458, 398, .82) + poe(esquilo(k), 108, 318, .58, True) + camada(k, capim(24, 322) + capim(372, 408) + capim(540, 312))
+    s += poe(suricato4(k), 440, 398, .82) + poe(esquilo(k), 108, 318, .58, True) + camada(k, capim(24, 322) + capim(372, 408) + capim(24, 262))
     return moldura(k, s)
 
 
 # ---------- 07 Ferramentas: o varal de ferramentas; uma delas só sai com etiqueta ----------
 def m07(k="c7"):
-    s = camada(k, ci(296, 210, 128, AREIA), 0, 0) + chao(k, 306, CORAL, None) + arvore(k, 118, 318, 222)
+    # o sol se põe atrás do horizonte
+    s = f'<clipPath id="{k}-ceu"><path d="{duna(308, fim=-60)}"/></clipPath><g clip-path="url(#{k}-ceu)">' + camada(k, ci(296, 210, 128, AREIA), 0, 0) + '</g>' + chao(k, 306, CORAL, None) + arvore(k, 118, 318, 222)
     s += camada(k, ret(498, 66, 16, 262, MAD), 0, 0, 1, "normal") + chave(k, t("M498 66 V328 M514 66 V328 M498 66 h16", w=2.4) + t("M150 78 C260 108 400 104 504 82", w=3))
     peg = lambda x, y: ret(x - 6, y - 12, 12, 26, AREIA, 2, f'stroke="{AZUL}" stroke-width="2"')
     rodo = ret(186, 120, 74, 20, MAD, 4) + ret(190, 140, 66, 14, AZUL) + t("M223 120 L224 98 M222 119 h2", w=4)
@@ -235,8 +236,9 @@ def m09(k="c9"):
     s = camada(k, est, 0, 0, 1, "normal") + camada(k, ci(404, 104, 78, "#4a5096") + ci(404, 104, 54, CREME), 0, 0, 1, "normal") + camada(k, retic(k, "M350 104 A54 54 0 0 0 458 104Z", op=.25))
     s += camada(k, f(duna(236, 10, -8), "#3f4585"), 0, 0, 1, "normal") + camada(k, f(duna(282, 8, -10), VERDE), 0, 0, 1, "normal") + camada(k, retic(k, duna(330), op=.4))
     # luz da lanterna do vigia até a carta
-    s += camada(k, f("M374 176 L60 296 C90 372 250 392 300 356Z", CREME), 0, 0, .28, "normal")
+    s += camada(k, f("M338 158 L62 268 C70 352 214 398 292 366 L350 176Z", CREME), 0, 0, .3, "normal")
     s += cupim(k, 422, 376, 238, 50) + poe(suricato(k), 414, 242, .78)
+    s += '<g transform="translate(374 141) rotate(146)">' + camada(k, ret(-10, -6, 30, 12, AZUL, 3) + f("M18 -7 L34 -14 V14 L18 7Z", CORAL) + ret(32, -14, 6, 28, CREME, 2), 0, 0, 1, "normal") + chave(k, t("M18 -7 L34 -14 H38 V14 H34 L18 7Z", w=2.2)) + "</g>" + camada(k, t("M368 134 q3 5 1 11 M374 132 q3 6 1 12", PELO, 3.4), 0, 0, 1, "normal")
     # a carta: fundo, naja-do-cabo saindo de dentro com o capuz aberto, e a frente do envelope
     s += camada(k, f("M92 330 L236 312 L166 262Z", ROSA), 0, 0, 1, "normal") + chave(k, t("M92 330 L166 262 L236 312", w=2.4))
     corpo = "M168 372 C160 344 142 326 148 300 C152 280 178 276 182 252"
@@ -267,6 +269,21 @@ def monte_lado(k="ml"):
     """O cupinzeiro onde o bicho pousa nas telas de lição: topo largo, base que some atrás da barra de baixo."""
     s = cupim(k, 270, 470, 26, 118)
     return f'<svg viewBox="0 0 540 460" xmlns="http://www.w3.org/2000/svg">{defs(k)}{s}</svg>'
+
+
+def chao_licao(k="cl", frente=False):
+    """O chão das telas de lição, em toda a largura: o horizonte de trás e a duna que esconde o pé do cupinzeiro."""
+    if frente:
+        d = "M-10 40 C180 14 420 52 700 30 C960 10 1180 48 1450 22 V140 H-10Z"
+        s = camada(k, f(d, "#cf6433"), 0, 0, 1, "normal") + camada(k, retic(k, d, op=.32)) + chave(k, t(d.split(" V")[0], w=2.4, op=.6))
+        s += camada(k, "".join(capim(x, y, AZUL) for x, y in ((70, 60), (520, 66), (900, 52), (1290, 58))), 0, 0, .8, "normal")
+        return f'<svg viewBox="0 0 1440 110" xmlns="http://www.w3.org/2000/svg">{defs(k)}{s}</svg>'
+    longe = "M-10 40 C260 12 520 46 800 26 C1060 10 1260 40 1450 24 V270 H-10Z"
+    perto = "M-10 96 C240 74 560 108 860 86 C1120 68 1300 98 1450 82 V270 H-10Z"
+    s = camada(k, f(longe, "#e58a5c"), 0, 0, 1, "normal") + camada(k, f(perto, "#d9743f"), 0, 0, 1, "normal") + camada(k, retic(k, "M-10 150 C300 130 700 166 1450 138 V270 H-10Z", op=.25))
+    s += chave(k, t(longe.split(" V")[0], w=2.2, op=.5) + t(perto.split(" V")[0], w=1.8, op=.35))
+    s += camada(k, "".join(capim(x, y, VERDE) for x, y in ((150, 132), (640, 140), (1040, 122), (1370, 134))), 0, 0, 1, "normal")
+    return f'<svg viewBox="0 0 1440 240" xmlns="http://www.w3.org/2000/svg">{defs(k)}{s}</svg>'
 
 
 CENAS = {f"m{i:02d}": fn for i, fn in enumerate((m01, m02, m03, m04, m05, m06, m07, m08, m09, m10), 1)}

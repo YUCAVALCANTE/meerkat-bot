@@ -229,7 +229,7 @@ function hibrida(def, ctx) {
   function atualizar() {
     limpar(listas).append(def.consultas.map(c => h('section', { class: 'hib-consulta' }, h('h2', {}, icone('lupa'), tx(c.texto)),
       h('ol', {}, ordemHibrida(c.docs, w).map((d, i) => h('li', { class: `${i < def.k ? 'no-topo' : 'fora'} ${d.relevante ? 'serve' : ''}` },
-        h('span', { class: 'hib-nota' }, f(w * d.sentido + (1 - w) * d.palavras, 2)), h('span', { class: 'hib-doc' }, tx(d.texto), h('small', {}, L(`palavras ${f(d.palavras, 2)} · sentido ${f(d.sentido, 2)}`, `words ${f(d.palavras, 2)} · meaning ${f(d.sentido, 2)}`))),
+        h('span', { class: 'hib-nota' }, f(w * d.sentido + (1 - w) * d.palavras, 2)), h('span', { class: 'hib-doc' }, tx(d.texto), h('small', {}, L(`palavras\u00a0${f(d.palavras, 2)} · sentido\u00a0${f(d.sentido, 2)}`, `words\u00a0${f(d.palavras, 2)} · meaning\u00a0${f(d.sentido, 2)}`))),
         h('span', { class: 'hib-selo' }, d.relevante ? i < def.k ? L('serve, entrou', 'useful, in') : L('serve, ficou fora', 'useful, left out') : i < def.k ? L('não serve, entrou', 'not useful, in') : '')))))));
     const r = recallHibrida(def, w);
     limpar(painel).append(medidor(L(`Achados entre os ${def.k} primeiros`, `Found in the top ${def.k}`), pc(r), L(`pelo menos ${pc(def.recall_min)}`, `at least ${pc(def.recall_min)}`), r, def.recall_min, r >= def.recall_min - 1e-9));

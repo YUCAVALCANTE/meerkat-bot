@@ -75,7 +75,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   const principal = h('button', { class: 'btn primario foco-btn', type: 'button' });
   const rodape = h('footer', { class: 'foco-rodape' }, h('div', { class: 'envelope foco-rodape-linha' }, retornoEl, h('div', { class: 'foco-acoes' }, aux, principal)));
   const lugar = opts.lugar || 'm01', figura = def.figura || lugar;
-  const tela = h('div', { class: `foco tom-${lugar} ${def.tipo === 'desafio' ? 'foco-desafio' : ''}` }, topo, h('div', { class: 'foco-mesa' }, lado, palco), rodape);
+  const tela = h('div', { class: `foco tom-${lugar} ${def.tipo === 'desafio' ? 'foco-desafio' : ''}` }, topo, h('div', { class: 'foco-chao', 'aria-hidden': 'true' }), h('div', { class: 'foco-chao chao-frente', 'aria-hidden': 'true' }), h('div', { class: 'foco-mesa' }, lado, palco), rodape);
   // quem fala aparece grande na frente do cartaz do mundo
   let quemLado = null;
   // cada tipo de bancada tem o seu ajudante: a mentora nas decisões, o aprendiz na arrumação

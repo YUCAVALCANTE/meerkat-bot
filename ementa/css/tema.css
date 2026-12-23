@@ -99,3 +99,4 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 @media (max-width: 880px) { .cena .hero-txt { margin-top: 30px; } .divisor { width: 260%; } .rubrica li { grid-template-columns: 9.6em 1fr 2.6em; } }
 .pg-amigo { background: linear-gradient(transparent 0 70%, #25284a 70% 72%, #e0553c 72%), #6db5a8; }
 main, .rodape { overflow-x: clip; }
+.rodape-guia { border-bottom: 4px solid #25284a; animation: none; height: 122px; width: 110px; } .rodape-guia > img { object-position: 50% 100%; margin-bottom: -2px; }

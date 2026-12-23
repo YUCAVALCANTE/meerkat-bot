@@ -15,20 +15,25 @@ export function colorir(cod) {
   }
   fr.append(cod.slice(u)); return fr;
 }
+// Cada linha vira um bloco com o seu número: quando a tela é estreita, a linha dobra e o número continua no lugar certo
+function emLinhas(cod) {
+  const saida = document.createDocumentFragment(); let linha = h('span', { class: 'ed-linha' });
+  const vira = () => { if (!linha.textContent) linha.append('\u200b'); saida.append(linha); linha = h('span', { class: 'ed-linha' }); };
+  for (const no of [...colorir(cod).childNodes]) no.textContent.split('\n').forEach((txt, i) => {
+    if (i) vira();
+    if (txt) linha.append(no.nodeType === 1 ? h('span', { class: no.className }, txt) : txt);
+  });
+  vira(); return saida;
+}
 // Trecho de código só para ler
 export const trecho = cod => h('pre', { class: 'trecho', tabindex: '0', role: 'group', 'aria-label': L('Trecho de código Python', 'Python code snippet') }, h('code', {}, colorir(cod)));
 
 export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
-  const area = h('textarea', { class: 'ed-area', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': rotulo || L('Código Python', 'Python code') });
-  const cores = h('pre', { class: 'ed-cores', 'aria-hidden': 'true' }), linhas = h('div', { class: 'ed-linhas', 'aria-hidden': 'true' });
-  let el;
-  const pintar = () => { limpar(cores).append(colorir(area.value + '\n')); const n = area.value.split('\n').length; linhas.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); area.rows = Math.max(4, n); if (el) sobra(); aoMudar?.(area.value); };
+  const area = h('textarea', { class: 'ed-area', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'soft', 'aria-label': rotulo || L('Código Python', 'Python code') });
+  const cores = h('pre', { class: 'ed-cores', 'aria-hidden': 'true' });
+  const pintar = () => { limpar(cores).append(emLinhas(area.value)); aoMudar?.(area.value); };
   area.value = codigo;
   area.addEventListener('input', pintar);
-  // linha comprida: a beirada direita avisa que o código continua
-  const sobra = () => el.classList.toggle('tem-mais', area.scrollLeft + area.clientWidth < area.scrollWidth - 4);
-  area.addEventListener('scroll', () => { cores.scrollLeft = area.scrollLeft; el.classList.toggle('tem-antes', area.scrollLeft > 4); sobra(); });
-  new ResizeObserver(() => sobra()).observe(area);
   const inserir = txt => {
     const i = area.value.indexOf('___');
     const [a, b] = i >= 0 ? [i, i + 3] : [area.selectionStart, area.selectionEnd];
@@ -44,7 +49,7 @@ export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
     [['    ', L('recuo', 'indent')], ['()', '( )'], ['[]', '[ ]'], ['""', '" "'], ['_', '_'], ['=', '='], ['.', '.'], [',', ',']].map(([v, r]) => h('button', { type: 'button', class: 'simb', onclick: () => {
       area.setRangeText(v, area.selectionStart, area.selectionEnd, 'end'); if (/^(\(\)|\[\]|"")$/.test(v)) area.selectionStart = area.selectionEnd = area.selectionEnd - 1; pintar(); area.focus(); } }, r)));
   const chips = pecas.length ? h('div', { class: 'ed-pecas', role: 'group', 'aria-label': L('Peças que preenchem a próxima lacuna', 'Pieces that fill the next blank') }, h('span', { class: 'ed-pecas-rot' }, L('Peças', 'Pieces')), pecas.map(p => h('button', { type: 'button', class: 'peca', onclick: () => inserir(p) }, h('code', {}, p)))) : null;
-  el = h('div', { class: 'editor' }, h('div', { class: 'ed-folha' }, linhas, h('div', { class: 'ed-pilha' }, cores, area)), chips, barra);
+  const el = h('div', { class: 'editor' }, h('div', { class: 'ed-folha' }, h('div', { class: 'ed-pilha' }, cores, area)), chips, barra);
   pintar();
   return { el, area, get valor() { return area.value; }, set valor(v) { area.value = v; pintar(); } };
 }

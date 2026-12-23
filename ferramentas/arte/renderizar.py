@@ -20,7 +20,7 @@ RAIZ = AQUI.parent.parent
 sys.path.insert(0, str(AQUI))
 from ajudantes import calau, esquilo  # noqa: E402
 from cena import cena  # noqa: E402
-from mundos import CENAS, monte_lado  # noqa: E402
+from mundos import CENAS, chao_licao, monte_lado  # noqa: E402
 from seri import AZUL, CORAL, PAPEL, ROSA, AREIA, camada, defs  # noqa: E402
 from suricato import suricato, suricato4  # noqa: E402
 
@@ -79,6 +79,8 @@ def main():
             nome = q + (f"-{parte}" if parte else "")
             pede(nome, svg(vb, fn("b", 0, parte)), int(w * 4), int(h * 4), f"img/bichos/{nome}.webp", int(w * 2.4), 88)
     pede("monte", monte_lado(), 1080, 920, "img/cenas/monte.webp", 620, 86)
+    pede("chao", chao_licao(), 2880, 480, "img/cenas/chao.webp", 1440, 52)
+    pede("chao-frente", chao_licao("cf", True), 2880, 220, "img/cenas/chao-frente.webp", 1440, 52)
     pede("andando", svg("-140 -186 280 190", suricato4("b")), 1120, 760, "img/bichos/andando.webp", 620, 88)
     pede("icone", icone(), 512, 512, "img/icone-512.png", 512)
     pede("icone-192", icone(), 384, 384, "img/icone-192.png", 192)
@@ -100,6 +102,22 @@ def main():
         print(f"{d.relative_to(RAIZ)}  {im.width}x{im.height}  {d.stat().st_size // 1024} KB")
     if quer("vigia"):
         vigia()
+    if quer("selos"):
+        selos()
+
+
+# o recorte de cada carimbo: um motivo inteiro da cena (x, y e lado do quadrado, na imagem de 960 x 720)
+SELOS = {1: (555, 15, 390), 2: (535, 110, 420), 3: (15, 70, 500), 4: (470, 215, 450), 5: (330, 245, 370), 6: (315, 200, 440),
+         7: (478, 70, 370), 8: (530, 180, 420), 9: (75, 240, 450), 10: (205, 130, 480)}
+
+
+def selos():
+    """Os carimbos da coleção, cada um com o seu enquadramento."""
+    pasta = RAIZ / "img/selos"
+    pasta.mkdir(exist_ok=True)
+    for n, (x, y, lado) in SELOS.items():
+        cena_n = Image.open(RAIZ / f"img/cenas/m{n:02d}.webp").convert("RGB")
+        cena_n.crop((x, y, x + lado, y + lado)).resize((240, 240), Image.LANCZOS).save(pasta / f"m{n:02d}.webp", quality=84, method=6)
 
 
 def vigia():

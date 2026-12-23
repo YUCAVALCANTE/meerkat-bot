@@ -3,8 +3,8 @@ patas da frente caídas no peito, máscara escura nos olhos, orelhas pequenas em
 focinho fino e faixas escuras nas costas. Sem contorno de figurinha: só chapadas, retícula e a tinta-chave."""
 from seri import *
 
-CAUDA = "M34 -30 C60 -22 76 -10 92 -3 C108 3 128 3 146 0 C128 -3 108 -4 92 -9 C78 -15 62 -28 36 -40Z"
-PONTA = "M124 1.5 C132 2 140 1 146 0 C140 -2 132 -3 124 -3Z"
+CAUDA = "M34 -28 C58 -19 74 -7 91 0 C108 5.5 129 5 147 1 C129 -4.5 109 -6 93 -12 C79 -18 63 -31 36 -43Z"
+PONTA = "M121 4 C130 4.4 139 3 147 1 C139 -1.6 130 -3.6 121 -4.4Z"
 CORPO = ("M-8 -214 C-16 -202 -22 -188 -25 -172 C-30 -146 -35 -112 -34 -78 C-33 -48 -26 -22 -10 -8 L38 -8 "
          "C54 -18 58 -42 52 -70 C46 -104 36 -146 28 -180 C24 -198 18 -212 12 -222Z")
 COXA = "M2 -44 C2 -66 18 -80 36 -74 C54 -66 58 -40 50 -20 C44 -8 30 -6 16 -8 C6 -12 2 -28 2 -44Z"
@@ -61,6 +61,7 @@ def suricato(k, olhar=0, parte=None):
                 + retic(k, "M40 -32 C60 -26 76 -12 92 -6 C76 -8 60 -20 40 -26Z", op=.5))
     L = f'stroke="{AZUL}" fill="none" stroke-linecap="round" stroke-linejoin="round"'
     kk = f'<path d="{PONTA}" fill="{AZUL}"/>'
+    kk += f'<path d="M52 -20 C68 -12 78 -5 91 0 C102 3.6 112 4.4 121 4 M46 -38 C64 -30 79 -18 93 -12 C102 -8.6 112 -6 121 -4.4" {L} stroke-width="1.7" opacity=".8"/>'
     kk += f'<path d="M-34 -78 C-33 -48 -26 -22 -10 -8" {L} stroke-width="1.8" opacity=".75"/>'
     kk += f'<path d="M30 -176 C38 -146 46 -104 52 -70 C58 -42 54 -18 38 -8" {L} stroke-width="1.6" opacity=".6"/>'
     kk += f'<path d="M4 -52 C8 -68 22 -78 38 -72" {L} stroke-width="1.6" opacity=".7"/>'

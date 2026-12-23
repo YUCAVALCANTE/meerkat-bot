@@ -42,11 +42,14 @@ def fala(sorte, x, y, w, h, tinta, lado, linhas):
     """Balão recortado em papel; o bico sai do lado de quem fala."""
     bx = x + w - 34 if lado == "dir" else x + 14
     ponta = x + w + 8 if lado == "dir" else x - 8
-    bico = f"M{bx} {y + h - 3} L{ponta} {y + h + 13} L{bx + 20} {y + h - 3}Z"
-    corpo = papel(sorte, x, y, w, h, tinta)
-    abre = f'<path d="{bico}" fill="{tinta}" stroke="{AZUL}" stroke-width="2" stroke-linejoin="round"/><path d="M{bx + .5} {y + h - 6} H{bx + 19.5} V{y + h - 1.4} L{bx + 17} {y + h + .6} H{bx + (5 if lado == "dir" else 0)} V{y + h - 1.4}Z" fill="{tinta}"/>'
+    pontos = [p.split(" ") for p in rasgo(sorte, x, y, w, h)[1:-1].split(" L")]
+    baixo = next(i for i, (px, py) in enumerate(pontos) if float(py) > y + h - 4 and float(px) < bx + 20)
+    fica = [p for i, p in enumerate(pontos) if i < baixo or float(p[0]) < bx]
+    corte = [[f"{bx + 20}", f"{y + h}"], [f"{ponta}", f"{y + h + 13}"], [f"{bx}", f"{y + h}"]]
+    d = "M" + " L".join(" ".join(p) for p in fica[:baixo] + corte + fica[baixo:]) + "Z"
+    corpo = f'<path d="{d}" transform="translate(4 4)" fill="{AZUL}"/><path d="{d}" fill="{tinta}" stroke="{AZUL}" stroke-width="2" stroke-linejoin="round"/>'
     base = y + h / 2 + 5.5 - 19 * (len(linhas) - 1) / 2
-    return corpo + abre + "".join(texto(x + 16, round(base + 19 * k, 1), *t) for k, t in enumerate(linhas))
+    return corpo + "".join(texto(x + 16, round(base + 19 * k, 1), *t) for k, t in enumerate(linhas))
 
 
 def fichario(sorte, y, vieram, certas=()):

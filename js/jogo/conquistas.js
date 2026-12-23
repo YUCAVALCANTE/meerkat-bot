@@ -58,7 +58,7 @@ export const novasDesde = (C, st, antes) => calcularConquistas(C, st).filter(c =
 export const seloSVG = (c, ganha = true) => {
   const no = c.id.startsWith('mundo-') ? c.id.slice(6) : null;
   return h('span', { class: `carimbo ${ganha ? 'ganho' : ''} ${no ? 'de-mundo' : ''}`, 'aria-hidden': 'true' },
-    no ? h('img', { class: 'carimbo-cena', src: `img/cenas/m${no}.webp`, alt: '', loading: 'lazy' }) : icone(c.icone),
+    no ? h('img', { class: 'carimbo-cena', src: `img/selos/m${no}.webp`, alt: '', loading: 'lazy' }) : icone(c.icone),
     no ? h('span', { class: 'carimbo-n' }, no) : null);
 };
 
