@@ -6,7 +6,7 @@
  "slogan": "Build it. Watch it.",
  "num": 37,
  "linha": "Code Fauna Core",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "light",
  "cores": {
   "fundo": "#f2e7d0"
@@ -53,14 +53,20 @@
   "linhas": [
    {
     "t": "rag",
-    "rotulo": "ALERTA",
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
     "nivel": "alerta",
     "pt": "resposta sem citar o trecho",
     "en": "answer without citing the passage"
    },
    {
     "t": "tool",
-    "rotulo": "ALERTA",
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
     "nivel": "alerta",
     "pt": "compra sem aprovação humana",
     "en": "purchase without human approval"
@@ -98,8 +104,8 @@
    "en": "People with Python basics (variables, functions, lists, dictionaries, errors and reading data) who want to build chatbots and assistants over documents. A short diagnostic points to Coral.py if needed."
   },
   "lugar": {
-   "pt": "Code Fauna Core, continuação do Coral.py. Combina com Lynx.ai, Ant.api, Axolotl.dl, Raccoon.ml e Orca.ml. Tudo num simulador: sem chave real, sem custo, sem ação irreversível.",
-   "en": "Code Fauna Core, a follow-up to Coral.py. Pairs with Lynx.ai, Ant.api, Axolotl.dl, Raccoon.ml and Orca.ml. Everything runs in a simulator: no real keys, no cost, no irreversible actions."
+   "pt": "Fecha a trilha de Inteligência artificial, depois do Orca.ml. Continua o Coral.py e combina com Lynx.ai e Ant.api. Tudo num simulador: sem chave real, sem custo, sem ação irreversível.",
+   "en": "Closes the Artificial intelligence track, after Orca.ml. Follows on from Coral.py and pairs with Lynx.ai and Ant.api. Everything runs in a simulator: no real keys, no cost, no irreversible actions."
   }
  },
  "jornada": {
@@ -472,9 +478,10 @@
     "en": "Architecture"
    },
    "ev": {
-    "pt": "Arquitetura e adequação ao problema (20%).",
-    "en": "Architecture and fit to the problem (20%)."
-   }
+    "pt": "Arquitetura e adequação ao problema.",
+    "en": "Architecture and fit to the problem."
+   },
+   "peso": 20
   },
   {
    "nome": {
@@ -482,9 +489,10 @@
     "en": "Grounding"
    },
    "ev": {
-    "pt": "Recuperação e fundamentação (25%).",
-    "en": "Retrieval and grounding (25%)."
-   }
+    "pt": "Recuperação e fundamentação.",
+    "en": "Retrieval and grounding."
+   },
+   "peso": 25
   },
   {
    "nome": {
@@ -492,9 +500,10 @@
     "en": "Limits"
    },
    "ev": {
-    "pt": "Ferramentas, limites e proteção de dados (25%).",
-    "en": "Tools, limits and data protection (25%)."
-   }
+    "pt": "Ferramentas, limites e proteção de dados.",
+    "en": "Tools, limits and data protection."
+   },
+   "peso": 25
   },
   {
    "nome": {
@@ -502,9 +511,10 @@
     "en": "Evaluation"
    },
    "ev": {
-    "pt": "Avaliação, custo simulado e documentação (30%).",
-    "en": "Evaluation, simulated cost and documentation (30%)."
-   }
+    "pt": "Avaliação, custo simulado e documentação.",
+    "en": "Evaluation, simulated cost and documentation."
+   },
+   "peso": 30
   }
  ],
  "rubrica_nota": {
@@ -570,5 +580,14 @@
     "en": "The course teaches concepts, not one company's interface; nothing depends on a paid API."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "coral-py",
+  "nome": "Coral.py",
+  "texto": {
+   "pt": "O Coral.py já está no ar e é gratuito: Python do zero, direto no navegador.",
+   "en": "Coral.py is already live and free: Python from scratch, right in the browser."
+  }
+ },
+ "nivel": "Intermediário"
 }
