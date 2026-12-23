@@ -1334,6 +1334,31 @@
      "pt": "Pedir confirmação para tudo também é erro: as pessoas passam a clicar “sim” sem ler.",
      "en": "Asking for confirmation on everything is also a mistake: people start clicking “yes” without reading."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Se toda ferramenta pedisse confirmação, a loja ficaria mais segura?",
+      "en": "If every tool asked for confirmation, would the shop be safer?"
+     },
+     "opcoes": [
+      {
+       "pt": "Sim, porque nada acontece sem um sim",
+       "en": "Yes, because nothing happens without a yes"
+      },
+      {
+       "pt": "Só ficaria mais lenta, com a mesma segurança",
+       "en": "Just slower, with the same safety"
+      },
+      {
+       "pt": "Não: de tanto confirmar, as pessoas param de ler",
+       "en": "No: after so many prompts, people stop reading"
+      }
+     ],
+     "certa": 2,
+     "explica": {
+      "pt": "É a fadiga de aprovação. A pergunta só protege quando é rara e mostra o que importa.",
+      "en": "That is approval fatigue. A prompt only protects when it is rare and shows what matters."
+     }
+    },
     "id": "m07-5.1"
    },
    {

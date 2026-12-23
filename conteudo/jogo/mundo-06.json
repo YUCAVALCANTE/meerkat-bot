@@ -468,6 +468,31 @@
      "pt": "Por artigo, cada resposta fica inteira e a citação sai de graça: “Artigo 14”.",
      "en": "By article, each answer stays whole and the citation comes for free: “Article 14”."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Com pedaços de **12 palavras**, sem sobra, o que acontece com as três respostas?",
+      "en": "With **12-word** chunks and no overlap, what happens to the three answers?"
+     },
+     "opcoes": [
+      {
+       "pt": "Alguma é cortada ao meio",
+       "en": "Some of them get cut in half"
+      },
+      {
+       "pt": "Cabem inteiras, porque são curtas",
+       "en": "They all fit whole, because they are short"
+      },
+      {
+       "pt": "Cabem, mas passam de 70 palavras de contexto",
+       "en": "They fit, but go over 70 words of context"
+      }
+     ],
+     "certa": 0,
+     "explica": {
+      "pt": "A tesoura conta palavras, não frases: ela passa onde a contagem manda, no meio de uma resposta ou não.",
+      "en": "The scissors count words, not sentences: they cut where the count says, mid-answer or not."
+     }
+    },
     "id": "m06-2.1"
    },
    {
@@ -1139,6 +1164,31 @@
     "explicacao": {
      "pt": "O corte ficou por volta de 0,60: 3 perguntas com resposta ficam sem, e nenhuma errada sai. Se o preço dos erros mudar, o corte muda junto.",
      "en": "The cut-off landed around 0.60: 3 answerable questions go unanswered, and no wrong one gets out. If the prices change, so does the cut-off."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Responder errado custa 8 e calar custa 2. Para que lado isso empurra o corte?",
+      "en": "A wrong answer costs 8 and staying silent costs 2. Which way does that push the cut-off?"
+     },
+     "opcoes": [
+      {
+       "pt": "Para baixo: responder sempre que der",
+       "en": "Down: answer whenever possible"
+      },
+      {
+       "pt": "Para cima: calar mais, para errar menos",
+       "en": "Up: stay silent more, to be wrong less"
+      },
+      {
+       "pt": "Para o meio, onde as duas notas se cruzam",
+       "en": "To the middle, where the two groups meet"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "Um erro vale quatro silêncios. Se o preço fosse o contrário, o corte desceria.",
+      "en": "One mistake is worth four silences. With the prices swapped, the cut-off would go down."
+     }
     },
     "id": "m06-4.1"
    },

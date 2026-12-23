@@ -667,6 +667,31 @@
      "pt": "Cascata, poucos trechos bem escolhidos, cache, conferência em código e resposta direta. É quase o retrato de um assistente maduro.",
      "en": "A cascade, few well-chosen passages, cache, code checks and direct answers. It is nearly the portrait of a mature assistant."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Pôr um **juiz** em toda resposta, em vez de conferir as citações por código: o que muda mais?",
+      "en": "Putting a **judge** on every reply, instead of checking citations in code: what changes most?"
+     },
+     "opcoes": [
+      {
+       "pt": "A qualidade, que dispara",
+       "en": "Quality, which soars"
+      },
+      {
+       "pt": "O custo, que cai pela metade",
+       "en": "The cost, which halves"
+      },
+      {
+       "pt": "A espera, que cresce mais de 2 segundos",
+       "en": "The wait, which grows by over 2 seconds"
+      }
+     ],
+     "certa": 2,
+     "explica": {
+      "pt": "Neste plano, o juiz dá 1 ponto a mais que o código e 2,1 s a mais de espera. Ele rende melhor numa amostra, fora do caminho da pessoa.",
+      "en": "In this plan the judge adds 1 point over code and 2.1 s of waiting. It pays off better on a sample, out of the person's way."
+     }
+    },
     "id": "m10-2.3"
    }
   ],

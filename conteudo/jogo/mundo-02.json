@@ -742,6 +742,31 @@
      "pt": "Antes de trocar o modelo, corte o desperdício: o que se repete, o que ninguém lê e o que sobra do histórico. Os pontos de qualidade aqui são de exemplo; na vida real, eles vêm dos seus testes.",
      "en": "Before switching models, cut waste: what repeats, what nobody reads and what is left over from the history. The quality points here are illustrative; in real life they come from your tests."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Do jeito que está, cada conversa manda 10.000 tokens e recebe 500, no `max`: 5 créditos por milhão na entrada, 25 na saída. O que pesa mais na conta?",
+      "en": "As it stands, each conversation sends 10,000 tokens and gets 500, on `max`: 5 credits per million in, 25 out. What weighs most on the bill?"
+     },
+     "opcoes": [
+      {
+       "pt": "A saída, que custa cinco vezes mais por token",
+       "en": "The output, five times dearer per token"
+      },
+      {
+       "pt": "As duas, mais ou menos igual",
+       "en": "Both, about the same"
+      },
+      {
+       "pt": "A entrada, mesmo sendo mais barata por token",
+       "en": "The input, even though it is cheaper per token"
+      }
+     ],
+     "certa": 2,
+     "explica": {
+      "pt": "São 0,050 de entrada contra 0,0125 de saída: quatro vezes mais. Preço por token engana quando o volume é tão diferente.",
+      "en": "That is 0.050 in versus 0.0125 out: four times more. Price per token misleads when volumes differ this much."
+     }
+    },
     "id": "m02-2.3"
    },
    {
@@ -1046,6 +1071,31 @@
     "explicacao": {
      "pt": "Revogar vem antes de entender. Investigação com a torneira aberta é prejuízo com relatório.",
      "en": "Revoking comes before understanding. Investigating with the tap open is a loss with a report."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Alguém sugere apagar o commit que mostra a chave. Isso resolve?",
+      "en": "Someone suggests deleting the commit that shows the key. Does that fix it?"
+     },
+     "opcoes": [
+      {
+       "pt": "Sim, se for apagado em poucos minutos",
+       "en": "Yes, if it is deleted within minutes"
+      },
+      {
+       "pt": "Não: a chave já pode ter sido copiada e continua valendo",
+       "en": "No: the key may already be copied, and it still works"
+      },
+      {
+       "pt": "Sim, desde que o repositório vire privado",
+       "en": "Yes, as long as the repository goes private"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "Robôs varrem repositórios públicos o tempo todo. O que tira o valor da chave copiada é outra coisa.",
+      "en": "Bots scan public repositories all the time. Something else is what makes the copied key worthless."
+     }
     },
     "id": "m02-3.2"
    },

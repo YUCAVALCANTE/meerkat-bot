@@ -497,6 +497,31 @@
      "pt": "640 tokens bem escolhidos respondem melhor que 6.000 despejados. Escolher o contexto é o trabalho central de quem faz aplicações com IA.",
      "en": "640 well-chosen tokens answer better than 6,000 dumped in. Choosing the context is the central job of anyone building AI applications."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Se o limite fosse de 100 mil tokens, valeria mandar tudo?",
+      "en": "If the limit were 100 thousand tokens, would it pay to send everything?"
+     },
+     "opcoes": [
+      {
+       "pt": "Não: o que sobra custa, distrai e pode vazar",
+       "en": "No: the extra costs money, distracts and may leak"
+      },
+      {
+       "pt": "Sim: mais contexto nunca piora a resposta",
+       "en": "Yes: more context never makes an answer worse"
+      },
+      {
+       "pt": "Tanto faz, o modelo ignora o que não serve",
+       "en": "It makes no difference, the model ignores what is useless"
+      }
+     ],
+     "certa": 0,
+     "explica": {
+      "pt": "Caber não é motivo para ir. Agora escolha peça por peça.",
+      "en": "Fitting is no reason to go. Now choose piece by piece."
+     }
+    },
     "id": "m04-2.2"
    },
    {

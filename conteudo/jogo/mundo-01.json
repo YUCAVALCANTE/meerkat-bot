@@ -216,8 +216,8 @@
    {
     "tipo": "escolha",
     "pergunta": {
-     "pt": "Tico ligou direto o modelo ao chat da biblioteca, sem mais nada. Alguém perguntou “*Dunas de Sal* está disponível?” e veio “Sim, temos 3 exemplares!”. De onde saiu esse 3?",
-     "en": "Tico wired the model straight to the library chat, with nothing else. Someone asked “is *Dunas de Sal* available?” and got “Yes, we have 3 copies!”. Where did that 3 come from?"
+     "pt": "Tico ligou direto o modelo ao chat da biblioteca, sem mais nada. Alguém perguntou “Dunas de Sal está disponível?” e veio “Sim, temos 3 exemplares!”. De onde saiu esse 3?",
+     "en": "Tico wired the model straight to the library chat, with nothing else. Someone asked “is Dunas de Sal available?” and got “Yes, we have 3 copies!”. Where did that 3 come from?"
     },
     "opcoes": [
      {

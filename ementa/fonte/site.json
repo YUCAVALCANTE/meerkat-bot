@@ -6,7 +6,7 @@
  "slogan": "Build it. Watch it.",
  "num": 37,
  "linha": "Code Fauna Core",
- "versao_css": 4,
+ "versao_css": 5,
  "esquema": "light",
  "cores": {
   "fundo": "#f2e7d0"
@@ -450,7 +450,7 @@
    "arte": "p-aprendiz",
    "cor": "#8a5a32",
    "papel": {
-    "pt": "Aprendiz · esquilo-terrícola-do-cabo, ajudante da oficina",
+    "pt": "Aprendiz · esquilo-da-terra-do-cabo, ajudante da oficina",
     "en": "Apprentice · Cape ground squirrel, workshop helper"
    },
    "desc": {

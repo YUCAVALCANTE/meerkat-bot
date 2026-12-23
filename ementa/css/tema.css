@@ -1,4 +1,4 @@
-@font-face { font-family: 'Archivo Black'; font-weight: 400; src: url(../../fontes/archivo-black-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Archivo Black'; font-weight: 400 700; src: url(../../fontes/archivo-black-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Work Sans'; font-weight: 400; src: url(../../fontes/work-sans-latin-400-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Work Sans'; font-weight: 700; src: url(../../fontes/work-sans-latin-700-normal.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url(../../fontes/jetbrains-mono-latin-400-normal.woff2) format('woff2'); font-display: swap; }
@@ -65,3 +65,8 @@ h1, h2 { font-weight: 400; letter-spacing: -.01em; }
 .pers .p-papel { color: #a63d29; background: none; border: 0; box-shadow: none; padding: 0; }
 .placa.placa .guia { background: #f0a0a8; border-radius: 0; } .rodape-guia { background: none; }
 @media (max-width: 880px) { .com-lugares .no { width: 156px; } .com-lugares .no .lugar { width: 88px; } .com-lugares .no-nome, .com-lugares .no-n { font-size: 1rem; } .atos-rot .ato-rot { width: 256px; } .atos-rot .ato-nome { font-size: 1.15rem; } .pg-rodada { grid-template-columns: minmax(0, 1fr); } .pg-tela { padding: 10px; } .pg-fala { grid-template-columns: 110px 1fr; } .pg-amigo { width: 130px; } }
+
+/* tinta chapada: botões, barras e números sem degradê nem sombra borrada */
+.btn, .btn.primario, .status, .chips li { border-radius: 5px 12px 4px 9px / 10px 4px 11px 5px; }
+.btn.primario { box-shadow: 5px 6px 0 #25284a; } .btn.contorno { box-shadow: inset 0 0 0 3px #25284a; background: #faf3e3; color: #25284a; }
+.r-barra i, .k-barra i { background: #b8452f; border-radius: 0; } .r-barra, .k-barra { border-radius: 0; }

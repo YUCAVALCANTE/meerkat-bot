@@ -8,7 +8,7 @@ export const L = (pt, en) => lang === 'en' ? en : pt;
 const T = {
   pt: {
     titulo: 'Meerkat.bot · curso de aplicações com IA, RAG e agentes, grátis', voltarMapa: 'Voltar à colônia', ajustes: 'Ajustes', fechar: 'Fechar',
-    conferir: 'Conferir', responder: 'Responder', suaResposta: 'Sua resposta', ok: 'Isso!', quase: 'Quase', nao: 'Ainda não',
+    conferir: 'Conferir', responder: 'Responder', suaResposta: 'Sua resposta', ok: 'Certo!', quase: 'Quase', nao: 'Ainda não',
     numeroInvalido: 'Escreva um número, como 12 ou 1.000.', mundo: 'Mundo {n}', emBreve: 'Em breve',
     certeza: 'Quanta certeza você tem?', certeza1: 'É um chute', certeza2: 'Acho que sim', certeza3: 'Tenho certeza',
     textoMaior: 'Texto maior', contraste: 'Mais contraste', animacoes: 'Animações', sons: 'Sons',

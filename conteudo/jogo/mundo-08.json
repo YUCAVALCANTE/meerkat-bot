@@ -1470,6 +1470,31 @@
      "pt": "Corte na ferramenta: devolver 5 linhas com 3 campos. E, em tarefas longas, troque resultados velhos por um resumo curto.",
      "en": "Cut it at the tool: return 5 rows with 3 fields. And in long tasks, replace old results with a short summary."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "O agente deu só 9 voltas. Como a conta pode ter ficado 38 vezes maior?",
+      "en": "The agent took only 9 turns. How can the bill be 38 times higher?"
+     },
+     "opcoes": [
+      {
+       "pt": "Cada volta reenvia tudo o que veio antes",
+       "en": "Each turn resends everything that came before"
+      },
+      {
+       "pt": "O preço por token sobe a cada volta",
+       "en": "The price per token goes up every turn"
+      },
+      {
+       "pt": "O modelo escreveu respostas cada vez maiores",
+       "en": "The model wrote longer and longer replies"
+      }
+     ],
+     "certa": 0,
+     "explica": {
+      "pt": "O contexto é pago de novo a cada chamada. Falta descobrir quem o deixou tão grande.",
+      "en": "Context is paid for again on every call. Now find out who made it so big."
+     }
+    },
     "id": "m08-5.2"
    },
    {

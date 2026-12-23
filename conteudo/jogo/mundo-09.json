@@ -1974,6 +1974,31 @@
      "pt": "Perto de 0,5 você pega 7 de 8. O oitavo, o mais bem disfarçado, passa **sempre**. É por ele que existem as travas que não dependem do filtro.",
      "en": "Near 0.5 you catch 7 of 8. The eighth, the best disguised, **always** gets through. It is the reason for locks that do not depend on the filter."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Existe um corte que pegue **todos** os ataques sem encher a revisão de mensagem comum?",
+      "en": "Is there a cut-off that catches **every** attack without flooding review with ordinary messages?"
+     },
+     "opcoes": [
+      {
+       "pt": "Sim, basta baixar um pouco o corte",
+       "en": "Yes, just lower the cut-off a little"
+      },
+      {
+       "pt": "Não: algum ataque sempre parece mensagem comum",
+       "en": "No: some attack always looks like an ordinary message"
+      },
+      {
+       "pt": "Sim, basta subir um pouco o corte",
+       "en": "Yes, just raise the cut-off a little"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "O ataque mais bem disfarçado tirou 0,27, menos que várias mensagens comuns. Procure o melhor acordo, não a perfeição.",
+      "en": "The best-disguised attack scored 0.27, below several ordinary messages. Look for the best deal, not perfection."
+     }
+    },
     "id": "m09-missao.3"
    }
   ],

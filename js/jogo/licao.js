@@ -175,7 +175,7 @@ export function abrirLicao(def, raiz, opts = {}) {
       registrar(true);
       if (ex.criterio) notas[ex.criterio] = passo.repetida || viuSolucao ? .6 : 1;
       som('ok'); reage('feliz');
-      mostrarRetorno(true, [L('Isso!', 'That\'s it!'), L('Mandou bem!', 'Nice!'), L('Exato!', 'Exactly!')][pos % 3], fb || ex.explicacao);
+      mostrarRetorno(true, [L('Certo!', 'Right!'), L('Mandou bem!', 'Nice!'), L('Na mosca!', 'Spot on!')][pos % 3], fb || ex.explicacao);
       respondeu();
       anunciar(L('Resposta certa.', 'Correct answer.'));
       botao(L('Continuar', 'Continue'), () => avancar());
@@ -307,7 +307,7 @@ export function abrirLicao(def, raiz, opts = {}) {
             ' ', rico(p.explica, 'span')));
           som(certa ? 'ok' : 'passo');
           montarBancada();
-          corpo.querySelector('.bancada')?.scrollIntoView({ behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth', block: 'start' });
+          caixa.querySelector('.previsao-ret')?.scrollIntoView({ behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth', block: 'start' });
         }, { desligado: true });
       } else montarBancada();
     }

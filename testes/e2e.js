@@ -39,6 +39,7 @@ const ok = (c, m) => { if (c) oks++; else { falhas++; console.log('  FALHOU:', m
   ok(await p.locator('a[href="../../#/licao/m05-1"]').count() >= 1, 'a aula não leva à lição no jogo');
   ok(await p.locator('script[type="application/ld+json"]').count() === 1, 'a aula não tem JSON-LD');
   ok(!erros.length, 'erros no console: ' + erros.join(' | '));
+  ok((await p.textContent('.marca')).trim() === 'Meerkat.bot', 'a marca da aula está errada');
   await p.goto(BASE + 'aulas/');
   ok(await p.locator('.mundo li a').count() === 50, 'o índice não lista as 50 aulas');
   await p.goto(BASE + '?lang=pt'); await p.waitForSelector('.bilhete');

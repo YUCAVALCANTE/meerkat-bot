@@ -619,6 +619,31 @@
      "pt": "O corte ficou por volta de 0,55, bem longe do 0,8 “de cabeça” do Tico. E valeria só para este modelo e estes documentos.",
      "en": "The cut-off landed around 0.55, far from Tico's off-the-cuff 0.8. And it would hold only for this model and these documents."
     },
+    "previsao": {
+     "pergunta": {
+      "pt": "Tico quer cortar em **0,8**, “para garantir”. O que você acha que acontece?",
+      "en": "Tico wants to cut at **0.8**, “to be safe”. What do you think happens?"
+     },
+     "opcoes": [
+      {
+       "pt": "Passa muita coisa que não serve",
+       "en": "A lot of useless documents get through"
+      },
+      {
+       "pt": "Pega quase tudo o que serve",
+       "en": "It catches nearly everything useful"
+      },
+      {
+       "pt": "O que passa serve, mas quase tudo o que servia fica de fora",
+       "en": "What passes is useful, but most of the useful ones are left out"
+      }
+     ],
+     "certa": 2,
+     "explica": {
+      "pt": "Com 0,8 passam 2 dos 10 documentos que serviam. A régua começa exatamente aí: veja os números e ajuste.",
+      "en": "At 0.8, 2 of the 10 useful documents pass. The ruler starts right there: read the numbers and adjust."
+     }
+    },
     "id": "m05-2.3"
    }
   ],
@@ -1250,6 +1275,31 @@
     "explicacao": {
      "pt": "Nem 0 nem 1. O peso certo sai das **suas** perguntas. A fusão por posição da missão anterior evita ter que escolher esse número.",
      "en": "Neither 0 nor 1. The right weight comes from **your** questions. Rank fusion from the previous exercise avoids having to choose this number."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Só por sentido, com peso 1, qual destas perguntas vai falhar?",
+      "en": "By meaning alone, with weight 1, which of these questions will fail?"
+     },
+     "opcoes": [
+      {
+       "pt": "“lugar para dormir no mato”",
+       "en": "“somewhere to sleep in the bush”"
+      },
+      {
+       "pt": "“erro E-4471 no leitor”",
+       "en": "“error E-4471 on the reader”"
+      },
+      {
+       "pt": "“posso devolver o que não serviu?”",
+       "en": "“can I return what did not fit?”"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "Para o sentido, E-4471 e E-4417 são quase a mesma coisa. Código pede palavra exata.",
+      "en": "To meaning, E-4471 and E-4417 are nearly the same thing. Codes need exact words."
+     }
     },
     "id": "m05-4.2"
    },
