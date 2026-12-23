@@ -81,7 +81,7 @@ def main():
     pede("monte", monte_lado(), 1080, 920, "img/cenas/monte.webp", 620, 86)
     pede("chao", chao_licao(), 2880, 480, "img/cenas/chao.webp", 1440, 52)
     pede("chao-frente", chao_licao("cf", True), 2880, 220, "img/cenas/chao-frente.webp", 1440, 52)
-    pede("andando", svg("-140 -186 280 190", suricato4("b")), 1120, 760, "img/bichos/andando.webp", 620, 88)
+    pede("andando", svg("-140 -186 280 190", suricato4("b").replace(f'fill="{AZUL}"', 'fill="#7a5540"', 1)), 1120, 760, "img/bichos/andando.webp", 620, 88)
     pede("icone", icone(), 512, 512, "img/icone-512.png", 512)
     pede("icone-192", icone(), 384, 384, "img/icone-192.png", 192)
     pede("icone-48", icone(), 384, 384, "img/favicon-48.png", 48)

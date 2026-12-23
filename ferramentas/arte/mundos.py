@@ -101,7 +101,7 @@ def m01(k="c1"):
     s += cupim(k, 452, 356, 236, 46) + poe(suricato(k), 446, 240, .68)
     s += camada(k, placa(356, 300, gente, CORAL, 64, -2), 0, 0, 1, "normal")
     s += camada(k, f"<ellipse cx='104' cy='388' rx='70' ry='15' fill='{CORAL}'/><ellipse cx='104' cy='386' rx='48' ry='10' fill='{AZUL}'/>", 0, 0, 1, "normal")
-    s += poe(esquilo(k), 72, 382, .52, True) + camada(k, capim(226, 392) + capim(520, 392) + capim(26, 272))
+    s += poe(esquilo(k), 72, 382, .52, True) + camada(k, capim(424, 396) + capim(520, 392) + capim(26, 272))
     return moldura(k, s)
 
 
@@ -137,7 +137,7 @@ def silhueta(x, y, s, c, extra=""):
 def m03(k="c3"):
     s = camada(k, f(f"M-20 318 H{W + 20} V{H + 30} H-20Z", MAD), 0, 0, 1, "normal") + camada(k, retic(k, f"M-20 372 H{W + 20} V{H + 30} H-20Z", op=.3)) + chave(k, t(f"M0 318 H{W} M40 344 h120 M220 360 h160 M430 338 h90", w=2, op=.5))
     # varal com as impressões prontas
-    s += chave(k, t("M286 56 C380 70 470 66 566 48", w=2.6))
+    s += chave(k, t("M286 56 C380 70 470 66 566 48 M286 56 q-7 12 -3 24", w=2.6)) + camada(k, ci(286, 54, 6, AREIA), 0, 0, 1, "normal") + chave(k, f'<circle cx="286" cy="54" r="6" fill="none" stroke="{AZUL}" stroke-width="2.4"/>')
     def folha(x, y, cor, inc, dx=0):
         return f'<g transform="translate({x} {y}) rotate({inc})">' + ret(5, 7, 104, 138, "#17254466") + ret(0, 0, 104, 138, BRANCO) + ci(64, 48, 26, ROSA if not dx else "none") + silhueta(56 + dx, 128, .4, cor) + ret(44, -12, 14, 26, AREIA, 2, f'stroke="{AZUL}" stroke-width="2"') + "</g>"
     s += camada(k, folha(312, 62, CORAL, -2) + folha(438, 62, CORAL, 3), 0, 0, 1, "normal")
@@ -203,8 +203,8 @@ def m06(k="c6"):
 # ---------- 07 Ferramentas: o varal de ferramentas; uma delas só sai com etiqueta ----------
 def m07(k="c7"):
     # o sol se põe atrás do horizonte
-    s = f'<clipPath id="{k}-ceu"><path d="{duna(308, fim=-60)}"/></clipPath><g clip-path="url(#{k}-ceu)">' + camada(k, ci(296, 210, 128, AREIA), 0, 0) + '</g>' + chao(k, 306, CORAL, None) + arvore(k, 118, 318, 222)
-    s += camada(k, ret(498, 66, 16, 262, MAD), 0, 0, 1, "normal") + chave(k, t("M498 66 V328 M514 66 V328 M498 66 h16", w=2.4) + t("M150 78 C260 108 400 104 504 82", w=3))
+    s = f'<clipPath id="{k}-ceu"><path d="{duna(308, fim=-60)}"/></clipPath><g clip-path="url(#{k}-ceu)">' + camada(k, ci(296, 210, 128, AREIA), 0, 0) + '</g>' + chao(k, 306, CORAL, None) + arvore(k, 88, 308, 156)
+    s += camada(k, ret(498, 66, 16, 262, MAD) + ret(168, 62, 16, 264, MAD), 0, 0, 1, "normal") + chave(k, t("M498 66 V328 M514 66 V328 M498 66 h16 M168 62 V326 M184 62 V326 M168 62 h16", w=2.4) + t("M176 78 C270 106 400 104 504 82", w=3))
     peg = lambda x, y: ret(x - 6, y - 12, 12, 26, AREIA, 2, f'stroke="{AZUL}" stroke-width="2"')
     rodo = ret(186, 120, 74, 20, MAD, 4) + ret(190, 140, 66, 14, AZUL) + t("M223 120 L224 98 M222 119 h2", w=4)
     pincel = ret(292, 112, 12, 62, VERDE, 5) + ret(287, 172, 22, 14, CREME, 0, f'stroke="{AZUL}" stroke-width="2"') + f("M287 186 H309 C310 204 302 214 298 222 C292 212 286 204 287 186Z", CORAL)
@@ -226,7 +226,7 @@ def m08(k="c8"):
     # cancela
     s += camada(k, ret(384, 268, 16, 104, MAD, 2, f'stroke="{AZUL}" stroke-width="2.4"') + '<g transform="rotate(-4 392 300)">' + ret(236, 292, 158, 16, BRANCO, 3, f'stroke="{AZUL}" stroke-width="2.4"') + "".join(ret(246 + i * 38, 293, 18, 14, CORAL) for i in range(4)) + "</g>", 0, 0, 1, "normal")
     s += poe(suricato4(k), 126, 372, .68, True) + poe(calau(k), 392, 267, .5)
-    s += camada(k, capim(290, 402) + capim(530, 366) + capim(200, 246))
+    s += camada(k, capim(446, 404) + capim(530, 366) + capim(200, 246))
     return moldura(k, s)
 
 

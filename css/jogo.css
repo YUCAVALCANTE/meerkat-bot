@@ -292,7 +292,8 @@ dialog { border: 4px solid var(--azul); background: var(--papel); color: var(--a
   /* cada cartaz tem o seu pedaço de corda, de uma beirada à outra */
   .cartazes::before { display: none; }
   .cartaz .corda { position: absolute; left: -1.6rem; right: -1.6rem; top: -11px; height: 4px; background: var(--creme); }
-  .oficina { overflow-x: clip; } .varal-bicho { right: 1%; bottom: calc(100% - 17px); } .varal-4 .varal-bicho { right: 5%; bottom: calc(100% - 45px); }
+  .oficina { overflow-x: clip; } .varal-bicho { right: 1%; bottom: calc(100% - 11px); } .varal-4 .varal-bicho { right: 5%; bottom: calc(100% - 45px); }
   .de-2 .cartaz:first-child .pr-d { left: auto; right: 42%; }
   .cert-selos { display: grid; grid-template-columns: repeat(3, 1fr); } .cert-selos .selo { width: auto; }
 }
+.cert-canhoto .vivo-ocre::before { bottom: -9px; }

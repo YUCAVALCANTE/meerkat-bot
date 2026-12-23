@@ -30,7 +30,7 @@ def toca(x, y, k, s=.42, olhar=0):
             + camada(k, f'<path d="{frente}" fill="#c8803f"/>', 0, 0, 1, "normal") + camada(k, retic(k, frente, op=.35))
             + chave(k, f'<path d="M{x + 1.6 * r} {y + 5} C{x + 1.5 * r} {y + 17} {x + 1.05 * r} {y + 19} {x + .7 * r} {y + 23} C{x + .3 * r} {y + 28} {x - .2 * r} {y + 23} {x - .5 * r} {y + 25} C{x - r} {y + 25} {x - 1.6 * r} {y + 18} {x - 1.6 * r} {y + 5} M{x - 1.1 * r} {y + 15} l3 3 M{x + .1 * r} {y + 18} l4 2 M{x + .9 * r} {y + 14} l3 2" fill="none" stroke="{AZUL}" stroke-width="2" stroke-linecap="round" opacity=".6"/>'))
 
-def cena(k="mc", vb="0 0 1440 860", mascote=True, tocas=((660, 796, .75), (820, 812, .6)), quadrada=False):
+def cena(k="mc", vb="0 0 1440 860", mascote=True, tocas=((772, 770, .75), (908, 800, .6)), quadrada=False):
     # quadrada: recorte de celular, sem o que ficaria cortado na beira (árvore e pássaro da esquerda, marca de registro)
     s = (f'<svg viewBox="{vb}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="{k}-t">'
          f'<title id="{k}-t">Pôster em serigrafia do deserto do Kalahari: sol enorme, dunas vermelhas, uma acácia de copa chata e o suricato Meerkat de vigia no alto de um cupinzeiro, com outros suricatos espiando das tocas</title>' + defs(k))
@@ -64,7 +64,8 @@ def cena(k="mc", vb="0 0 1440 860", mascote=True, tocas=((660, 796, .75), (820, 
     kk = f'<path d="{tr}" fill="{AZUL}"/>'
     kk += f'<path d="{mound}" fill="none" stroke="{AZUL}" stroke-width="2" opacity=".6"/>'
     kk += "".join(f'<path d="M{1100 + (i % 2) * 40 + i * 2} {610 + i * 34} q10 -6 22 0" stroke="{AZUL}" stroke-width="2" fill="none" opacity=".5"/>' for i in range(5))
-    kk += f'<path d="M-20 712 C220 684 420 702 640 690 C860 678 1060 704 1260 690 C1340 684 1400 686 1460 682" stroke="{AZUL}" stroke-width="2.2" fill="none" opacity=".5"/>'
+    # a linha da duna para atrás do cupinzeiro
+    kk += f'<clipPath id="{k}-fora"><path clip-rule="evenodd" d="M-20 0 H1460 V860 H-20Z {mound}"/></clipPath><path clip-path="url(#{k}-fora)" d="M-20 712 C220 684 420 702 640 690 C860 678 1060 704 1260 690 C1340 684 1400 686 1460 682" stroke="{AZUL}" stroke-width="2.2" fill="none" opacity=".5"/>'
     kk += "".join(f'<path d="M{x} {y} q8 -6 14 0 q6 -6 14 0" stroke="{AZUL}" stroke-width="2.2" fill="none"/>' for x, y in ([(980, 150), (1022, 172)] if quadrada else [(600, 200), (640, 226), (980, 150)]))
     kk += "" if quadrada else registro(1396, 44)
     s += chave(k, kk)
