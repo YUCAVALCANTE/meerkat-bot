@@ -164,17 +164,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "No histórico: uma lista só para todas as conversas",
-       "en": "In the history: a single list for all conversations"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. É um vazamento de dados entre clientes, com cara de confusão boba.",
-       "en": "Yes. It is a data leak between customers that looks like a silly mix-up."
-      }
-     },
-     {
-      "texto": {
        "pt": "Na temperatura: alta demais, ela embaralha nomes parecidos",
        "en": "In the temperature: too high, it shuffles similar names"
       },
@@ -193,6 +182,17 @@
       "fb": {
        "pt": "Ele não guarda nada entre chamadas. Se apareceu, alguém enviou.",
        "en": "It keeps nothing between calls. If it appeared, someone sent it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No histórico: uma lista só para todas as conversas",
+       "en": "In the history: a single list for all conversations"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. É um vazamento de dados entre clientes, com cara de confusão boba.",
+       "en": "Yes. It is a data leak between customers that looks like a silly mix-up."
       }
      },
      {
@@ -348,8 +348,8 @@
      }
     ],
     "certo": {
-     "pt": "A chamada de ferramenta e o resultado ficaram juntos. Mas o nome da pessoa, dito no primeiro turno, se foi. É o assunto da próxima lição.",
-     "en": "The tool call and its result stayed together. But the person's name, given in the first turn, is gone. That is the next lesson's subject."
+     "pt": "A chamada de ferramenta e o resultado ficaram juntos. Mas o nome da pessoa, dito no primeiro turno, se foi: é o assunto da próxima lição. Três limites deste código: ele não conta os argumentos das chamadas de ferramenta; quebra se a lista não começar por `user`; e devolve o último turno mesmo que ele sozinho passe do limite. Num sistema de verdade, conte tudo e recorte o resultado gigante da ferramenta.",
+     "en": "The tool call and its result stayed together. But the person's name, given in the first turn, is gone: that is the next lesson's subject. Three limits of this code: it does not count tool-call arguments; it breaks if the list does not start with `user`; and it returns the last turn even if that turn alone exceeds the limit. In a real system, count everything and trim the oversized tool result."
     },
     "pecas": {
      "pt": [
@@ -519,17 +519,6 @@
      },
      {
       "texto": {
-       "pt": "O modelo descarta sozinho as mensagens mais antigas",
-       "en": "The model discards the oldest messages on its own"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Algumas APIs têm essa opção, mas o comum é o erro 400. Não conte com isso.",
-       "en": "Some APIs offer that option, but error 400 is the norm. Do not count on it."
-      }
-     },
-     {
-      "texto": {
        "pt": "A chamada é recusada, pois a soma passa do limite",
        "en": "The call is refused, since the sum exceeds the limit"
       },
@@ -537,6 +526,17 @@
       "fb": {
        "pt": "Isso: 1.000 + 7.000 + 500 = 8.500. O teto da resposta também conta.",
        "en": "Yes: 1,000 + 7,000 + 500 = 8,500. The answer's ceiling counts too."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O modelo descarta sozinho as mensagens mais antigas",
+       "en": "The model discards the oldest messages on its own"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Algumas APIs têm essa opção, mas o comum é o erro 400. Não conte com isso.",
+       "en": "Some APIs offer that option, but error 400 is the norm. Do not count on it."
       }
      },
      {
@@ -611,8 +611,8 @@
     },
     "texto": [
      {
-      "pt": "A pessoa diz “somos 4” e, depois, “na verdade, 6”. A ficha tem de ficar com 6. E um campo que não foi citado agora não pode ser apagado: o modelo devolve `null` para “não falou disso”, e isso não quer dizer “esqueça”.",
-      "en": "The person says “there are 4 of us” and later “actually, 6”. The record must end up with 6. And a field not mentioned now must not be erased: the model returns `null` for “didn't say”, and that does not mean “forget it”."
+      "pt": "A pessoa diz “somos 4” e, depois, “na verdade, 6”. A ficha tem de ficar com 6. E um campo que não foi citado agora não pode ser apagado: o modelo devolve `null` para “não falou disso”, e isso não quer dizer “esqueça”. Para apagar de propósito (“não é mais na quinta”), peça ao modelo uma lista à parte, `limpar: [\"dia\"]`, e só apague o que estiver nela.",
+      "en": "The person says “there are 4 of us” and later “actually, 6”. The record must end up with 6. And a field not mentioned now must not be erased: the model returns `null` for “didn't say”, and that does not mean “forget it”. To erase on purpose (“it is not Thursday any more”), ask the model for a separate list, `clear: [\"day\"]`, and erase only what is in it."
      }
     ],
     "quem": "ocre",
@@ -842,17 +842,6 @@
      },
      {
       "texto": {
-       "pt": "Ao passar de um tamanho definido, e não a cada turno",
-       "en": "On passing a set size, rather than on every turn"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Uma chamada barata de vez em quando evita milhares de tokens por turno.",
-       "en": "Yes. One cheap call now and then avoids thousands of tokens per turn."
-      }
-     },
-     {
-      "texto": {
        "pt": "Nunca, porque o histórico completo dá respostas melhores",
        "en": "Never, because the complete history gives better answers"
       },
@@ -860,6 +849,17 @@
       "fb": {
        "pt": "Até um ponto. Depois ele distrai, encarece e estoura a janela.",
        "en": "Up to a point. After that it distracts, costs more and overflows the window."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Ao passar de um tamanho definido, e não a cada turno",
+       "en": "On passing a set size, rather than on every turn"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Uma chamada barata de vez em quando evita milhares de tokens por turno.",
+       "en": "Yes. One cheap call now and then avoids thousands of tokens per turn."
       }
      },
      {
@@ -952,12 +952,12 @@
      "en": "Complete `mask`: replace each phone number with a numbered label and keep the mapping. The same phone always gets the **same** label."
     },
     "base": {
-     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto):\n    mapa = {}  # telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone ___ mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return ___\n    return re.sub(FONE, trocar, texto), mapa\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(___)\n    return texto\n\nseguro, mapa = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\")\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
-     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text):\n    mapping = {}  # phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone ___ mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return ___\n    return re.sub(PHONE, swap, text), mapping\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(___)\n    return text\n\nsafe_text, mapping = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\")\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
+     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto, mapa):  # mapa da conversa: telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone ___ mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return ___\n    return re.sub(FONE, trocar, texto)\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(___)\n    return texto\n\nmapa = {}\nseguro = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\", mapa)\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
+     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text, mapping):  # the chat's mapping: phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone ___ mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return ___\n    return re.sub(PHONE, swap, text)\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(___)\n    return text\n\nmapping = {}\nsafe_text = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\", mapping)\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
     },
     "solucao": {
-     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto):\n    mapa = {}  # telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone not in mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return mapa[telefone]\n    return re.sub(FONE, trocar, texto), mapa\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(etiqueta, telefone)\n    return texto\n\nseguro, mapa = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\")\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
-     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text):\n    mapping = {}  # phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone not in mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return mapping[phone]\n    return re.sub(PHONE, swap, text), mapping\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(tag, phone)\n    return text\n\nsafe_text, mapping = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\")\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
+     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto, mapa):  # mapa da conversa: telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone not in mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return mapa[telefone]\n    return re.sub(FONE, trocar, texto)\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(etiqueta, telefone)\n    return texto\n\nmapa = {}\nseguro = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\", mapa)\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
+     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text, mapping):  # the chat's mapping: phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone not in mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return mapping[phone]\n    return re.sub(PHONE, swap, text)\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(tag, phone)\n    return text\n\nmapping = {}\nsafe_text = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\", mapping)\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
     },
     "verifica": {
      "pt": [
@@ -968,6 +968,10 @@
       {
        "teste": "len(mapa) == 2 and seguro.count(\"_1]\") == 2",
        "fb": "O telefone repetido deve reusar a etiqueta 1. Crie etiqueta só para quem ainda **não está** no mapa."
+      },
+      {
+       "teste": "(lambda m: (mascarar(\"(11) 90000-0001\", m), mascarar(\"(21) 90000-0002\", m))[1].endswith(\"_2]\"))({})",
+       "fb": "No turno seguinte, outro telefone recebeu a etiqueta 1. O mapa é da **conversa**: não comece um novo a cada fala."
       },
       {
        "teste": "\"98888-1234\" in restaurar(\"[FONE_1]\", mapa)",
@@ -982,6 +986,10 @@
       {
        "teste": "len(mapping) == 2 and safe_text.count(\"_1]\") == 2",
        "fb": "The repeated phone should reuse label 1. Create a label only for numbers **not yet** in the mapping."
+      },
+      {
+       "teste": "(lambda m: (mask(\"(11) 90000-0001\", m), mask(\"(21) 90000-0002\", m))[1].endswith(\"_2]\"))({})",
+       "fb": "On the next turn, another phone got label 1. The mapping belongs to the **chat**: do not start a new one with each message."
       },
       {
        "teste": "\"98888-1234\" in restore(\"[PHONE_1]\", mapping)",
@@ -1070,13 +1078,13 @@
       },
       {
        "texto": {
-        "pt": "CPF digitado no meio de uma reclamação",
-        "en": "An ID number typed in the middle of a complaint"
+        "pt": "CPF para emitir a segunda via do boleto",
+        "en": "ID number needed to reissue a bill"
        },
        "certa": "mas",
        "fb": {
-        "pt": "O modelo não precisa dele para entender a reclamação.",
-        "en": "The model does not need it to understand the complaint."
+        "pt": "O sistema precisa dele para achar o boleto; o modelo, para escrever a resposta, não.",
+        "en": "The system needs it to find the bill; the model does not need it to write the reply."
        }
       },
       {
@@ -1148,19 +1156,8 @@
       },
       "ok": false,
       "fb": {
-       "pt": "Chamar o modelo não o treina. O que o fornecedor guarda está no contrato: leia.",
-       "en": "Calling a model does not train it. What the vendor retains is in the contract: read it."
-      }
-     },
-     {
-      "texto": {
-       "pt": "Em lugar nenhum, já que o banco era o único cadastro",
-       "en": "Nowhere at all, since the database was the only record"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Quase nunca é. Registro, cópia de segurança e planilha de teste contam.",
-       "en": "It almost never is. Logs, backups and test spreadsheets count."
+       "pt": "A chamada, por si só, não treina o modelo. Mas alguns planos, sobretudo gratuitos, usam as conversas em treinos futuros: leia o contrato.",
+       "en": "The call by itself does not train the model. But some plans, free ones above all, use conversations in future training: read the contract."
       }
      },
      {
@@ -1172,6 +1169,17 @@
       "fb": {
        "pt": "Isso. A cópia esquecida é a que vaza. Saiba por onde o dado passa antes que peçam.",
        "en": "Yes. The forgotten copy is the one that leaks. Know where the data goes before anyone asks."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Em lugar nenhum, já que o banco era o único cadastro",
+       "en": "Nowhere at all, since the database was the only record"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quase nunca é. Registro, cópia de segurança e planilha de teste contam.",
+       "en": "It almost never is. Logs, backups and test spreadsheets count."
       }
      },
      {
@@ -1349,17 +1357,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "“Cliente com problema de renovação. Aguardando contato humano urgente.”",
-       "en": "“Customer with a renewal problem. Awaiting urgent contact from a human.”"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Quem? Qual problema? Urgente por quê? Ela vai ter de perguntar tudo.",
-       "en": "Who? What problem? Why urgent? They will have to ask everything again."
-      }
-     },
-     {
-      "texto": {
        "pt": "“Lia, 2207. Quer renovar; já renovou 2 vezes. Pede exceção até dia 20.”",
        "en": "“Lia, 2207. Wants to renew; already renewed twice. Asks for an exception until the 20th.”"
       },
@@ -1367,6 +1364,17 @@
       "fb": {
        "pt": "Isso. Quem, o quê, por que travou e o que se espera: dá para agir em dez segundos.",
        "en": "Yes. Who, what, why it is stuck and what is expected: enough to act in ten seconds."
+      }
+     },
+     {
+      "texto": {
+       "pt": "“Cliente com problema de renovação. Aguardando contato humano urgente.”",
+       "en": "“Customer with a renewal problem. Awaiting urgent contact from a human.”"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quem? Qual problema? Urgente por quê? Ela vai ter de perguntar tudo.",
+       "en": "Who? What problem? Why urgent? They will have to ask everything again."
       }
      },
      {
@@ -1421,17 +1429,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "Gente com caso sério ficar presa num laço com o robô",
-       "en": "People with serious cases getting stuck in a loop with the bot"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. O número melhora no painel e piora na vida. Ataque a causa das passagens.",
-       "en": "Yes. The number improves on the dashboard and worsens in real life. Tackle the cause of the handovers."
-      }
-     },
-     {
-      "texto": {
        "pt": "O custo de tokens subir mais do que o salário economizado",
        "en": "Token costs rising more than the wages that were saved"
       },
@@ -1462,6 +1459,17 @@
        "pt": "Se responde bem, usam. O problema é não deixar sair quem precisa.",
        "en": "If it answers well, they use it. The problem is not letting out those who need it."
       }
+     },
+     {
+      "texto": {
+       "pt": "Gente com caso sério ficar presa num laço com o robô",
+       "en": "People with serious cases getting stuck in a loop with the bot"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O número melhora no painel e piora na vida. Ataque a causa das passagens.",
+       "en": "Yes. The number improves on the dashboard and worsens in real life. Tackle the cause of the handovers."
+      }
      }
     ],
     "pistas": [
@@ -1479,8 +1487,8 @@
      }
     ],
     "explicacao": {
-     "pt": "Meça **resolvido**, não “contido”. Um terço das passagens costuma ter o mesmo motivo, e consertá-lo vale mais que apertar a regra.",
-     "en": "Measure **resolved**, not “contained”. A third of handovers often share one cause, and fixing it is worth more than tightening the rule."
+     "pt": "Meça **resolvido**, não “contido”. Conte os motivos das passagens: consertar o mais comum vale mais que apertar a regra.",
+     "en": "Measure **resolved**, not “contained”. Count the reasons for handovers: fixing the most common one is worth more than tightening the rule."
     },
     "id": "m04-5.3"
    }
@@ -1526,12 +1534,12 @@
      "en": "Complete the attendant. The model returns a JSON with the facts from the last message; code handles the rest. No phone number may reach the model, and the context may not carry more than the last 2 turns."
     },
     "base": {
-     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. Ficha atual:\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": ___})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA + json.dumps(estado), messages=historico[___:])\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and ___:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
-     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. Current record:\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": ___})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM + json.dumps(state), messages=history[___:])\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and ___:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
+     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. A ficha atual vem junto da fala.\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef com_ficha(ms):  # a ficha muda a cada turno: vai no fim, para não quebrar o cache da instrução\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<ficha>{json.dumps(estado)}</ficha>\\n{ms[-1]['content']}\"}]\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": ___})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA, messages=com_ficha(historico[___:]))\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and ___:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
+     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. The current record comes with the message.\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef with_record(ms):  # the record changes every turn: it goes last, so as not to break the instruction's cache\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<record>{json.dumps(state)}</record>\\n{ms[-1]['content']}\"}]\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": ___})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM, messages=with_record(history[___:]))\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and ___:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
     },
     "solucao": {
-     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. Ficha atual:\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": seguro})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA + json.dumps(estado), messages=historico[-3:])\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and valor is not None:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
-     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. Current record:\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": safe_text})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM + json.dumps(state), messages=history[-3:])\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and value is not None:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
+     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. A ficha atual vem junto da fala.\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef com_ficha(ms):  # a ficha muda a cada turno: vai no fim, para não quebrar o cache da instrução\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<ficha>{json.dumps(estado)}</ficha>\\n{ms[-1]['content']}\"}]\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": seguro})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA, messages=com_ficha(historico[-3:]))\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and valor is not None:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
+     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. The current record comes with the message.\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef with_record(ms):  # the record changes every turn: it goes last, so as not to break the instruction's cache\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<record>{json.dumps(state)}</record>\\n{ms[-1]['content']}\"}]\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": safe_text})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM, messages=with_record(history[-3:]))\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and value is not None:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
     },
     "verifica": {
      "pt": [
@@ -1642,17 +1650,6 @@
      },
      {
       "texto": {
-       "pt": "Pedir ao modelo que perceba sozinho se a pessoa já terminou",
-       "en": "Ask the model to notice on its own whether the person is done"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Ele vai acertar quase sempre. O “quase” reserva sala dobrada.",
-       "en": "It will be right almost always. The “almost” books rooms twice."
-      }
-     },
-     {
-      "texto": {
        "pt": "Repetir os dados e só reservar depois de um “sim” para eles",
        "en": "Read the details back and book only after a “yes” to them"
       },
@@ -1660,6 +1657,17 @@
       "fb": {
        "pt": "Isso. Ação com efeito pede confirmação do que vai ser feito, com os valores à vista.",
        "en": "Yes. An action with an effect needs confirmation of what will be done, with the values in view."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir ao modelo que perceba sozinho se a pessoa já terminou",
+       "en": "Ask the model to notice on its own whether the person is done"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele vai acertar quase sempre. O “quase” reserva sala dobrada.",
+       "en": "It will be right almost always. The “almost” books rooms twice."
       }
      }
     ],
@@ -1686,8 +1694,8 @@
    {
     "tipo": "numero",
     "pergunta": {
-     "pt": "Antes, cada conversa de 20 turnos reenviava tudo: 63.000 tokens. Agora cada chamada leva 400 de instrução e ficha mais 600 de janela. Qual a redução, em **%**?",
-     "en": "Before, each 20-turn conversation resent everything: 63,000 tokens. Now each call carries 400 of instruction and record plus 600 of window. What is the reduction, in **%**?"
+     "pt": "Sem cache: antes, cada conversa de 20 turnos reenviava tudo: 63.000 tokens. Agora cada chamada leva 400 de instrução e ficha mais 600 de janela. Qual a redução, em **%**?",
+     "en": "Without cache: before, each 20-turn conversation resent everything: 63,000 tokens. Now each call carries 400 of instruction and record plus 600 of window. What is the reduction, in **%**?"
     },
     "valor": 68.3,
     "tol": 0.6,
@@ -1716,8 +1724,8 @@
      }
     ],
     "explicacao": {
-     "pt": "20.000 no lugar de 63.000: 68% a menos. E, com 40 turnos, o antigo quadruplicaria enquanto o novo só dobraria.",
-     "en": "20,000 instead of 63,000: 68% less. And with 40 turns the old one would quadruple while the new one would only double."
+     "pt": "20.000 no lugar de 63.000: 68% a menos. E, com 40 turnos, o antigo quadruplicaria enquanto o novo só dobraria. Com cache a conta muda: reenviar tudo, só acrescentando no fim, sairia por uns 11.700 tokens equivalentes (6.000 novos + 57.000 a um décimo), menos que a janela, que mexe no começo e perde o cache. Meça os dois.",
+     "en": "20,000 instead of 63,000: 68% less. And with 40 turns the old one would quadruple while the new one would only double. With caching the sum changes: resending everything, only adding at the end, would cost about 11,700 equivalent tokens (6,000 new + 57,000 at a tenth), less than the window, which changes the beginning and loses the cache. Measure both."
     },
     "unidade": {
      "pt": "%",

@@ -70,6 +70,31 @@
         "pt": "executar e devolver o resultado",
         "en": "run it and return the result"
        }
+      ],
+      [
+       "refusal",
+       {
+        "pt": "recusou por segurança",
+        "en": "refused for safety reasons"
+       },
+       {
+        "pt": "não repetir igual; mostrar uma saída honesta",
+        "en": "do not repeat it unchanged; show an honest exit"
+       }
+      ],
+      [
+       {
+        "pt": "janela cheia",
+        "en": "window full"
+       },
+       {
+        "pt": "acabou o espaço do contexto",
+        "en": "ran out of context space"
+       },
+       {
+        "pt": "encurtar a entrada e refazer",
+        "en": "shorten the input and redo it"
+       }
       ]
      ],
      "legenda": {
@@ -177,11 +202,11 @@
     },
     "base": {
      "pt": "from meerkat import Client\n\nLONGA = \"Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.\"\ncliente = Client(script=[LONGA] * 6)\n\ndef completa(pergunta, teto=20):\n    while teto <= 800:\n        r = cliente.create(model=\"mini\", max_tokens=teto, messages=[{\"role\": \"user\", \"content\": pergunta}])\n        if r.stop_reason ___ \"max_tokens\":\n            return r.text\n        teto = ___\n    raise RuntimeError(\"resposta longa demais\")\n\nprint(completa(\"Quais são as regras de obra?\"))",
-     "en": "from meerkat import Client\n\nLONG_TEXT = \"Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift and take the rubble away yourself.\"\nclient = Client(script=[LONG_TEXT] * 6)\n\ndef complete(question, ceiling=20):\n    while ceiling <= 800:\n        r = client.create(model=\"mini\", max_tokens=ceiling, messages=[{\"role\": \"user\", \"content\": question}])\n        if r.stop_reason ___ \"max_tokens\":\n            return r.text\n        ceiling = ___\n    raise RuntimeError(\"answer too long\")\n\nprint(complete(\"What are the rules for works?\"))"
+     "en": "from meerkat import Client\n\nLONG_TEXT = \"Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead and protect the lift.\"\nclient = Client(script=[LONG_TEXT] * 6)\n\ndef complete(question, ceiling=20):\n    while ceiling <= 800:\n        r = client.create(model=\"mini\", max_tokens=ceiling, messages=[{\"role\": \"user\", \"content\": question}])\n        if r.stop_reason ___ \"max_tokens\":\n            return r.text\n        ceiling = ___\n    raise RuntimeError(\"answer too long\")\n\nprint(complete(\"What are the rules for works?\"))"
     },
     "solucao": {
      "pt": "from meerkat import Client\n\nLONGA = \"Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.\"\ncliente = Client(script=[LONGA] * 6)\n\ndef completa(pergunta, teto=20):\n    while teto <= 800:\n        r = cliente.create(model=\"mini\", max_tokens=teto, messages=[{\"role\": \"user\", \"content\": pergunta}])\n        if r.stop_reason != \"max_tokens\":\n            return r.text\n        teto = teto * 2\n    raise RuntimeError(\"resposta longa demais\")\n\nprint(completa(\"Quais são as regras de obra?\"))",
-     "en": "from meerkat import Client\n\nLONG_TEXT = \"Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift and take the rubble away yourself.\"\nclient = Client(script=[LONG_TEXT] * 6)\n\ndef complete(question, ceiling=20):\n    while ceiling <= 800:\n        r = client.create(model=\"mini\", max_tokens=ceiling, messages=[{\"role\": \"user\", \"content\": question}])\n        if r.stop_reason != \"max_tokens\":\n            return r.text\n        ceiling = ceiling * 2\n    raise RuntimeError(\"answer too long\")\n\nprint(complete(\"What are the rules for works?\"))"
+     "en": "from meerkat import Client\n\nLONG_TEXT = \"Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift.\"\nclient = Client(script=[LONG_TEXT] * 6)\n\ndef complete(question, ceiling=20):\n    while ceiling <= 800:\n        r = client.create(model=\"mini\", max_tokens=ceiling, messages=[{\"role\": \"user\", \"content\": question}])\n        if r.stop_reason != \"max_tokens\":\n            return r.text\n        ceiling = ceiling * 2\n    raise RuntimeError(\"answer too long\")\n\nprint(complete(\"What are the rules for works?\"))"
     },
     "verifica": {
      "pt": [
@@ -393,6 +418,10 @@
       "en": "In an assistant, the instruction and fixed documents go again **on every call**. Many vendors keep that beginning in a **cache** and charge a fraction when it repeats identically."
      },
      {
+      "pt": "Tem letra miúda. O cache **vence** em minutos ou horas, só vale acima de um tamanho mínimo (de uns 500 a 4.000 tokens, conforme o modelo) e, em alguns fornecedores, **gravar** custa mais que a entrada comum. O que conta é a taxa de acerto, e ela se mede.",
+      "en": "There is small print. The cache **expires** after minutes or hours, only applies above a minimum size (about 500 to 4,000 tokens, depending on the model) and, with some vendors, **writing** to it costs more than ordinary input. What counts is the hit rate, and you measure it."
+     },
+     {
       "pt": "Idêntico mesmo: uma data com segundos no topo da instrução muda o começo e joga o cache fora. Por isso, o que é fixo vem **primeiro** e o que varia vem **depois**.",
       "en": "Truly identical: a timestamp with seconds at the top of the instruction changes the beginning and throws the cache away. So what is fixed goes **first** and what varies goes **after**."
      }
@@ -407,6 +436,22 @@
       "en": "A discount on input when the start of the request matches a recent call."
      }
     }
+   },
+   {
+    "titulo": {
+     "pt": "O que você paga e não vê",
+     "en": "What you pay for and do not see"
+    },
+    "texto": [
+     {
+      "pt": "Muitos modelos **raciocinam** antes de responder. Esses tokens nem sempre aparecem na tela, mas entram na conta como **saída** e gastam o `max_tokens`. O controle costuma ser um **nível de esforço**: baixo para classificar, alto para problema difícil. Teste do mais baixo para cima.",
+      "en": "Many models **reason** before answering. Those tokens do not always show on screen, but they are charged as **output** and use up `max_tokens`. The control is usually an **effort level**: low for classifying, high for hard problems. Test from the lowest up."
+     },
+     {
+      "pt": "E o que não tem pressa pode ir em **lote**: você entrega milhares de pedidos de uma vez, recebe depois (em geral em até 24 horas) e, em vários fornecedores, paga a metade. Serve para avaliação, resumo noturno e reclassificação; não para chat.",
+      "en": "And work that is not urgent can go in a **batch**: you hand over thousands of requests at once, get them back later (usually within 24 hours) and, with several vendors, pay half. Good for evaluation, nightly summaries and reclassification; not for chat."
+     }
+    ]
    }
   ],
   "exercicios": [
@@ -698,6 +743,102 @@
      "en": "Before switching models, cut waste: what repeats, what nobody reads and what is left over from the history. The quality points here are illustrative; in real life they come from your tests."
     },
     "id": "m02-2.3"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Agora a vida real: gravar no cache custa **1,25 ×** a entrada e nem toda conversa encontra o começo guardado. Se todas acertassem o cache, o mês custaria 29 créditos; se todas errassem (e gravassem), 167. Com **60%** de acerto, quantos créditos?",
+     "en": "Now real life: writing to the cache costs **1.25 ×** the input price and not every conversation finds the beginning stored. If all hit the cache, the month would cost 29 credits; if all missed (and wrote), 167. With a **60%** hit rate, how many credits?"
+    },
+    "valor": 84.2,
+    "tol": 0.6,
+    "erros": [
+     {
+      "valor": 98,
+      "fb": {
+       "pt": "Você tirou a média simples dos dois. O acerto é de 60%, não de 50%.",
+       "en": "You took the plain average of the two. The hit rate is 60%, not 50%."
+      }
+     },
+     {
+      "valor": 111.8,
+      "fb": {
+       "pt": "Você trocou os pesos: 60% pagam o preço baixo.",
+       "en": "You swapped the weights: 60% pay the low price."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Que parte das conversas paga cada preço?",
+      "en": "What share of conversations pays each price?"
+     },
+     {
+      "pt": "Média ponderada: 0,6 × um preço + 0,4 × o outro.",
+      "en": "Weighted average: 0.6 × one price + 0.4 × the other."
+     },
+     {
+      "pt": "Com 90% de acerto: 0,9 × 29 + 0,1 × 167 = 42,8.",
+      "en": "With a 90% hit rate: 0.9 × 29 + 0.1 × 167 = 42.8."
+     }
+    ],
+    "explicacao": {
+     "pt": "0,6 × 29 + 0,4 × 167 = 84,2. Contra os 137 sem cache, a economia real é de 39%, não de 79%. Por isso se mede a **taxa de acerto** nos tokens de cache que a API devolve no uso.",
+     "en": "0.6 × 29 + 0.4 × 167 = 84.2. Against 137 with no cache, the real saving is 39%, not 79%. That is why you measure the **hit rate** from the cached tokens the API returns in the usage."
+    },
+    "unidade": {
+     "pt": "créditos",
+     "en": "credits"
+    },
+    "id": "m02-2.4"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Um modelo que raciocina responde com 200 tokens visíveis, mas gasta **1.800 de raciocínio** antes, cobrados como saída. A entrada é de 1.000 tokens, no `mini`. Quanto custam **mil** chamadas?",
+     "en": "A reasoning model answers with 200 visible tokens, but first spends **1,800 on reasoning**, charged as output. The input is 1,000 tokens, on `mini`. How much do **one thousand** calls cost?"
+    },
+    "valor": 11,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 2,
+      "fb": {
+       "pt": "Você cobrou só os 200 tokens visíveis. O raciocínio também é saída.",
+       "en": "You only charged the 200 visible tokens. Reasoning is output too."
+      }
+     },
+     {
+      "valor": 3.8,
+      "fb": {
+       "pt": "O raciocínio é cobrado como saída, a 5 por milhão, não como entrada.",
+       "en": "Reasoning is charged as output, at 5 per million, not as input."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que a pessoa não vê também sai do modelo?",
+      "en": "Does what the person cannot see also come out of the model?"
+     },
+     {
+      "pt": "Saída = visível + raciocínio. Entrada a 1, saída a 5 por milhão.",
+      "en": "Output = visible + reasoning. Input at 1, output at 5 per million."
+     },
+     {
+      "pt": "Com 500 de entrada, 100 visíveis e 400 de raciocínio: 0,5 + 0,5 × 5 = 3.",
+      "en": "With 500 input, 100 visible and 400 reasoning: 0.5 + 0.5 × 5 = 3."
+     }
+    ],
+    "explicacao": {
+     "pt": "1 + 2 × 5 = 11 créditos. Olhando só o texto na tela, pareceria 2. Leia os tokens de saída no uso, nunca o tamanho do texto.",
+     "en": "1 + 2 × 5 = 11 credits. Judging by the text on screen, it would look like 2. Read the output tokens in the usage, never the length of the text."
+    },
+    "unidade": {
+     "pt": "créditos",
+     "en": "credits"
+    },
+    "id": "m02-2.5"
    }
   ],
   "diario": {
@@ -975,8 +1116,8 @@
      }
     ],
     "explicacao": {
-     "pt": "Limite por usuário, teto diário e alerta em 50% do orçamento. São três linhas de configuração que evitam um domingo ruim.",
-     "en": "Per-user limits, a daily cap and an alert at 50% of budget. Three lines of configuration that prevent a bad Sunday."
+     "pt": "Limite por usuário, teto diário e alerta em 50% do orçamento. É pouca configuração para evitar um domingo ruim.",
+     "en": "Per-user limits, a daily cap and an alert at 50% of budget. It is little configuration to prevent a bad Sunday."
     },
     "id": "m02-3.3"
    }
@@ -1024,8 +1165,8 @@
       "en": "If the service is drowning, retrying every half second pushes its head under. Wait 1 s, 2 s, 4 s, 8 s: **exponential backoff**."
      },
      {
-      "pt": "E some um pedacinho **sorteado**. Sem ele, mil clientes que caíram juntos voltam juntos, no mesmo segundo, e derrubam tudo de novo. Se o erro trouxer `retry_after`, respeite: o servidor está dizendo quando voltar.",
-      "en": "And add a **random** bit. Without it, a thousand clients that failed together come back together, in the same second, and knock it all down again. If the error carries `retry_after`, respect it: the server is telling you when to return."
+      "pt": "E some um pedacinho **sorteado**. Sem ele, mil clientes que caíram juntos voltam juntos, no mesmo segundo, e derrubam tudo de novo. Se o erro trouxer `retry_after`, respeite: o servidor está dizendo quando voltar. Exceção: 429 por **saldo ou cota esgotada** não passa com espera; pare e avise.",
+      "en": "And add a **random** bit. Without it, a thousand clients that failed together come back together, in the same second, and knock it all down again. If the error carries `retry_after`, respect it: the server is telling you when to return. The exception: a 429 for **exhausted credit or quota** does not go away by waiting; stop and alert."
      }
     ],
     "termo": {
@@ -1153,16 +1294,16 @@
    {
     "tipo": "codigo",
     "pergunta": {
-     "pt": "Escreva `robusta`: no máximo 4 tentativas, espera de `2 ** tentativa` segundos mais um sorteio de até 1 s. Erro 400 não pode ser repetido. O relógio é simulado: `time.sleep` não prende a tela.",
-     "en": "Write `robust_call`: at most 4 attempts, waiting `2 ** attempt` seconds plus a random part of up to 1 s. A 400 error must not be retried. The clock is simulated: `time.sleep` does not freeze the screen."
+     "pt": "Escreva `robusta`: no máximo 4 tentativas, espera de `2 ** tentativa` segundos mais um sorteio de até 1 s; se o erro trouxer `retry_after`, espere pelo menos isso. Erro 400 não pode ser repetido. O relógio é simulado: `time.sleep` não prende a tela.",
+     "en": "Write `robust_call`: at most 4 attempts, waiting `2 ** attempt` seconds plus a random part of up to 1 s; if the error carries `retry_after`, wait at least that long. A 400 error must not be retried. The clock is simulated: `time.sleep` does not freeze the screen."
     },
     "base": {
-     "pt": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nPASSAGEIROS = (RateLimitError, ServerError, APITimeoutError)\n\ndef robusta(cliente, mensagens, maximo=4):\n    for tentativa in range(maximo):\n        try:\n            return cliente.create(model=\"mini\", max_tokens=200, messages=mensagens)\n        except ___:\n            if tentativa == maximo - 1:\n                raise  # acabaram as tentativas\n            time.sleep(___ + random.uniform(0, 1))\n\ncliente = Client(script=[\"503\", \"429\", \"Aberto das 9h às 18h.\"])\nprint(robusta(cliente, [{\"role\": \"user\", \"content\": \"Que horas abre?\"}]).text)",
-     "en": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nTRANSIENT = (RateLimitError, ServerError, APITimeoutError)\n\ndef robust_call(client, messages, max_attempts=4):\n    for attempt in range(max_attempts):\n        try:\n            return client.create(model=\"mini\", max_tokens=200, messages=messages)\n        except ___:\n            if attempt == max_attempts - 1:\n                raise  # out of attempts\n            time.sleep(___ + random.uniform(0, 1))\n\nclient = Client(script=[\"503\", \"429\", \"Open from 9am to 6pm.\"])\nprint(robust_call(client, [{\"role\": \"user\", \"content\": \"What time do you open?\"}]).text)"
+     "pt": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nPASSAGEIROS = (RateLimitError, ServerError, APITimeoutError)\n\ndef robusta(cliente, mensagens, maximo=4):\n    for tentativa in range(maximo):\n        try:\n            return cliente.create(model=\"mini\", max_tokens=200, messages=mensagens)\n        except ___ as erro:\n            if tentativa == maximo - 1:\n                raise  # acabaram as tentativas\n            base = max(___, getattr(erro, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\ncliente = Client(script=[\"429\", \"503\", \"503\", \"Aberto das 9h às 18h.\"])\nprint(robusta(cliente, [{\"role\": \"user\", \"content\": \"Que horas abre?\"}]).text)",
+     "en": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nTRANSIENT = (RateLimitError, ServerError, APITimeoutError)\n\ndef robust_call(client, messages, max_attempts=4):\n    for attempt in range(max_attempts):\n        try:\n            return client.create(model=\"mini\", max_tokens=200, messages=messages)\n        except ___ as error:\n            if attempt == max_attempts - 1:\n                raise  # out of attempts\n            base = max(___, getattr(error, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nclient = Client(script=[\"429\", \"503\", \"503\", \"Open from 9am to 6pm.\"])\nprint(robust_call(client, [{\"role\": \"user\", \"content\": \"What time do you open?\"}]).text)"
     },
     "solucao": {
-     "pt": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nPASSAGEIROS = (RateLimitError, ServerError, APITimeoutError)\n\ndef robusta(cliente, mensagens, maximo=4):\n    for tentativa in range(maximo):\n        try:\n            return cliente.create(model=\"mini\", max_tokens=200, messages=mensagens)\n        except PASSAGEIROS:\n            if tentativa == maximo - 1:\n                raise  # acabaram as tentativas\n            time.sleep(2 ** tentativa + random.uniform(0, 1))\n\ncliente = Client(script=[\"503\", \"429\", \"Aberto das 9h às 18h.\"])\nprint(robusta(cliente, [{\"role\": \"user\", \"content\": \"Que horas abre?\"}]).text)",
-     "en": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nTRANSIENT = (RateLimitError, ServerError, APITimeoutError)\n\ndef robust_call(client, messages, max_attempts=4):\n    for attempt in range(max_attempts):\n        try:\n            return client.create(model=\"mini\", max_tokens=200, messages=messages)\n        except TRANSIENT:\n            if attempt == max_attempts - 1:\n                raise  # out of attempts\n            time.sleep(2 ** attempt + random.uniform(0, 1))\n\nclient = Client(script=[\"503\", \"429\", \"Open from 9am to 6pm.\"])\nprint(robust_call(client, [{\"role\": \"user\", \"content\": \"What time do you open?\"}]).text)"
+     "pt": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nPASSAGEIROS = (RateLimitError, ServerError, APITimeoutError)\n\ndef robusta(cliente, mensagens, maximo=4):\n    for tentativa in range(maximo):\n        try:\n            return cliente.create(model=\"mini\", max_tokens=200, messages=mensagens)\n        except PASSAGEIROS as erro:\n            if tentativa == maximo - 1:\n                raise  # acabaram as tentativas\n            base = max(2 ** tentativa, getattr(erro, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\ncliente = Client(script=[\"429\", \"503\", \"503\", \"Aberto das 9h às 18h.\"])\nprint(robusta(cliente, [{\"role\": \"user\", \"content\": \"Que horas abre?\"}]).text)",
+     "en": "import random\nimport time\nfrom meerkat import Client, RateLimitError, ServerError, APITimeoutError, BadRequestError\n\nTRANSIENT = (RateLimitError, ServerError, APITimeoutError)\n\ndef robust_call(client, messages, max_attempts=4):\n    for attempt in range(max_attempts):\n        try:\n            return client.create(model=\"mini\", max_tokens=200, messages=messages)\n        except TRANSIENT as error:\n            if attempt == max_attempts - 1:\n                raise  # out of attempts\n            base = max(2 ** attempt, getattr(error, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nclient = Client(script=[\"429\", \"503\", \"503\", \"Open from 9am to 6pm.\"])\nprint(robust_call(client, [{\"role\": \"user\", \"content\": \"What time do you open?\"}]).text)"
     },
     "verifica": {
      "pt": [
@@ -1171,8 +1312,8 @@
        "fb": "A resposta não chegou. Capture os erros passageiros e tente de novo."
       },
       {
-       "teste": "len(_esperas) == 2 and 1 <= _esperas[0] <= 2 and 2 <= _esperas[1] <= 3",
-       "fb": "As esperas deveriam crescer: 1 a 2 s, depois 2 a 3 s. Use `2 ** tentativa`."
+       "teste": "len(_esperas) == 3 and 2 <= _esperas[0] <= 3 and 2 <= _esperas[1] <= 3 and 4 <= _esperas[2] <= 5",
+       "fb": "Três esperas: a 1ª respeita o `retry_after=2` do 429; as outras seguem `2 ** tentativa`. E some o sorteio."
       },
       {
        "teste": "(lambda c: _levanta(robusta, c, [{\"role\": \"user\", \"content\": \"oi\"}]) == \"BadRequestError\" and len(c.calls) == 1)(_meerkat.Client(script=[\"400\", \"ok\", \"ok\", \"ok\"]))",
@@ -1189,8 +1330,8 @@
        "fb": "The answer never arrived. Catch the transient errors and try again."
       },
       {
-       "teste": "len(_esperas) == 2 and 1 <= _esperas[0] <= 2 and 2 <= _esperas[1] <= 3",
-       "fb": "Waits should grow: 1 to 2 s, then 2 to 3 s. Use `2 ** attempt`."
+       "teste": "len(_esperas) == 3 and 2 <= _esperas[0] <= 3 and 2 <= _esperas[1] <= 3 and 4 <= _esperas[2] <= 5",
+       "fb": "Three waits: the 1st respects the 429's `retry_after=2`; the others follow `2 ** attempt`. Then add the random part."
       },
       {
        "teste": "(lambda c: _levanta(robust_call, c, [{\"role\": \"user\", \"content\": \"oi\"}]) == \"BadRequestError\" and len(c.calls) == 1)(_meerkat.Client(script=[\"400\", \"ok\", \"ok\", \"ok\"]))",
@@ -1533,8 +1674,8 @@
      }
     ],
     "certo": {
-     "pt": "De 28 para 11,8 segundos, e quase tudo por causa de **uma** chamada de 9,5 s. Por isso se acompanha o percentil 95, e não a média: é a cauda lenta que a pessoa sente. E cuidado: 5 em paralelo gastam o limite por minuto 5 vezes mais rápido.",
-     "en": "From 28 to 11.8 seconds, almost all of it because of **one** 9.5 s call. That is why people track the 95th percentile, not the average: the slow tail is what users feel. And beware: 5 in parallel burn through the per-minute limit 5 times faster."
+     "pt": "De 28 para 11,8 segundos, e quase tudo por causa de **uma** chamada de 9,5 s. Por isso se acompanha o percentil 95, e não a média: é a cauda lenta que a pessoa sente. E cuidado: 5 em paralelo gastam o limite por minuto 5 vezes mais rápido. Grupos fixos ainda desperdiçam: com uma fila em que cada vaga pega a próxima chamada assim que termina, os dez acabam em 9,5 s.",
+     "en": "From 28 to 11.8 seconds, almost all of it because of **one** 9.5 s call. That is why people track the 95th percentile, not the average: the slow tail is what users feel. And beware: 5 in parallel burn through the per-minute limit 5 times faster. Fixed groups still waste time: with a queue where each slot takes the next call as soon as it is free, all ten finish in 9.5 s."
     },
     "pecas": {
      "pt": [
@@ -1605,12 +1746,12 @@
      "en": "Complete the program: the **worst case** of each call (estimated input + output ceiling), the refusal when it does not fit the balance and the deduction of the **actual** spend afterwards."
     },
     "base": {
-     "pt": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nTETO = 60\nsistema = \"Resuma a avaliação em uma frase.\"\n\ndef pior_caso(texto):\n    entrada = count_tokens(sistema) + count_tokens(texto) + 4  # 4 da mensagem\n    p = PRICES[\"mini\"]\n    return (entrada * p[\"input\"] + ___ * p[\"output\"]) / 1_000_000\n\ndef robusta(texto):\n    for tentativa in range(4):\n        try:\n            return cliente.create(model=\"mini\", system=sistema, max_tokens=TETO, messages=[{\"role\": \"user\", \"content\": texto}])\n        except (RateLimitError, ServerError, APITimeoutError):\n            if tentativa == 3:\n                raise\n            time.sleep(2 ** tentativa + random.uniform(0, 1))\n\nsaldo, resumos, recusados = 0.0040, [], []\nfor i, texto in enumerate(avaliacoes):\n    if ___ > saldo:\n        recusados.append(i)\n        continue\n    r = robusta(texto)\n    saldo -= ___\n    resumos.append(r.text)\n\nprint(len(resumos), \"resumos,\", \"recusados:\", recusados, f\"· saldo: {saldo:.6f}\")",
-     "en": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nCEILING = 60\nsystem_prompt = \"Summarise the review in one sentence.\"\n\ndef worst_case(text):\n    incoming = count_tokens(system_prompt) + count_tokens(text) + 4  # 4 for the message\n    p = PRICES[\"mini\"]\n    return (incoming * p[\"input\"] + ___ * p[\"output\"]) / 1_000_000\n\ndef robust_call(text):\n    for attempt in range(4):\n        try:\n            return client.create(model=\"mini\", system=system_prompt, max_tokens=CEILING, messages=[{\"role\": \"user\", \"content\": text}])\n        except (RateLimitError, ServerError, APITimeoutError):\n            if attempt == 3:\n                raise\n            time.sleep(2 ** attempt + random.uniform(0, 1))\n\nbalance, summaries, refused = 0.0040, [], []\nfor i, text in enumerate(reviews):\n    if ___ > balance:\n        refused.append(i)\n        continue\n    r = robust_call(text)\n    balance -= ___\n    summaries.append(r.text)\n\nprint(len(summaries), \"summaries,\", \"refused:\", refused, f\"· balance: {balance:.6f}\")"
+     "pt": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nTETO = 60\nsistema = \"Resuma a avaliação em uma frase.\"\n\ndef pior_caso(texto):\n    entrada = count_tokens(sistema) + count_tokens(texto) + 4  # 4 da mensagem\n    p = PRICES[\"mini\"]\n    return (entrada * p[\"input\"] + ___ * p[\"output\"]) / 1_000_000\n\ndef robusta(texto):\n    for tentativa in range(4):\n        try:\n            return cliente.create(model=\"mini\", system=sistema, max_tokens=TETO, messages=[{\"role\": \"user\", \"content\": texto}])\n        except (RateLimitError, ServerError, APITimeoutError) as erro:\n            if tentativa == 3:\n                raise\n            base = max(2 ** tentativa, getattr(erro, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nsaldo, resumos, recusados = 0.0040, [], []\nfor i, texto in enumerate(avaliacoes):\n    if ___ > saldo:\n        recusados.append(i)\n        continue\n    r = robusta(texto)\n    saldo -= ___\n    resumos.append(r.text)\n\nprint(len(resumos), \"resumos,\", \"recusados:\", recusados, f\"· saldo: {saldo:.6f}\")",
+     "en": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nCEILING = 60\nsystem_prompt = \"Summarise the review in one sentence.\"\n\ndef worst_case(text):\n    incoming = count_tokens(system_prompt) + count_tokens(text) + 4  # 4 for the message\n    p = PRICES[\"mini\"]\n    return (incoming * p[\"input\"] + ___ * p[\"output\"]) / 1_000_000\n\ndef robust_call(text):\n    for attempt in range(4):\n        try:\n            return client.create(model=\"mini\", system=system_prompt, max_tokens=CEILING, messages=[{\"role\": \"user\", \"content\": text}])\n        except (RateLimitError, ServerError, APITimeoutError) as error:\n            if attempt == 3:\n                raise\n            base = max(2 ** attempt, getattr(error, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nbalance, summaries, refused = 0.0040, [], []\nfor i, text in enumerate(reviews):\n    if ___ > balance:\n        refused.append(i)\n        continue\n    r = robust_call(text)\n    balance -= ___\n    summaries.append(r.text)\n\nprint(len(summaries), \"summaries,\", \"refused:\", refused, f\"· balance: {balance:.6f}\")"
     },
     "solucao": {
-     "pt": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nTETO = 60\nsistema = \"Resuma a avaliação em uma frase.\"\n\ndef pior_caso(texto):\n    entrada = count_tokens(sistema) + count_tokens(texto) + 4  # 4 da mensagem\n    p = PRICES[\"mini\"]\n    return (entrada * p[\"input\"] + TETO * p[\"output\"]) / 1_000_000\n\ndef robusta(texto):\n    for tentativa in range(4):\n        try:\n            return cliente.create(model=\"mini\", system=sistema, max_tokens=TETO, messages=[{\"role\": \"user\", \"content\": texto}])\n        except (RateLimitError, ServerError, APITimeoutError):\n            if tentativa == 3:\n                raise\n            time.sleep(2 ** tentativa + random.uniform(0, 1))\n\nsaldo, resumos, recusados = 0.0040, [], []\nfor i, texto in enumerate(avaliacoes):\n    if pior_caso(texto) > saldo:\n        recusados.append(i)\n        continue\n    r = robusta(texto)\n    saldo -= cost(\"mini\", r.usage)\n    resumos.append(r.text)\n\nprint(len(resumos), \"resumos,\", \"recusados:\", recusados, f\"· saldo: {saldo:.6f}\")",
-     "en": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nCEILING = 60\nsystem_prompt = \"Summarise the review in one sentence.\"\n\ndef worst_case(text):\n    incoming = count_tokens(system_prompt) + count_tokens(text) + 4  # 4 for the message\n    p = PRICES[\"mini\"]\n    return (incoming * p[\"input\"] + CEILING * p[\"output\"]) / 1_000_000\n\ndef robust_call(text):\n    for attempt in range(4):\n        try:\n            return client.create(model=\"mini\", system=system_prompt, max_tokens=CEILING, messages=[{\"role\": \"user\", \"content\": text}])\n        except (RateLimitError, ServerError, APITimeoutError):\n            if attempt == 3:\n                raise\n            time.sleep(2 ** attempt + random.uniform(0, 1))\n\nbalance, summaries, refused = 0.0040, [], []\nfor i, text in enumerate(reviews):\n    if worst_case(text) > balance:\n        refused.append(i)\n        continue\n    r = robust_call(text)\n    balance -= cost(\"mini\", r.usage)\n    summaries.append(r.text)\n\nprint(len(summaries), \"summaries,\", \"refused:\", refused, f\"· balance: {balance:.6f}\")"
+     "pt": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nTETO = 60\nsistema = \"Resuma a avaliação em uma frase.\"\n\ndef pior_caso(texto):\n    entrada = count_tokens(sistema) + count_tokens(texto) + 4  # 4 da mensagem\n    p = PRICES[\"mini\"]\n    return (entrada * p[\"input\"] + TETO * p[\"output\"]) / 1_000_000\n\ndef robusta(texto):\n    for tentativa in range(4):\n        try:\n            return cliente.create(model=\"mini\", system=sistema, max_tokens=TETO, messages=[{\"role\": \"user\", \"content\": texto}])\n        except (RateLimitError, ServerError, APITimeoutError) as erro:\n            if tentativa == 3:\n                raise\n            base = max(2 ** tentativa, getattr(erro, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nsaldo, resumos, recusados = 0.0040, [], []\nfor i, texto in enumerate(avaliacoes):\n    if pior_caso(texto) > saldo:\n        recusados.append(i)\n        continue\n    r = robusta(texto)\n    saldo -= cost(\"mini\", r.usage)\n    resumos.append(r.text)\n\nprint(len(resumos), \"resumos,\", \"recusados:\", recusados, f\"· saldo: {saldo:.6f}\")",
+     "en": "import random\nimport time\nfrom meerkat import Client, count_tokens, cost, PRICES, RateLimitError, ServerError, APITimeoutError\n\nCEILING = 60\nsystem_prompt = \"Summarise the review in one sentence.\"\n\ndef worst_case(text):\n    incoming = count_tokens(system_prompt) + count_tokens(text) + 4  # 4 for the message\n    p = PRICES[\"mini\"]\n    return (incoming * p[\"input\"] + CEILING * p[\"output\"]) / 1_000_000\n\ndef robust_call(text):\n    for attempt in range(4):\n        try:\n            return client.create(model=\"mini\", system=system_prompt, max_tokens=CEILING, messages=[{\"role\": \"user\", \"content\": text}])\n        except (RateLimitError, ServerError, APITimeoutError) as error:\n            if attempt == 3:\n                raise\n            base = max(2 ** attempt, getattr(error, \"retry_after\", 0))\n            time.sleep(base + random.uniform(0, 1))\n\nbalance, summaries, refused = 0.0040, [], []\nfor i, text in enumerate(reviews):\n    if worst_case(text) > balance:\n        refused.append(i)\n        continue\n    r = robust_call(text)\n    balance -= cost(\"mini\", r.usage)\n    summaries.append(r.text)\n\nprint(len(summaries), \"summaries,\", \"refused:\", refused, f\"· balance: {balance:.6f}\")"
     },
     "verifica": {
      "pt": [

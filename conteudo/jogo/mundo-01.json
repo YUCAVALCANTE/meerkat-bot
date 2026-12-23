@@ -592,15 +592,19 @@
      "en": "Dona Ocre wants to see the rule before the model. Many Duna Shop customers just send the order code, in the format `DU-` plus three digits. Complete the expression that finds the code and handle those who sent none."
     },
     "base": {
-     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"DU-___\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
-     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"DU-___\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
+     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"\\bDU-___\\b\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
+     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"\\bDU-___\\b\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
     },
     "solucao": {
-     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"DU-\\d{3}\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
-     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"DU-\\d{3}\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
+     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"\\bDU-\\d{3}\\b\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
+     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"\\bDU-\\d{3}\\b\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
     },
     "verifica": {
      "pt": [
+      {
+       "teste": "rastreio(\"DU-1184\") is None",
+       "fb": "`DU-1184` tem quatro dígitos: não é o DU-118. O `\\b` marca o fim da palavra."
+      },
       {
        "teste": "rastreio(\"du-118\") == status_pedido[\"DU-118\"]",
        "fb": "O código DU-118 deveria ser encontrado. Em expressão regular, `\\d` é um dígito e `{3}` repete três vezes."
@@ -615,6 +619,10 @@
       }
      ],
      "en": [
+      {
+       "teste": "tracking(\"DU-1184\") is None",
+       "fb": "`DU-1184` has four digits: it is not DU-118. `\\b` marks the end of the word."
+      },
       {
        "teste": "tracking(\"du-118\") == order_status[\"DU-118\"]",
        "fb": "Code DU-118 should be found. In a regular expression, `\\d` is a digit and `{3}` repeats it three times."
@@ -1230,8 +1238,8 @@
       },
       "ok": true,
       "fb": {
-       "pt": "Isso. A média melhorou, mas apareceu um tipo de erro novo e grave. Isole esse assunto.",
-       "en": "Yes. The average improved, but a new and serious kind of error appeared. Isolate that topic."
+       "pt": "Isso. A média parece melhor (4 casos em 200, pode ser sorte), mas apareceu um tipo de erro novo e grave. Isole esse assunto.",
+       "en": "Yes. The average looks better (4 cases in 200, which may be luck), but a new and serious kind of error appeared. Isolate that topic."
       }
      },
      {
@@ -1393,12 +1401,12 @@
      "en": "Build the Duna Shop router. Put the risk filter in the right place and complete the condition that sends the request to the rule when there is an order code."
     },
     "base": {
-     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in ___):\n        return \"humano\"\n    if re.search(r\"du-\\d{3}\", ___):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"___\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
-     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in ___):\n        return \"human\"\n    if re.search(r\"du-\\d{3}\", ___):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"___\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
+     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in ___):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", ___):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"___\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
+     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in ___):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", ___):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"___\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
     },
     "solucao": {
-     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"du-\\d{3}\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
-     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"du-\\d{3}\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
+     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
+     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
     },
     "verifica": {
      "pt": [
@@ -1418,7 +1426,7 @@
      "en": [
       {
        "teste": "decide(\"dispute DU-118\") == \"human\"",
-       "fb": "A dispute is a risky topic: the first condition should look at the `RISCO` list."
+       "fb": "A dispute is a risky topic: the first condition should look at the `RISK` list."
       },
       {
        "teste": "decide(\"Status of DU-204\") == \"rule\"",
@@ -1664,8 +1672,8 @@
      "en": "import re\n\nRISK = (\"dispute\", \"refund\")\nMANUAL = (\"warranty\", \"rules\")\nroute_price = {\"rule\": 0, \"search\": 0.1, \"model\": 2, \"human\": 6}\n\ndef decide(request):\n    p = request.lower()\n    # complete: risk, order code, manual, model\n    return \"model\"\n\nhits, spent, raw_risk = 0, 0, 0\nfor request, answer_key in week:\n    route = decide(request)\n    hits += route == answer_key\n    spent += route_price[route]\n    if answer_key == \"human\" and route != \"human\":\n        raw_risk += 1\n    if route != answer_key:\n        print(\"missed:\", route, \"instead of\", answer_key, \"<-\", request)\n\nprint(f\"{hits}/{len(week)} · spent {spent:.1f} · loose risk {raw_risk}\")"
     },
     "solucao": {
-     "pt": "import re\n\nRISCO = (\"contestar\", \"reembolso\", \"justiça\", \"machuq\")\nMANUAL = (\"garantia\", \"regulamento\", \"renovar\", \"piscina\")\npreco_rota = {\"regra\": 0, \"busca\": 0.1, \"modelo\": 2, \"humano\": 6}\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"du-\\d{3}\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\ncertos, gasto, risco_solto = 0, 0, 0\nfor pedido, gabarito in semana:\n    rota = decidir(pedido)\n    certos += rota == gabarito\n    gasto += preco_rota[rota]\n    if gabarito == \"humano\" and rota != \"humano\":\n        risco_solto += 1\n    if rota != gabarito:\n        print(\"errou:\", rota, \"em vez de\", gabarito, \"<-\", pedido)\n\nprint(f\"{certos}/{len(semana)} · gasto {gasto:.1f} · risco solto {risco_solto}\")",
-     "en": "import re\n\nRISK = (\"dispute\", \"refund\", \"court\", \"hurt\")\nMANUAL = (\"warranty\", \"rules\", \"renew\", \"pool\")\nroute_price = {\"rule\": 0, \"search\": 0.1, \"model\": 2, \"human\": 6}\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"du-\\d{3}\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nhits, spent, raw_risk = 0, 0, 0\nfor request, answer_key in week:\n    route = decide(request)\n    hits += route == answer_key\n    spent += route_price[route]\n    if answer_key == \"human\" and route != \"human\":\n        raw_risk += 1\n    if route != answer_key:\n        print(\"missed:\", route, \"instead of\", answer_key, \"<-\", request)\n\nprint(f\"{hits}/{len(week)} · spent {spent:.1f} · loose risk {raw_risk}\")"
+     "pt": "import re\n\nRISCO = (\"contestar\", \"reembolso\", \"justiça\", \"machuq\")\nMANUAL = (\"garantia\", \"regulamento\", \"renovar\", \"piscina\")\npreco_rota = {\"regra\": 0, \"busca\": 0.1, \"modelo\": 2, \"humano\": 6}\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\ncertos, gasto, risco_solto = 0, 0, 0\nfor pedido, gabarito in semana:\n    rota = decidir(pedido)\n    certos += rota == gabarito\n    gasto += preco_rota[rota]\n    if gabarito == \"humano\" and rota != \"humano\":\n        risco_solto += 1\n    if rota != gabarito:\n        print(\"errou:\", rota, \"em vez de\", gabarito, \"<-\", pedido)\n\nprint(f\"{certos}/{len(semana)} · gasto {gasto:.1f} · risco solto {risco_solto}\")",
+     "en": "import re\n\nRISK = (\"dispute\", \"refund\", \"court\", \"hurt\")\nMANUAL = (\"warranty\", \"rules\", \"renew\", \"pool\")\nroute_price = {\"rule\": 0, \"search\": 0.1, \"model\": 2, \"human\": 6}\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nhits, spent, raw_risk = 0, 0, 0\nfor request, answer_key in week:\n    route = decide(request)\n    hits += route == answer_key\n    spent += route_price[route]\n    if answer_key == \"human\" and route != \"human\":\n        raw_risk += 1\n    if route != answer_key:\n        print(\"missed:\", route, \"instead of\", answer_key, \"<-\", request)\n\nprint(f\"{hits}/{len(week)} · spent {spent:.1f} · loose risk {raw_risk}\")"
     },
     "verifica": {
      "pt": [
@@ -1693,11 +1701,11 @@
      "en": [
       {
        "teste": "len(set(decide(p) for p, _ in week)) > 1",
-       "fb": "The router still sends everything to the model. Start with the risk test: `if any(x in p for x in RISCO):`."
+       "fb": "The router still sends everything to the model. Start with the risk test: `if any(x in p for x in RISK):`."
       },
       {
        "teste": "sum(decide(p) != g for p, g in week if g == \"human\") == 0",
-       "fb": "Risky requests are still going to a machine. Read the “missed” lines and see which words `RISCO` lacks."
+       "fb": "Risky requests are still going to a machine. Read the “missed” lines and see which words `RISK` lacks."
       },
       {
        "teste": "sum(decide(p) == g for p, g in week) >= 10",
@@ -1734,13 +1742,13 @@
     "pecas": {
      "pt": [
       "if any(x in p for x in RISCO):",
-      "if re.search(r\"du-\\d{3}\", p):",
+      "if re.search(r\"\\bdu-\\d{3}\\b\", p):",
       "if any(x in p for x in MANUAL):",
       "return \"humano\""
      ],
      "en": [
       "if any(x in p for x in RISK):",
-      "if re.search(r\"du-\\d{3}\", p):",
+      "if re.search(r\"\\bdu-\\d{3}\\b\", p):",
       "if any(x in p for x in MANUAL):",
       "return \"human\""
      ]

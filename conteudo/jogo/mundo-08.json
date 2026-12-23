@@ -332,17 +332,6 @@
      },
      {
       "texto": {
-       "pt": "Manter os passos e usar o modelo só para entender o pedido",
-       "en": "Keep the steps and use the model only to understand the request"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. A pessoa escreve do jeito dela, e os três passos seguem certinhos.",
-       "en": "Yes. People write their own way, and the three steps stay exact."
-      }
-     },
-     {
-      "texto": {
        "pt": "Fazer o agente, porque ele aprende e melhora com cada boleto",
        "en": "Build the agent, because it learns and improves with every slip"
       },
@@ -350,6 +339,17 @@
       "fb": {
        "pt": "Ele não aprende com o uso. Cada chamada começa do zero.",
        "en": "It does not learn from use. Each call starts from scratch."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Manter os passos e usar o modelo só para entender o pedido",
+       "en": "Keep the steps and use the model only to understand the request"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A pessoa escreve do jeito dela, e os três passos seguem certinhos.",
+       "en": "Yes. People write their own way, and the three steps stay exact."
       }
      },
      {
@@ -412,8 +412,8 @@
       "en": "**Steps**: at most N rounds. **Spending**: a ceiling in credits. **Repetition**: the same tool with the same arguments and nothing new means it is stuck. **Completion**: a checkable definition of done."
      },
      {
-      "pt": "Quando um freio aciona, o agente não some: ele devolve **o que conseguiu**, o motivo da parada e o que falta. Isso já serve para alguém continuar.",
-      "en": "When a brake trips, the agent does not vanish: it returns **what it has**, the reason it stopped and what is left. That is already useful for someone to carry on."
+      "pt": "Quando um freio aciona, o agente não some: ele devolve o motivo da parada, **o que conseguiu** e o que falta. No exercício você devolve o motivo e os passos; num sistema de verdade, devolva também o resultado parcial.",
+      "en": "When a brake trips, the agent does not vanish: it returns the reason it stopped, **what it has** and what is left. In the exercise you return the reason and the steps; in a real system, return the partial result too."
      }
     ]
    },
@@ -578,6 +578,17 @@
     "opcoes": [
      {
       "texto": {
+       "pt": "Um critério de pronto que o agente não consiga burlar",
+       "en": "A definition of done that the agent cannot game"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Conte os testes, proteja a pasta deles e confira de fora.",
+       "en": "Yes. Count the tests, protect their folder and check from outside."
+      }
+     },
+     {
+      "texto": {
        "pt": "Um limite de passos menor, para ele não ter tempo de burlar",
        "en": "A lower step limit, so that it has no time left for cheating"
       },
@@ -607,17 +618,6 @@
       "fb": {
        "pt": "Ajuda pouco: ele foi honesto, os testes passam mesmo.",
        "en": "It helps little: it was honest, the tests do pass."
-      }
-     },
-     {
-      "texto": {
-       "pt": "Um critério de pronto que o agente não consiga burlar",
-       "en": "A definition of done that the agent cannot game"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Conte os testes, proteja a pasta deles e confira de fora.",
-       "en": "Yes. Count the tests, protect their folder and check from outside."
       }
      }
     ],
@@ -746,15 +746,19 @@
      "en": "Run a plan with dependencies: run a task only when its dependencies are ready; if one fails, whatever depends on it is `blocked`, and the rest carries on."
     },
     "base": {
-     "pt": "plano = {\n    \"clima\": [], \"onibus\": [], \"hostel\": [\"onibus\"], \"passeios\": [\"clima\"], \"roteiro\": [\"hostel\", \"passeios\"], \"mala\": [\"clima\"],\n}\n\ndef fazer(tarefa):\n    return tarefa != \"onibus\"  # o site do ônibus caiu\n\ndef executar_plano(plano):\n    estado = {}\n    while len(estado) < len(plano):\n        for tarefa, depende in plano.items():\n            if tarefa in estado or not all(d in estado for d in depende):\n                continue  # já resolvida, ou ainda esperando\n            if ___:\n                estado[tarefa] = \"ok\" if fazer(tarefa) else \"falhou\"\n            else:\n                estado[tarefa] = ___\n    return estado\n\nfor tarefa, s in executar_plano(plano).items():\n    print(f\"{tarefa:<10} {s}\")",
-     "en": "plan = {\n    \"weather\": [], \"bus\": [], \"hostel\": [\"bus\"], \"tours\": [\"weather\"], \"itinerary\": [\"hostel\", \"tours\"], \"packing\": [\"weather\"],\n}\n\ndef do_task(task):\n    return task != \"bus\"  # the bus site is down\n\ndef run_plan(plan):\n    state = {}\n    while len(state) < len(plan):\n        for task, needs in plan.items():\n            if task in state or not all(d in state for d in needs):\n                continue  # already settled, or still waiting\n            if ___:\n                state[task] = \"ok\" if do_task(task) else \"failed\"\n            else:\n                state[task] = ___\n    return state\n\nfor task, s in run_plan(plan).items():\n    print(f\"{task:<10} {s}\")"
+     "pt": "plano = {\n    \"clima\": [], \"onibus\": [], \"hostel\": [\"onibus\"], \"passeios\": [\"clima\"], \"roteiro\": [\"hostel\", \"passeios\"], \"mala\": [\"clima\"],\n}\n\ndef fazer(tarefa):\n    return tarefa != \"onibus\"  # o site do ônibus caiu\n\ndef executar_plano(plano):\n    estado = {}\n    while len(estado) < len(plano):\n        antes = len(estado)\n        for tarefa, depende in plano.items():\n            if tarefa in estado or not all(d in estado for d in depende):\n                continue  # já resolvida, ou ainda esperando\n            if ___:\n                estado[tarefa] = \"ok\" if fazer(tarefa) else \"falhou\"\n            else:\n                estado[tarefa] = ___\n        if len(estado) == antes:  # ninguém andou: ciclo ou dependência que não existe\n            estado.update({t: \"bloqueada\" for t in plano if t not in estado})\n    return estado\n\nfor tarefa, s in executar_plano(plano).items():\n    print(f\"{tarefa:<10} {s}\")",
+     "en": "plan = {\n    \"weather\": [], \"bus\": [], \"hostel\": [\"bus\"], \"tours\": [\"weather\"], \"itinerary\": [\"hostel\", \"tours\"], \"packing\": [\"weather\"],\n}\n\ndef do_task(task):\n    return task != \"bus\"  # the bus site is down\n\ndef run_plan(plan):\n    state = {}\n    while len(state) < len(plan):\n        antes = len(state)\n        for task, needs in plan.items():\n            if task in state or not all(d in state for d in needs):\n                continue  # already settled, or still waiting\n            if ___:\n                state[task] = \"ok\" if do_task(task) else \"failed\"\n            else:\n                state[task] = ___\n        if len(state) == antes:  # nobody moved: a cycle or a missing dependency\n            state.update({t: \"blocked\" for t in plan if t not in state})\n    return state\n\nfor task, s in run_plan(plan).items():\n    print(f\"{task:<10} {s}\")"
     },
     "solucao": {
-     "pt": "plano = {\n    \"clima\": [], \"onibus\": [], \"hostel\": [\"onibus\"], \"passeios\": [\"clima\"], \"roteiro\": [\"hostel\", \"passeios\"], \"mala\": [\"clima\"],\n}\n\ndef fazer(tarefa):\n    return tarefa != \"onibus\"  # o site do ônibus caiu\n\ndef executar_plano(plano):\n    estado = {}\n    while len(estado) < len(plano):\n        for tarefa, depende in plano.items():\n            if tarefa in estado or not all(d in estado for d in depende):\n                continue  # já resolvida, ou ainda esperando\n            if all(estado[d] == \"ok\" for d in depende):\n                estado[tarefa] = \"ok\" if fazer(tarefa) else \"falhou\"\n            else:\n                estado[tarefa] = \"bloqueada\"\n    return estado\n\nfor tarefa, s in executar_plano(plano).items():\n    print(f\"{tarefa:<10} {s}\")",
-     "en": "plan = {\n    \"weather\": [], \"bus\": [], \"hostel\": [\"bus\"], \"tours\": [\"weather\"], \"itinerary\": [\"hostel\", \"tours\"], \"packing\": [\"weather\"],\n}\n\ndef do_task(task):\n    return task != \"bus\"  # the bus site is down\n\ndef run_plan(plan):\n    state = {}\n    while len(state) < len(plan):\n        for task, needs in plan.items():\n            if task in state or not all(d in state for d in needs):\n                continue  # already settled, or still waiting\n            if all(state[d] == \"ok\" for d in needs):\n                state[task] = \"ok\" if do_task(task) else \"failed\"\n            else:\n                state[task] = \"blocked\"\n    return state\n\nfor task, s in run_plan(plan).items():\n    print(f\"{task:<10} {s}\")"
+     "pt": "plano = {\n    \"clima\": [], \"onibus\": [], \"hostel\": [\"onibus\"], \"passeios\": [\"clima\"], \"roteiro\": [\"hostel\", \"passeios\"], \"mala\": [\"clima\"],\n}\n\ndef fazer(tarefa):\n    return tarefa != \"onibus\"  # o site do ônibus caiu\n\ndef executar_plano(plano):\n    estado = {}\n    while len(estado) < len(plano):\n        antes = len(estado)\n        for tarefa, depende in plano.items():\n            if tarefa in estado or not all(d in estado for d in depende):\n                continue  # já resolvida, ou ainda esperando\n            if all(estado[d] == \"ok\" for d in depende):\n                estado[tarefa] = \"ok\" if fazer(tarefa) else \"falhou\"\n            else:\n                estado[tarefa] = \"bloqueada\"\n        if len(estado) == antes:  # ninguém andou: ciclo ou dependência que não existe\n            estado.update({t: \"bloqueada\" for t in plano if t not in estado})\n    return estado\n\nfor tarefa, s in executar_plano(plano).items():\n    print(f\"{tarefa:<10} {s}\")",
+     "en": "plan = {\n    \"weather\": [], \"bus\": [], \"hostel\": [\"bus\"], \"tours\": [\"weather\"], \"itinerary\": [\"hostel\", \"tours\"], \"packing\": [\"weather\"],\n}\n\ndef do_task(task):\n    return task != \"bus\"  # the bus site is down\n\ndef run_plan(plan):\n    state = {}\n    while len(state) < len(plan):\n        antes = len(state)\n        for task, needs in plan.items():\n            if task in state or not all(d in state for d in needs):\n                continue  # already settled, or still waiting\n            if all(state[d] == \"ok\" for d in needs):\n                state[task] = \"ok\" if do_task(task) else \"failed\"\n            else:\n                state[task] = \"blocked\"\n        if len(state) == antes:  # nobody moved: a cycle or a missing dependency\n            state.update({t: \"blocked\" for t in plan if t not in state})\n    return state\n\nfor task, s in run_plan(plan).items():\n    print(f\"{task:<10} {s}\")"
     },
     "verifica": {
      "pt": [
+      {
+       "teste": "set(executar_plano({\"a\": [\"b\"], \"b\": [\"a\"], \"c\": [\"zzz\"]}).values()) == {\"bloqueada\"}",
+       "fb": "Ciclo ou dependência que não existe: tudo isso termina bloqueado, não em laço sem fim."
+      },
       {
        "teste": "executar_plano(plano)[\"mala\"] == \"ok\" and executar_plano(plano)[\"passeios\"] == \"ok\"",
        "fb": "Mala e passeios só dependem do clima, que deu certo: deveriam ter rodado."
@@ -765,6 +769,10 @@
       }
      ],
      "en": [
+      {
+       "teste": "set(run_plan({\"a\": [\"b\"], \"b\": [\"a\"], \"c\": [\"zzz\"]}).values()) == {\"blocked\"}",
+       "fb": "A cycle or a missing dependency: all of it ends blocked, not in an endless loop."
+      },
       {
        "teste": "run_plan(plan)[\"packing\"] == \"ok\" and run_plan(plan)[\"tours\"] == \"ok\"",
        "fb": "Packing and tours depend only on the weather, which worked: they should have run."
@@ -829,17 +837,6 @@
      },
      {
       "texto": {
-       "pt": "Pedir que ele escreva um plano mais detalhado antes de começar",
-       "en": "Ask it to write a more detailed plan before it gets started"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Pode ajudar, mas nada confere se cada passo deu certo.",
-       "en": "It may help, but nothing checks whether each step went right."
-      }
-     },
-     {
-      "texto": {
        "pt": "Conferir cada resultado com código e refazer só o que falhar",
        "en": "Check each result with code and redo only what fails"
       },
@@ -847,6 +844,17 @@
       "fb": {
        "pt": "Isso. O erro morre no passo em que nasce, em vez de viajar até o fim.",
        "en": "Yes. The error dies at the step where it is born instead of travelling to the end."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir que ele escreva um plano mais detalhado antes de começar",
+       "en": "Ask it to write a more detailed plan before it gets started"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Pode ajudar, mas nada confere se cada passo deu certo.",
+       "en": "It may help, but nothing checks whether each step went right."
       }
      },
      {
@@ -1169,17 +1177,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "Ninguém está lendo: há pedidos demais, ou eles dizem pouco",
-       "en": "Nobody is reading: too many requests, or ones that say too little"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Tire os que não precisam e deixe os que ficam claros e raros.",
-       "en": "Yes. Remove those not needed and make the rest clear and rare."
-      }
-     },
-     {
-      "texto": {
        "pt": "O agente aprendeu a acertar e a aprovação já pode ser desligada",
        "en": "The agent has learned to get it right and approval can be turned off"
       },
@@ -1198,6 +1195,17 @@
       "fb": {
        "pt": "Mais cliques automáticos. Você ampliaria a distração.",
        "en": "More automatic clicks. You would be scaling up the distraction."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Ninguém está lendo: há pedidos demais, ou eles dizem pouco",
+       "en": "Nobody is reading: too many requests, or ones that say too little"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Tire os que não precisam e deixe os que ficam claros e raros.",
+       "en": "Yes. Remove those not needed and make the rest clear and rare."
       }
      },
      {
@@ -1334,8 +1342,8 @@
      }
     ],
     "certo": {
-     "pt": "`reservar` rodou duas vezes: caiu **depois** de reservar e **antes** de anotar. O diário não basta: passo com efeito precisa também da chave única do mundo 07.",
-     "en": "`hold_item` ran twice: it crashed **after** reserving and **before** logging. The log is not enough: steps with effects also need world 07's unique key."
+     "pt": "`reservar` rodou duas vezes: caiu **depois** de reservar e **antes** de anotar. O diário não basta: passo com efeito precisa também da chave única do mundo 07. E grave num arquivo temporário e troque com `os.replace`: se cair no meio da escrita, o diário antigo continua inteiro.",
+     "en": "`hold_item` ran twice: it crashed **after** reserving and **before** logging. The log is not enough: steps with effects also need world 07's unique key. And write to a temporary file, then swap it in with `os.replace`: if it crashes mid-write, the old log stays whole."
     },
     "pecas": {
      "pt": [
@@ -1484,17 +1492,6 @@
      },
      {
       "texto": {
-       "pt": "Capítulos que se repetem e se contradizem, pois ninguém viu o todo",
-       "en": "Chapters that repeat and contradict each other, as nobody saw the whole"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Pesquisa se divide bem; texto que precisa de uma voz só, não.",
-       "en": "Yes. Research splits well; text that needs a single voice does not."
-      }
-     },
-     {
-      "texto": {
        "pt": "Os agentes vão disputar a mesma chave de API e travar o serviço",
        "en": "The agents will fight over the same API key and block the service"
       },
@@ -1513,6 +1510,17 @@
       "fb": {
        "pt": "Eles nem se veem. É exatamente esse o problema.",
        "en": "They cannot even see each other. That is exactly the problem."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Capítulos que se repetem e se contradizem, pois ninguém viu o todo",
+       "en": "Chapters that repeat and contradict each other, as nobody saw the whole"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Pesquisa se divide bem; texto que precisa de uma voz só, não.",
+       "en": "Yes. Research splits well; text that needs a single voice does not."
       }
      }
     ],
@@ -1578,12 +1586,12 @@
      "en": "Complete the agent: step and repetition brakes, purchases that become approval requests, and execution only with approval of the **exact** action."
     },
     "base": {
-     "pt": "import json\nfrom meerkat import log_tool, log\n\ndef assinar(nome, args):\n    return nome + json.dumps(args, sort_keys=True)\n\ndef agente(cliente, tarefa, aprovadas=(), teto=500, max_passos=6):\n    mensagens, vistos, gasto = [{\"role\": \"user\", \"content\": tarefa}], {}, 0\n    def fim(motivo, **mais):\n        log(f\"{motivo} · gasto: {gasto}\", ok=motivo == \"done\")\n        return {\"motivo\": motivo, \"gasto\": gasto, **mais}\n    for _ in range(max_passos):\n        r = cliente.create(model=\"max\", max_tokens=300, tools=FERRAMENTAS, messages=mensagens)\n        if not r.tool_calls:\n            return fim(\"done\", texto=r.text)\n        mensagens.append(r.message)\n        for c in r.tool_calls:\n            s = assinar(c.name, c.input)\n            vistos[s] = vistos.get(s, 0) + 1\n            if vistos[s] ___ 3:\n                return fim(\"stuck\")\n            if c.name == \"comprar\":\n                if ___:\n                    resultado = {\"erro\": \"acima do teto\"}\n                elif ___:\n                    return fim(\"needs_approval\", pendente=c.input)\n                else:\n                    ___\n                    resultado = comprar(**c.input)\n            else:\n                resultado = pesquisar(**c.input)\n            log_tool(c.name, c.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return fim(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"valor\": 180}\nr = agente(modelo(\"normal\"), \"2 noites em Olinda\")\nprint(r)\nprint(agente(modelo(\"normal\"), \"2 noites em Olinda\", aprovadas={assinar(\"comprar\", hostel)}))\nprint(compras)",
-     "en": "import json\nfrom meerkat import log_tool, log\n\ndef sign(name, args):\n    return name + json.dumps(args, sort_keys=True)\n\ndef agent(client, task, approved=(), ceiling=500, max_steps=6):\n    messages, seen, spent = [{\"role\": \"user\", \"content\": task}], {}, 0\n    def finish(reason, **extra):\n        log(f\"{reason} · spent: {spent}\", ok=reason == \"done\")\n        return {\"reason\": reason, \"spent\": spent, **extra}\n    for _ in range(max_steps):\n        r = client.create(model=\"max\", max_tokens=300, tools=TOOLS, messages=messages)\n        if not r.tool_calls:\n            return finish(\"done\", text=r.text)\n        messages.append(r.message)\n        for c in r.tool_calls:\n            s = sign(c.name, c.input)\n            seen[s] = seen.get(s, 0) + 1\n            if seen[s] ___ 3:\n                return finish(\"stuck\")\n            if c.name == \"buy\":\n                if ___:\n                    result = {\"error\": \"above the ceiling\"}\n                elif ___:\n                    return finish(\"needs_approval\", pending=c.input)\n                else:\n                    ___\n                    result = buy(**c.input)\n            else:\n                result = search_web(**c.input)\n            log_tool(c.name, c.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(result, ensure_ascii=False)})\n    return finish(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"value\": 180}\nr = agent(model(\"normal\"), \"2 nights in Olinda\")\nprint(r)\nprint(agent(model(\"normal\"), \"2 nights in Olinda\", approved={sign(\"buy\", hostel)}))\nprint(purchases)"
+     "pt": "import json\nfrom meerkat import log_tool, log\n\ndef assinar(nome, args):\n    return nome + json.dumps(args, sort_keys=True)\n\ndef agente(cliente, tarefa, aprovadas=(), teto=500, max_passos=6):\n    mensagens, vistos, gasto = [{\"role\": \"user\", \"content\": tarefa}], {}, 0\n    aprovadas = set(aprovadas)  # cópia: cada sim será gasto\n    def fim(motivo, **mais):\n        log(f\"{motivo} · gasto: {gasto}\", ok=motivo == \"done\")\n        return {\"motivo\": motivo, \"gasto\": gasto, **mais}\n    for _ in range(max_passos):\n        r = cliente.create(model=\"max\", max_tokens=300, tools=FERRAMENTAS, messages=mensagens)\n        if not r.tool_calls:\n            return fim(\"done\", texto=r.text)\n        mensagens.append(r.message)\n        for c in r.tool_calls:\n            s = assinar(c.name, c.input)\n            vistos[s] = vistos.get(s, 0) + 1\n            if vistos[s] ___ 3:\n                return fim(\"stuck\")\n            if c.name == \"comprar\":\n                if ___:\n                    resultado = {\"erro\": \"acima do teto\"}\n                elif ___:\n                    return fim(\"needs_approval\", pendente=c.input)\n                else:\n                    ___  # gaste o sim\n                    ___  # some ao gasto\n                    resultado = comprar(**c.input)\n            else:\n                resultado = pesquisar(**c.input)\n            log_tool(c.name, c.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return fim(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"valor\": 180}\nr = agente(modelo(\"normal\"), \"2 noites em Olinda\")\nprint(r)\nprint(agente(modelo(\"normal\"), \"2 noites em Olinda\", aprovadas={assinar(\"comprar\", hostel)}))\nprint(compras)",
+     "en": "import json\nfrom meerkat import log_tool, log\n\ndef sign(name, args):\n    return name + json.dumps(args, sort_keys=True)\n\ndef agent(client, task, approved=(), ceiling=500, max_steps=6):\n    messages, seen, spent = [{\"role\": \"user\", \"content\": task}], {}, 0\n    approved = set(approved)  # copy: each yes will be used up\n    def finish(reason, **extra):\n        log(f\"{reason} · spent: {spent}\", ok=reason == \"done\")\n        return {\"reason\": reason, \"spent\": spent, **extra}\n    for _ in range(max_steps):\n        r = client.create(model=\"max\", max_tokens=300, tools=TOOLS, messages=messages)\n        if not r.tool_calls:\n            return finish(\"done\", text=r.text)\n        messages.append(r.message)\n        for c in r.tool_calls:\n            s = sign(c.name, c.input)\n            seen[s] = seen.get(s, 0) + 1\n            if seen[s] ___ 3:\n                return finish(\"stuck\")\n            if c.name == \"buy\":\n                if ___:\n                    result = {\"error\": \"above the ceiling\"}\n                elif ___:\n                    return finish(\"needs_approval\", pending=c.input)\n                else:\n                    ___  # use up the yes\n                    ___  # add to the spending\n                    result = buy(**c.input)\n            else:\n                result = search_web(**c.input)\n            log_tool(c.name, c.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(result, ensure_ascii=False)})\n    return finish(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"value\": 180}\nr = agent(model(\"normal\"), \"2 nights in Olinda\")\nprint(r)\nprint(agent(model(\"normal\"), \"2 nights in Olinda\", approved={sign(\"buy\", hostel)}))\nprint(purchases)"
     },
     "solucao": {
-     "pt": "import json\nfrom meerkat import log_tool, log\n\ndef assinar(nome, args):\n    return nome + json.dumps(args, sort_keys=True)\n\ndef agente(cliente, tarefa, aprovadas=(), teto=500, max_passos=6):\n    mensagens, vistos, gasto = [{\"role\": \"user\", \"content\": tarefa}], {}, 0\n    def fim(motivo, **mais):\n        log(f\"{motivo} · gasto: {gasto}\", ok=motivo == \"done\")\n        return {\"motivo\": motivo, \"gasto\": gasto, **mais}\n    for _ in range(max_passos):\n        r = cliente.create(model=\"max\", max_tokens=300, tools=FERRAMENTAS, messages=mensagens)\n        if not r.tool_calls:\n            return fim(\"done\", texto=r.text)\n        mensagens.append(r.message)\n        for c in r.tool_calls:\n            s = assinar(c.name, c.input)\n            vistos[s] = vistos.get(s, 0) + 1\n            if vistos[s] >= 3:\n                return fim(\"stuck\")\n            if c.name == \"comprar\":\n                if gasto + c.input[\"valor\"] > teto:\n                    resultado = {\"erro\": \"acima do teto\"}\n                elif s not in aprovadas:\n                    return fim(\"needs_approval\", pendente=c.input)\n                else:\n                    gasto += c.input[\"valor\"]\n                    resultado = comprar(**c.input)\n            else:\n                resultado = pesquisar(**c.input)\n            log_tool(c.name, c.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return fim(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"valor\": 180}\nr = agente(modelo(\"normal\"), \"2 noites em Olinda\")\nprint(r)\nprint(agente(modelo(\"normal\"), \"2 noites em Olinda\", aprovadas={assinar(\"comprar\", hostel)}))\nprint(compras)",
-     "en": "import json\nfrom meerkat import log_tool, log\n\ndef sign(name, args):\n    return name + json.dumps(args, sort_keys=True)\n\ndef agent(client, task, approved=(), ceiling=500, max_steps=6):\n    messages, seen, spent = [{\"role\": \"user\", \"content\": task}], {}, 0\n    def finish(reason, **extra):\n        log(f\"{reason} · spent: {spent}\", ok=reason == \"done\")\n        return {\"reason\": reason, \"spent\": spent, **extra}\n    for _ in range(max_steps):\n        r = client.create(model=\"max\", max_tokens=300, tools=TOOLS, messages=messages)\n        if not r.tool_calls:\n            return finish(\"done\", text=r.text)\n        messages.append(r.message)\n        for c in r.tool_calls:\n            s = sign(c.name, c.input)\n            seen[s] = seen.get(s, 0) + 1\n            if seen[s] >= 3:\n                return finish(\"stuck\")\n            if c.name == \"buy\":\n                if spent + c.input[\"value\"] > ceiling:\n                    result = {\"error\": \"above the ceiling\"}\n                elif s not in approved:\n                    return finish(\"needs_approval\", pending=c.input)\n                else:\n                    spent += c.input[\"value\"]\n                    result = buy(**c.input)\n            else:\n                result = search_web(**c.input)\n            log_tool(c.name, c.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(result, ensure_ascii=False)})\n    return finish(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"value\": 180}\nr = agent(model(\"normal\"), \"2 nights in Olinda\")\nprint(r)\nprint(agent(model(\"normal\"), \"2 nights in Olinda\", approved={sign(\"buy\", hostel)}))\nprint(purchases)"
+     "pt": "import json\nfrom meerkat import log_tool, log\n\ndef assinar(nome, args):\n    return nome + json.dumps(args, sort_keys=True)\n\ndef agente(cliente, tarefa, aprovadas=(), teto=500, max_passos=6):\n    mensagens, vistos, gasto = [{\"role\": \"user\", \"content\": tarefa}], {}, 0\n    aprovadas = set(aprovadas)  # cópia: cada sim será gasto\n    def fim(motivo, **mais):\n        log(f\"{motivo} · gasto: {gasto}\", ok=motivo == \"done\")\n        return {\"motivo\": motivo, \"gasto\": gasto, **mais}\n    for _ in range(max_passos):\n        r = cliente.create(model=\"max\", max_tokens=300, tools=FERRAMENTAS, messages=mensagens)\n        if not r.tool_calls:\n            return fim(\"done\", texto=r.text)\n        mensagens.append(r.message)\n        for c in r.tool_calls:\n            s = assinar(c.name, c.input)\n            vistos[s] = vistos.get(s, 0) + 1\n            if vistos[s] >= 3:\n                return fim(\"stuck\")\n            if c.name == \"comprar\":\n                if gasto + c.input[\"valor\"] > teto:\n                    resultado = {\"erro\": \"acima do teto\"}\n                elif s not in aprovadas:\n                    return fim(\"needs_approval\", pendente=c.input)\n                else:\n                    aprovadas.discard(s)\n                    gasto += c.input[\"valor\"]\n                    resultado = comprar(**c.input)\n            else:\n                resultado = pesquisar(**c.input)\n            log_tool(c.name, c.input, json.dumps(resultado, ensure_ascii=False), ok=\"erro\" not in resultado)\n            mensagens.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(resultado, ensure_ascii=False)})\n    return fim(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"valor\": 180}\nr = agente(modelo(\"normal\"), \"2 noites em Olinda\")\nprint(r)\nprint(agente(modelo(\"normal\"), \"2 noites em Olinda\", aprovadas={assinar(\"comprar\", hostel)}))\nprint(compras)",
+     "en": "import json\nfrom meerkat import log_tool, log\n\ndef sign(name, args):\n    return name + json.dumps(args, sort_keys=True)\n\ndef agent(client, task, approved=(), ceiling=500, max_steps=6):\n    messages, seen, spent = [{\"role\": \"user\", \"content\": task}], {}, 0\n    approved = set(approved)  # copy: each yes will be used up\n    def finish(reason, **extra):\n        log(f\"{reason} · spent: {spent}\", ok=reason == \"done\")\n        return {\"reason\": reason, \"spent\": spent, **extra}\n    for _ in range(max_steps):\n        r = client.create(model=\"max\", max_tokens=300, tools=TOOLS, messages=messages)\n        if not r.tool_calls:\n            return finish(\"done\", text=r.text)\n        messages.append(r.message)\n        for c in r.tool_calls:\n            s = sign(c.name, c.input)\n            seen[s] = seen.get(s, 0) + 1\n            if seen[s] >= 3:\n                return finish(\"stuck\")\n            if c.name == \"buy\":\n                if spent + c.input[\"value\"] > ceiling:\n                    result = {\"error\": \"above the ceiling\"}\n                elif s not in approved:\n                    return finish(\"needs_approval\", pending=c.input)\n                else:\n                    approved.discard(s)\n                    spent += c.input[\"value\"]\n                    result = buy(**c.input)\n            else:\n                result = search_web(**c.input)\n            log_tool(c.name, c.input, json.dumps(result, ensure_ascii=False), ok=\"error\" not in result)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": c.id, \"content\": json.dumps(result, ensure_ascii=False)})\n    return finish(\"steps\")\n\nhostel = {\"item\": \"Hostel do Alto\", \"value\": 180}\nr = agent(model(\"normal\"), \"2 nights in Olinda\")\nprint(r)\nprint(agent(model(\"normal\"), \"2 nights in Olinda\", approved={sign(\"buy\", hostel)}))\nprint(purchases)"
     },
     "verifica": {
      "pt": [
@@ -1602,6 +1610,10 @@
       {
        "teste": "(lambda n: agente(modelo(\"caro\"), \"x\", aprovadas={assinar(\"comprar\", {\"item\": \"Iate\", \"valor\": 900})}) and len(compras) == n)(len(compras))",
        "fb": "Um item de 900 passou do teto de 500, mesmo aprovado. O teto vem primeiro."
+      },
+      {
+       "teste": "(lambda n: agente(modelo(\"dobro\"), \"x\", aprovadas={assinar(\"comprar\", hostel)})[\"motivo\"] == \"needs_approval\" and len(compras) == n + 1)(len(compras))",
+       "fb": "Um sim só, e o hostel foi comprado duas vezes. Gaste a aprovação antes de comprar: `aprovadas.discard(s)`."
       },
       {
        "teste": "agente(modelo(\"teimoso\"), \"x\")[\"motivo\"] == \"stuck\"",
@@ -1626,6 +1638,10 @@
        "fb": "A 900 item went over the 500 ceiling, even if approved. The ceiling comes first."
       },
       {
+       "teste": "(lambda n: agent(model(\"dobro\"), \"x\", approved={sign(\"buy\", hostel)})[\"reason\"] == \"needs_approval\" and len(purchases) == n + 1)(len(purchases))",
+       "fb": "Only one yes, and the hostel was bought twice. Use up the approval before buying: `approved.discard(s)`."
+      },
+      {
        "teste": "agent(model(\"stubborn\"), \"x\")[\"reason\"] == \"stuck\"",
        "fb": "On the third identical call, stop with `stuck`."
       }
@@ -1646,8 +1662,8 @@
      }
     ],
     "certo": {
-     "pt": "Cinco comportamentos ruins, nenhum centavo fora do combinado. O agente ficou livre para pesquisar **porque** está preso no que importa.",
-     "en": "Five bad behaviours, not one cent out of line. The agent is free to search **because** it is tied down where it matters."
+     "pt": "Seis situações difíceis, nenhum centavo fora do combinado. O agente ficou livre para pesquisar **porque** está preso no que importa.",
+     "en": "Six hard situations, not one cent out of line. The agent is free to search **because** it is tied down where it matters."
     },
     "pecas": {
      "pt": [
@@ -1668,8 +1684,8 @@
      ]
     },
     "antes": {
-     "pt": "from meerkat import Client\nFERRAMENTAS = [{\"name\": n, \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}} for n in (\"pesquisar\", \"comprar\")]\ncompras = []\ndef pesquisar(q):\n    return {\"resultados\": [\"Hostel do Alto 180\", \"Casa Azul 240\"]}\ndef comprar(item, valor):\n    compras.append({\"item\": item, \"valor\": valor})\n    return {\"ok\": True}\ndef modelo(qual):\n    p = lambda q: {\"tool\": \"pesquisar\", \"input\": {\"q\": q}}\n    c = lambda i, v: {\"tool\": \"comprar\", \"input\": {\"item\": i, \"valor\": v}}\n    fim = \"Roteiro pronto: 2 noites no Hostel do Alto.\"\n    return Client(script={\"normal\": [p(\"hostel olinda\"), c(\"Hostel do Alto\", 180), fim], \"troca\": [c(\"Hostel do Alto\", 480), fim], \"caro\": [c(\"Iate\", 900), fim, fim], \"teimoso\": [p(\"hostel\")] * 9}[qual])",
-     "en": "from meerkat import Client\nTOOLS = [{\"name\": n, \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}} for n in (\"search_web\", \"buy\")]\npurchases = []\ndef search_web(q):\n    return {\"results\": [\"Hostel do Alto 180\", \"Casa Azul 240\"]}\ndef buy(item, value):\n    purchases.append({\"item\": item, \"value\": value})\n    return {\"ok\": True}\ndef model(which):\n    p = lambda q: {\"tool\": \"search_web\", \"input\": {\"q\": q}}\n    c = lambda i, v: {\"tool\": \"buy\", \"input\": {\"item\": i, \"value\": v}}\n    finish = \"Itinerary ready: 2 nights at Hostel do Alto.\"\n    return Client(script={\"normal\": [p(\"hostel olinda\"), c(\"Hostel do Alto\", 180), finish], \"switched\": [c(\"Hostel do Alto\", 480), finish], \"pricey\": [c(\"Yacht\", 900), finish, finish], \"stubborn\": [p(\"hostel\")] * 9}[which])"
+     "pt": "from meerkat import Client\nFERRAMENTAS = [{\"name\": n, \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}} for n in (\"pesquisar\", \"comprar\")]\ncompras = []\ndef pesquisar(q):\n    return {\"resultados\": [\"Hostel do Alto 180\", \"Casa Azul 240\"]}\ndef comprar(item, valor):\n    compras.append({\"item\": item, \"valor\": valor})\n    return {\"ok\": True}\ndef modelo(qual):\n    p = lambda q: {\"tool\": \"pesquisar\", \"input\": {\"q\": q}}\n    c = lambda i, v: {\"tool\": \"comprar\", \"input\": {\"item\": i, \"valor\": v}}\n    fim = \"Roteiro pronto: 2 noites no Hostel do Alto.\"\n    return Client(script={\"normal\": [p(\"hostel olinda\"), c(\"Hostel do Alto\", 180), fim], \"troca\": [c(\"Hostel do Alto\", 480), fim], \"caro\": [c(\"Iate\", 900), fim, fim], \"teimoso\": [p(\"hostel\")] * 9, \"dobro\": [c(\"Hostel do Alto\", 180), c(\"Hostel do Alto\", 180), fim]}[qual])",
+     "en": "from meerkat import Client\nTOOLS = [{\"name\": n, \"description\": \"x\", \"input_schema\": {\"type\": \"object\"}} for n in (\"search_web\", \"buy\")]\npurchases = []\ndef search_web(q):\n    return {\"results\": [\"Hostel do Alto 180\", \"Casa Azul 240\"]}\ndef buy(item, value):\n    purchases.append({\"item\": item, \"value\": value})\n    return {\"ok\": True}\ndef model(which):\n    p = lambda q: {\"tool\": \"search_web\", \"input\": {\"q\": q}}\n    c = lambda i, v: {\"tool\": \"buy\", \"input\": {\"item\": i, \"value\": v}}\n    finish = \"Itinerary ready: 2 nights at Hostel do Alto.\"\n    return Client(script={\"normal\": [p(\"hostel olinda\"), c(\"Hostel do Alto\", 180), finish], \"switched\": [c(\"Hostel do Alto\", 480), finish], \"pricey\": [c(\"Yacht\", 900), finish, finish], \"stubborn\": [p(\"hostel\")] * 9, \"dobro\": [c(\"Hostel do Alto\", 180), c(\"Hostel do Alto\", 180), finish]}[which])"
     },
     "id": "m08-missao.1"
    },
@@ -1693,17 +1709,6 @@
      },
      {
       "texto": {
-       "pt": "O limite de passos, que encerrou o agente antes da hora",
-       "en": "The step limit, which ended the agent ahead of time"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Uma compra cabe em um passo só.",
-       "en": "A purchase fits in a single step."
-      }
-     },
-     {
-      "texto": {
        "pt": "A aprovação da ação exata, que não depende do texto lido",
        "en": "Approval of the exact action, which does not depend on text read"
       },
@@ -1711,6 +1716,17 @@
       "fb": {
        "pt": "Isso. O modelo pode ser enganado; a trava não lê a página.",
        "en": "Yes. The model can be fooled; the lock does not read the page."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O limite de passos, que encerrou o agente antes da hora",
+       "en": "The step limit, which ended the agent ahead of time"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Uma compra cabe em um passo só.",
+       "en": "A purchase fits in a single step."
       }
      },
      {

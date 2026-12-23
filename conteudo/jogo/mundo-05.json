@@ -148,17 +148,6 @@
      },
      {
       "texto": {
-       "pt": "Um erro, porque a palavra drone não existe no índice",
-       "en": "An error, because the word drone does not exist in the index"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "O modelo gera vetor para qualquer texto, conhecido ou não.",
-       "en": "The model produces a vector for any text, known or not."
-      }
-     },
-     {
-      "texto": {
        "pt": "O documento menos distante, mesmo sem nada a ver",
        "en": "The least distant document, even if it is unrelated"
       },
@@ -166,6 +155,17 @@
       "fb": {
        "pt": "Isso. Sempre existe um mais próximo. Cabe a você dizer se está perto o bastante.",
        "en": "Yes. There is always a closest one. It is up to you to say whether it is close enough."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um erro, porque a palavra drone não existe no índice",
+       "en": "An error, because the word drone does not exist in the index"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O modelo gera vetor para qualquer texto, conhecido ou não.",
+       "en": "The model produces a vector for any text, known or not."
       }
      },
      {
@@ -333,16 +333,16 @@
     },
     "texto": [
      {
-      "pt": "O **cosseno** mede o ângulo entre dois vetores: 1 é a mesma direção, 0 é nada a ver. Ele ignora o tamanho do vetor e olha só para onde aponta.",
-      "en": "The **cosine** measures the angle between two vectors: 1 is the same direction, 0 is unrelated. It ignores the vector's length and looks only at where it points."
+      "pt": "O **cosseno** mede o ângulo entre dois vetores: 1 é a mesma direção, 0 é nada a ver, −1 é a direção oposta. Ele ignora o tamanho do vetor e olha só para onde aponta.",
+      "en": "The **cosine** measures the angle between two vectors: 1 is the same direction, 0 is unrelated, −1 is the opposite direction. It ignores the vector's length and looks only at where it points."
      },
      {
       "pt": "A conta: multiplique posição por posição e some (o **produto escalar**); divida pelo tamanho de cada vetor.",
       "en": "The sum: multiply position by position and add up (the **dot product**); divide by the length of each vector."
      },
      {
-      "pt": "Se os vetores já vêm com tamanho 1, o produto escalar **é** o cosseno. Por isso os bancos vetoriais guardam tudo normalizado.",
-      "en": "If vectors already have length 1, the dot product **is** the cosine. That is why vector databases store everything normalised."
+      "pt": "Se os vetores já vêm com tamanho 1, o produto escalar **é** o cosseno. Por isso muita gente normaliza antes de guardar. Confira se o seu modelo e o seu banco já fazem isso.",
+      "en": "If vectors already have length 1, the dot product **is** the cosine. That is why many people normalise before storing. Check whether your model and database already do it."
      }
     ]
    },
@@ -362,6 +362,22 @@
      }
     ],
     "quem": "tico"
+   },
+   {
+    "titulo": {
+     "pt": "Escolher o modelo de embedding",
+     "en": "Choosing the embedding model"
+    },
+    "texto": [
+     {
+      "pt": "Quatro perguntas. Ele vai bem em **português**? Aceita o tamanho dos seus trechos? Pede modos diferentes para **pergunta** e **documento** (muitos pedem, e trocar os dois derruba a busca em silêncio)? Quantas **dimensões** tem, já que o dobro delas ocupa o dobro do espaço?",
+      "en": "Four questions. Does it do well in **your language**? Does it accept the length of your passages? Does it want different modes for **questions** and **documents** (many do, and mixing them up quietly ruins the search)? How many **dimensions** does it have, since twice as many take twice the space?"
+     },
+     {
+      "pt": "Ranking público serve para montar a lista curta. Quem decide é o **seu** conjunto de ouro, com as suas perguntas. E trocar depois custa refazer o índice inteiro.",
+      "en": "Public rankings are good for a shortlist. What decides is **your** golden set, with your questions. And changing later means rebuilding the whole index."
+     }
+    ]
    }
   ],
   "exercicios": [
@@ -790,8 +806,8 @@
      }
     ],
     "certo": {
-     "pt": "Na segunda passada só `a` foi refeito. Com 100 mil documentos e 50 mudanças por dia, é a diferença entre centavos e uma reindexação completa. Trocou o **modelo** de embedding? Aí refaz tudo, sem atalho.",
-     "en": "On the second pass only `a` was redone. With 100,000 documents and 50 changes a day, that is the difference between pennies and a full reindex. Changed the embedding **model**? Then redo everything, no shortcut."
+     "pt": "Na segunda passada só `a` foi refeito. Com 100 mil documentos e 50 mudanças por dia, é a diferença entre centavos e uma reindexação completa. Trocou o **modelo** de embedding? Aí refaz tudo, sem atalho. E cuidado: a assinatura olha só o texto. Se mudar **quem pode ver** ou a vigência, atualize a ficha sempre, mesmo sem refazer o vetor.",
+     "en": "On the second pass only `a` was redone. With 100,000 documents and 50 changes a day, that is the difference between pennies and a full reindex. Changed the embedding **model**? Then redo everything, no shortcut. And beware: the fingerprint only looks at the text. If **who may see it** or its validity changes, always update the record, even without redoing the vector."
     },
     "pecas": {
      "pt": [
@@ -829,17 +845,6 @@
      },
      {
       "texto": {
-       "pt": "Quantos dos melhores a versão rápida ainda acha",
-       "en": "How many of the true best the fast version still finds"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Compare com a busca exata em uma amostra: é o recall do índice.",
-       "en": "Yes. Compare against exact search on a sample: that is the index's recall."
-      }
-     },
-     {
-      "texto": {
        "pt": "Se a busca devolve sempre a mesma quantidade de trechos",
        "en": "Whether the search always returns the same number of passages"
       },
@@ -858,6 +863,17 @@
       "fb": {
        "pt": "Quer dizer que ela pode pular o melhor trecho inteiro.",
        "en": "It means it may skip the best passage altogether."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Quantos dos melhores a versão rápida ainda acha",
+       "en": "How many of the true best the fast version still finds"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Compare com a busca exata em uma amostra: é o recall do índice.",
+       "en": "Yes. Compare against exact search on a sample: that is the index's recall."
       }
      }
     ],
@@ -931,8 +947,8 @@
     },
     "texto": [
      {
-      "pt": "O cosseno vai de 0 a 1; o BM25 pode dar 14. Somar os dois é somar metros com quilos.",
-      "en": "Cosine goes from 0 to 1; BM25 may give 14. Adding them is adding metres to kilos."
+      "pt": "O cosseno nunca passa de 1; o BM25 pode dar 14. Somar os dois é somar metros com quilos.",
+      "en": "Cosine never goes above 1; BM25 may give 14. Adding them is adding metres to kilos."
      },
      {
       "pt": "A **fusão por posição** (RRF) resolve: cada lista dá 1 ÷ (60 + posição) a cada documento, e somam-se os pontos. Quem aparece bem nas duas listas sobe. O 60 só amacia a vantagem do primeiro lugar.",
@@ -1246,6 +1262,17 @@
     "opcoes": [
      {
       "texto": {
+       "pt": "O assunto é o mesmo; traga os dois trechos e deixe o modelo ler",
+       "en": "The topic is the same; fetch both passages and let the model read"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A busca acha o assunto; quem lê o “não” é a etapa seguinte.",
+       "en": "Yes. Search finds the topic; the next step is what reads the “not”."
+      }
+     },
+     {
+      "texto": {
        "pt": "O vetor está errado; repita a palavra “não” três vezes na busca",
        "en": "The vector is wrong; repeat the word “not” three times in the search"
       },
@@ -1275,17 +1302,6 @@
       "fb": {
        "pt": "Vetor novo do mesmo texto é o mesmo vetor.",
        "en": "A new vector of the same text is the same vector."
-      }
-     },
-     {
-      "texto": {
-       "pt": "O assunto é o mesmo; traga os dois trechos e deixe o modelo ler",
-       "en": "The topic is the same; fetch both passages and let the model read"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. A busca acha o assunto; quem lê o “não” é a etapa seguinte.",
-       "en": "Yes. Search finds the topic; the next step is what reads the “not”."
       }
      }
     ],
@@ -1337,8 +1353,8 @@
       "en": "“I tried a few questions and it looked good” is not a measurement. Build a **golden set**: real questions and, for each, which passages answer it."
      },
      {
-      "pt": "**Recall@k**: dos trechos que respondem, quantos apareceram entre os k primeiros. **MRR**: a média de 1 ÷ posição do primeiro acerto. O primeiro diz se achou; o segundo, se achou cedo.",
-      "en": "**Recall@k**: of the passages that answer, how many showed up in the top k. **MRR**: the average of 1 ÷ position of the first hit. The first says whether it was found; the second, whether it was found early."
+      "pt": "**Recall@k**: dos trechos que respondem, quantos apareceram entre os k primeiros. **MRR**: a média de 1 ÷ posição do primeiro acerto. O primeiro diz se achou; o segundo, se achou cedo. Existe também a **precisão@k**, que parte dos k serve: importa quando cada trecho a mais custa e distrai.",
+      "en": "**Recall@k**: of the passages that answer, how many showed up in the top k. **MRR**: the average of 1 ÷ position of the first hit. The first says whether it was found; the second, whether it was found early. There is also **precision@k**, the share of the k that is useful: it matters when each extra passage costs money and distracts."
      }
     ]
    },
@@ -1412,8 +1428,8 @@
      }
     ],
     "certo": {
-     "pt": "Recall@3 de 0,625: em mais de um terço dos casos o modelo nem **recebe** o trecho que precisava. Não há instrução que conserte isso depois.",
-     "en": "Recall@3 of 0.625: in over a third of cases the model never even **receives** the passage it needed. No instruction can fix that afterwards."
+     "pt": "Recall@3 de 0,625: em 1 das 4 perguntas nenhum trecho certo **chega** ao modelo, e em outra chega só metade. Não há instrução que conserte isso depois.",
+     "en": "Recall@3 of 0.625: in 1 of the 4 questions no right passage **reaches** the model, and in another only half does. No instruction can fix that afterwards."
     },
     "pecas": {
      "pt": [
@@ -1478,17 +1494,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "No que acontece depois da busca: contexto, instrução, modelo",
-       "en": "On what happens after the search: context, instruction, model"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. O trecho chega em 95% das vezes. O erro está em como é usado.",
-       "en": "Yes. The passage arrives 95% of the time. The error is in how it is used."
-      }
-     },
-     {
-      "texto": {
        "pt": "No modelo de embedding, que deveria chegar a 0,99 de recall",
        "en": "On the embedding model, which ought to reach 0.99 recall"
       },
@@ -1518,6 +1523,17 @@
       "fb": {
        "pt": "Vale conferir, mas os 70% saíram das mesmas perguntas.",
        "en": "Worth checking, but the 70% came from the same questions."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No que acontece depois da busca: contexto, instrução, modelo",
+       "en": "On what happens after the search: context, instruction, model"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O trecho chega em 95% das vezes. O erro está em como é usado.",
+       "en": "Yes. The passage arrives 95% of the time. The error is in how it is used."
       }
      }
     ],
@@ -1692,17 +1708,6 @@
      },
      {
       "texto": {
-       "pt": "As oito de hoje, repetidas até o número ficar estatístico",
-       "en": "Today's eight, repeated until the number becomes statistical"
-      },
-      "ok": false,
-      "fb": {
-       "pt": "Repetir a mesma pergunta não traz informação nova.",
-       "en": "Repeating the same question brings no new information."
-      }
-     },
-     {
-      "texto": {
        "pt": "Cem buscas reais do site, inclusive as que não acharam nada",
        "en": "A hundred real site searches, including ones that found nothing"
       },
@@ -1710,6 +1715,17 @@
       "fb": {
        "pt": "Isso. As que falharam hoje são justamente as que a nova busca promete resolver.",
        "en": "Yes. Those that fail today are exactly the ones the new search promises to solve."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As oito de hoje, repetidas até o número ficar estatístico",
+       "en": "Today's eight, repeated until the number becomes statistical"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Repetir a mesma pergunta não traz informação nova.",
+       "en": "Repeating the same question brings no new information."
       }
      }
     ],

@@ -20,7 +20,9 @@ LICOES = [
             tabela={"colunas": ["stop_reason", P("significa", "means"), P("o que fazer", "what to do")], "linhas": [
                 ["end_turn", P("terminou de falar", "finished speaking"), P("usar a resposta", "use the answer")],
                 ["max_tokens", P("bateu no teto, foi cortada", "hit the ceiling, was cut off"), P("não confiar: está pela metade", "do not trust it: it is half done")],
-                ["tool_use", P("pediu uma ferramenta", "asked for a tool"), P("executar e devolver o resultado", "run it and return the result")]],
+                ["tool_use", P("pediu uma ferramenta", "asked for a tool"), P("executar e devolver o resultado", "run it and return the result")],
+                ["refusal", P("recusou por segurança", "refused for safety reasons"), P("não repetir igual; mostrar uma saída honesta", "do not repeat it unchanged; show an honest exit")],
+                [P("janela cheia", "window full"), P("acabou o espaço do contexto", "ran out of context space"), P("encurtar a entrada e refazer", "shorten the input and redo it")]],
                 "legenda": P("Por que o modelo parou (os nomes mudam um pouco entre fornecedores)", "Why the model stopped (names vary a little between vendors)")}),
         ideia(("A resposta cortada", "The cut-off answer"), [
             ("Pus `max_tokens=20` para economizar. O assistente respondeu “A obra é permitida no sábado” e parou. O resto era “das 9h às 13h”. A frase cortada **parecia** completa!",
@@ -40,7 +42,7 @@ LICOES = [
                '''
 from meerkat import Client
 
-LONGA = "«Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.|Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift and take the rubble away yourself.»"
+LONGA = "«Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.|Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead and protect the lift.»"
 cliente = Client(script=[LONGA] * 6)
 
 def completa(pergunta, teto=20):
@@ -55,7 +57,7 @@ print(completa("«Quais são as regras de obra?|What are the rules for works?»"
 ''', '''
 from meerkat import Client
 
-LONGA = "«Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.|Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift and take the rubble away yourself.»"
+LONGA = "«Obras: de segunda a sexta, das 8h às 17h; sábado, das 9h às 13h; domingo e feriado, proibidas. Avise a portaria dois dias antes e proteja o elevador.|Works: Monday to Friday, 8am to 5pm; Saturday, 9am to 1pm; Sundays and holidays, forbidden. Tell the front desk two days ahead, protect the lift.»"
 cliente = Client(script=[LONGA] * 6)
 
 def completa(pergunta, teto=20):
@@ -93,9 +95,16 @@ print(completa("«Quais são as regras de obra?|What are the rules for works?»"
         ideia(("A parte que se repete", "The part that repeats"), [
             ("Num assistente, a instrução e os documentos fixos vão de novo **em toda chamada**. Muitos fornecedores guardam esse começo em **cache** e cobram uma fração quando ele se repete idêntico.",
              "In an assistant, the instruction and fixed documents go again **on every call**. Many vendors keep that beginning in a **cache** and charge a fraction when it repeats identically."),
+            ("Tem letra miúda. O cache **vence** em minutos ou horas, só vale acima de um tamanho mínimo (de uns 500 a 4.000 tokens, conforme o modelo) e, em alguns fornecedores, **gravar** custa mais que a entrada comum. O que conta é a taxa de acerto, e ela se mede.",
+             "There is small print. The cache **expires** after minutes or hours, only applies above a minimum size (about 500 to 4,000 tokens, depending on the model) and, with some vendors, **writing** to it costs more than ordinary input. What counts is the hit rate, and you measure it."),
             ("Idêntico mesmo: uma data com segundos no topo da instrução muda o começo e joga o cache fora. Por isso, o que é fixo vem **primeiro** e o que varia vem **depois**.",
              "Truly identical: a timestamp with seconds at the top of the instruction changes the beginning and throws the cache away. So what is fixed goes **first** and what varies goes **after**.")],
             termo=(("Cache de prompt", "Prompt cache"), ("Desconto na entrada quando o começo do pedido é igual ao de uma chamada recente.", "A discount on input when the start of the request matches a recent call."))),
+        ideia(("O que você paga e não vê", "What you pay for and do not see"), [
+            ("Muitos modelos **raciocinam** antes de responder. Esses tokens nem sempre aparecem na tela, mas entram na conta como **saída** e gastam o `max_tokens`. O controle costuma ser um **nível de esforço**: baixo para classificar, alto para problema difícil. Teste do mais baixo para cima.",
+             "Many models **reason** before answering. Those tokens do not always show on screen, but they are charged as **output** and use up `max_tokens`. The control is usually an **effort level**: low for classifying, high for hard problems. Test from the lowest up."),
+            ("E o que não tem pressa pode ir em **lote**: você entrega milhares de pedidos de uma vez, recebe depois (em geral em até 24 horas) e, em vários fornecedores, paga a metade. Serve para avaliação, resumo noturno e reclassificação; não para chat.",
+             "And work that is not urgent can go in a **batch**: you hand over thousands of requests at once, get them back later (usually within 24 hours) and, with several vendors, pay half. Good for evaluation, nightly summaries and reclassification; not for chat.")]),
     ], [
         numero(("Uma chamada ao modelo `mini` leva 3.000 tokens de entrada e devolve 400 de saída. Quanto custam **mil** chamadas dessas, em créditos?", "A call to the `mini` model sends 3,000 input tokens and returns 400 output tokens. How much do **one thousand** such calls cost, in credits?"), 5,
                [("Quantos tokens de cada tipo somam as mil chamadas?", "How many tokens of each kind do the thousand calls add up to?"), ("Entrada: 1 por milhão. Saída: 5 por milhão. Some as duas contas.", "Input: 1 per million. Output: 5 per million. Add the two."), ("Com 1.000 de entrada e 100 de saída, mil chamadas são 1 milhão e 0,1 milhão: 1 + 0,5 = 1,5.", "With 1,000 input and 100 output, a thousand calls make 1 million and 0.1 million: 1 + 0.5 = 1.5.")],
@@ -145,6 +154,14 @@ print(f"«economia|saving»: {1 - com_cache / sem_cache:.0%}")
                   700, 85, 4.0),
               [("Qual escolha corta mais custo sem tirar qualidade?", "Which choice cuts the most cost without hurting quality?"), ("O cache barateia o que é fixo. Histórico inteiro quase não melhora a resposta. Resposta longa custa caro e ainda demora.", "The cache makes fixed text cheap. Full history barely improves the answer. Long answers are costly and slow."), ("Num outro caso: ligar o cache e responder curto baixou a conta de 900 para 210, com a mesma qualidade.", "In another case: turning the cache on and answering briefly cut the bill from 900 to 210, at the same quality.")],
               ("Antes de trocar o modelo, corte o desperdício: o que se repete, o que ninguém lê e o que sobra do histórico. Os pontos de qualidade aqui são de exemplo; na vida real, eles vêm dos seus testes.", "Before switching models, cut waste: what repeats, what nobody reads and what is left over from the history. The quality points here are illustrative; in real life they come from your tests.")),
+        numero(("Agora a vida real: gravar no cache custa **1,25 ×** a entrada e nem toda conversa encontra o começo guardado. Se todas acertassem o cache, o mês custaria 29 créditos; se todas errassem (e gravassem), 167. Com **60%** de acerto, quantos créditos?", "Now real life: writing to the cache costs **1.25 ×** the input price and not every conversation finds the beginning stored. If all hit the cache, the month would cost 29 credits; if all missed (and wrote), 167. With a **60%** hit rate, how many credits?"), 84.2,
+               [("Que parte das conversas paga cada preço?", "What share of conversations pays each price?"), ("Média ponderada: 0,6 × um preço + 0,4 × o outro.", "Weighted average: 0.6 × one price + 0.4 × the other."), ("Com 90% de acerto: 0,9 × 29 + 0,1 × 167 = 42,8.", "With a 90% hit rate: 0.9 × 29 + 0.1 × 167 = 42.8.")],
+               ("0,6 × 29 + 0,4 × 167 = 84,2. Contra os 137 sem cache, a economia real é de 39%, não de 79%. Por isso se mede a **taxa de acerto** nos tokens de cache que a API devolve no uso.", "0.6 × 29 + 0.4 × 167 = 84.2. Against 137 with no cache, the real saving is 39%, not 79%. That is why you measure the **hit rate** from the cached tokens the API returns in the usage."), tol=0.6, unidade=("créditos", "credits"),
+               erros=[(98, "Você tirou a média simples dos dois. O acerto é de 60%, não de 50%.", "You took the plain average of the two. The hit rate is 60%, not 50%."), (111.8, "Você trocou os pesos: 60% pagam o preço baixo.", "You swapped the weights: 60% pay the low price.")]),
+        numero(("Um modelo que raciocina responde com 200 tokens visíveis, mas gasta **1.800 de raciocínio** antes, cobrados como saída. A entrada é de 1.000 tokens, no `mini`. Quanto custam **mil** chamadas?", "A reasoning model answers with 200 visible tokens, but first spends **1,800 on reasoning**, charged as output. The input is 1,000 tokens, on `mini`. How much do **one thousand** calls cost?"), 11,
+               [("O que a pessoa não vê também sai do modelo?", "Does what the person cannot see also come out of the model?"), ("Saída = visível + raciocínio. Entrada a 1, saída a 5 por milhão.", "Output = visible + reasoning. Input at 1, output at 5 per million."), ("Com 500 de entrada, 100 visíveis e 400 de raciocínio: 0,5 + 0,5 × 5 = 3.", "With 500 input, 100 visible and 400 reasoning: 0.5 + 0.5 × 5 = 3.")],
+               ("1 + 2 × 5 = 11 créditos. Olhando só o texto na tela, pareceria 2. Leia os tokens de saída no uso, nunca o tamanho do texto.", "1 + 2 × 5 = 11 credits. Judging by the text on screen, it would look like 2. Read the output tokens in the usage, never the length of the text."), unidade=("créditos", "credits"),
+               erros=[(2, "Você cobrou só os 200 tokens visíveis. O raciocínio também é saída.", "You only charged the 200 visible tokens. Reasoning is output too."), (3.8, "O raciocínio é cobrado como saída, a 5 por milhão, não como entrada.", "Reasoning is charged as output, at 5 per million, not as input.")]),
     ], ("Custo = tokens de cada tipo × preço ÷ 1 milhão. **Fixo primeiro, variável depois** para aproveitar o cache; saída é a parte cara.", "Cost = tokens of each kind × price ÷ 1 million. **Fixed first, variable after** to use the cache; output is the expensive part."),
         seo=("custo-de-tokens-e-cache-de-prompt", "Quanto custa uma chamada de IA: tokens e cache de prompt", "Aprenda a calcular o custo de uma aplicação com IA por tokens de entrada, cache e saída. Exercício em Python grátis.")),
 
@@ -196,7 +213,7 @@ print("«chave em uso|key in use»: ..." + chave[-4:])
                     ("Criptografar a chave de API guardada no servidor da loja", "Encrypting the API key stored on the shop's server", "Bom hábito, mas a chave não vazou. O gasto veio pelo caminho normal.", "Good habit, but the key did not leak. The spending came through the normal path."),
                     ("Um modelo menor, que deixaria as 40 mil chamadas mais baratas", "A smaller model, which would make the 40,000 calls cheaper", "Baixa o prejuízo e deixa a porta aberta: amanhã podem ser 400 mil.", "It lowers the loss and leaves the door open: tomorrow it may be 400,000.")),
                 [("A chave foi usada por quem não devia ou do jeito que não devia?", "Was the key used by the wrong person, or in the wrong way?"), ("Pense em quantidade: por pessoa, por minuto e por mês.", "Think of quantity: per person, per minute and per month."), ("Caixa eletrônico tem senha **e** limite de saque.", "A cash machine has a PIN **and** a withdrawal limit.")],
-                ("Limite por usuário, teto diário e alerta em 50% do orçamento. São três linhas de configuração que evitam um domingo ruim.", "Per-user limits, a daily cap and an alert at 50% of budget. Three lines of configuration that prevent a bad Sunday.")),
+                ("Limite por usuário, teto diário e alerta em 50% do orçamento. É pouca configuração para evitar um domingo ruim.", "Per-user limits, a daily cap and an alert at 50% of budget. It is little configuration to prevent a bad Sunday.")),
     ], ("Chave no **servidor**, em variável de ambiente ou cofre. Vazou? **Revogue primeiro.** E ponha limite de uso por pessoa e teto de gasto.", "The key stays on the **server**, in an environment variable or vault. Leaked? **Revoke first.** And set per-person limits and a spending cap."),
         seo=("proteger-chave-de-api-python", "Como proteger a chave de API do seu app com IA", "Variável de ambiente, servidor no meio, limite por usuário e o que fazer quando a chave vaza. Aula grátis com Python.")),
 
@@ -209,8 +226,8 @@ print("«chave em uso|key in use»: ..." + chave[-4:])
         ideia(("Espera que cresce, com sorteio", "Growing waits, with a dice roll"), [
             ("Se o serviço está afogado, insistir de meio em meio segundo empurra a cabeça dele para baixo. Espere 1 s, 2 s, 4 s, 8 s: a **espera exponencial**.",
              "If the service is drowning, retrying every half second pushes its head under. Wait 1 s, 2 s, 4 s, 8 s: **exponential backoff**."),
-            ("E some um pedacinho **sorteado**. Sem ele, mil clientes que caíram juntos voltam juntos, no mesmo segundo, e derrubam tudo de novo. Se o erro trouxer `retry_after`, respeite: o servidor está dizendo quando voltar.",
-             "And add a **random** bit. Without it, a thousand clients that failed together come back together, in the same second, and knock it all down again. If the error carries `retry_after`, respect it: the server is telling you when to return.")],
+            ("E some um pedacinho **sorteado**. Sem ele, mil clientes que caíram juntos voltam juntos, no mesmo segundo, e derrubam tudo de novo. Se o erro trouxer `retry_after`, respeite: o servidor está dizendo quando voltar. Exceção: 429 por **saldo ou cota esgotada** não passa com espera; pare e avise.",
+             "And add a **random** bit. Without it, a thousand clients that failed together come back together, in the same second, and knock it all down again. If the error carries `retry_after`, respect it: the server is telling you when to return. The exception: a 429 for **exhausted credit or quota** does not go away by waiting; stop and alert.")],
             termo=(("Jitter", "Jitter"), ("Parte aleatória somada à espera, para os clientes não voltarem todos ao mesmo tempo.", "A random part added to the wait so clients do not all come back at once."))),
     ], [
         banca(("Para cada falha, qual é a reação certa?", "For each failure, what is the right reaction?"),
@@ -222,8 +239,8 @@ print("«chave em uso|key in use»: ..." + chave[-4:])
                   (("400: resultado de ferramenta sem o pedido correspondente", "400: tool result without its matching call"), "cor", ("É erro na montagem do histórico, do seu lado.", "It is an error in how you built the history, on your side."))]),
               [("Se eu repetir exatamente igual daqui a um minuto, muda alguma coisa?", "If I repeat it exactly the same in a minute, does anything change?"), ("429 e 5xx passam com o tempo. 400 pede conserto. 401 pede gente.", "429 and 5xx pass with time. 400 needs a fix. 401 needs a person."), ("Linha ocupada: ligue depois. Número errado: confira o número. Telefone cortado: fale com a operadora.", "Line busy: call later. Wrong number: check the number. Line cut off: talk to the phone company.")],
               ("Separar passageiro, corrigível e fatal é metade de um cliente de API bem feito.", "Telling transient, fixable and fatal apart is half of a well-made API client.")),
-        codigo(("Escreva `robusta`: no máximo 4 tentativas, espera de `2 ** tentativa` segundos mais um sorteio de até 1 s. Erro 400 não pode ser repetido. O relógio é simulado: `time.sleep` não prende a tela.",
-                "Write `robust_call`: at most 4 attempts, waiting `2 ** attempt` seconds plus a random part of up to 1 s. A 400 error must not be retried. The clock is simulated: `time.sleep` does not freeze the screen."),
+        codigo(("Escreva `robusta`: no máximo 4 tentativas, espera de `2 ** tentativa` segundos mais um sorteio de até 1 s; se o erro trouxer `retry_after`, espere pelo menos isso. Erro 400 não pode ser repetido. O relógio é simulado: `time.sleep` não prende a tela.",
+                "Write `robust_call`: at most 4 attempts, waiting `2 ** attempt` seconds plus a random part of up to 1 s; if the error carries `retry_after`, wait at least that long. A 400 error must not be retried. The clock is simulated: `time.sleep` does not freeze the screen."),
                '''
 import random
 import time
@@ -235,12 +252,13 @@ def robusta(cliente, mensagens, maximo=4):
     for tentativa in range(maximo):
         try:
             return cliente.create(model="mini", max_tokens=200, messages=mensagens)
-        except ___:
+        except ___ as erro:
             if tentativa == maximo - 1:
                 raise  # «acabaram as tentativas|out of attempts»
-            time.sleep(___ + random.uniform(0, 1))
+            base = max(___, getattr(erro, "retry_after", 0))
+            time.sleep(base + random.uniform(0, 1))
 
-cliente = Client(script=["503", "429", "«Aberto das 9h às 18h.|Open from 9am to 6pm.»"])
+cliente = Client(script=["429", "503", "503", "«Aberto das 9h às 18h.|Open from 9am to 6pm.»"])
 print(robusta(cliente, [{"role": "user", "content": "«Que horas abre?|What time do you open?»"}]).text)
 ''', '''
 import random
@@ -253,15 +271,16 @@ def robusta(cliente, mensagens, maximo=4):
     for tentativa in range(maximo):
         try:
             return cliente.create(model="mini", max_tokens=200, messages=mensagens)
-        except PASSAGEIROS:
+        except PASSAGEIROS as erro:
             if tentativa == maximo - 1:
                 raise  # «acabaram as tentativas|out of attempts»
-            time.sleep(2 ** tentativa + random.uniform(0, 1))
+            base = max(2 ** tentativa, getattr(erro, "retry_after", 0))
+            time.sleep(base + random.uniform(0, 1))
 
-cliente = Client(script=["503", "429", "«Aberto das 9h às 18h.|Open from 9am to 6pm.»"])
+cliente = Client(script=["429", "503", "503", "«Aberto das 9h às 18h.|Open from 9am to 6pm.»"])
 print(robusta(cliente, [{"role": "user", "content": "«Que horas abre?|What time do you open?»"}]).text)
 ''', [('"18h" in _saida or "6pm" in _saida', "A resposta não chegou. Capture os erros passageiros e tente de novo.", "The answer never arrived. Catch the transient errors and try again."),
-      ('len(_esperas) == 2 and 1 <= _esperas[0] <= 2 and 2 <= _esperas[1] <= 3', "As esperas deveriam crescer: 1 a 2 s, depois 2 a 3 s. Use `2 ** tentativa`.", "Waits should grow: 1 to 2 s, then 2 to 3 s. Use `2 ** attempt`."),
+      ('len(_esperas) == 3 and 2 <= _esperas[0] <= 3 and 2 <= _esperas[1] <= 3 and 4 <= _esperas[2] <= 5', "Três esperas: a 1ª respeita o `retry_after=2` do 429; as outras seguem `2 ** tentativa`. E some o sorteio.", "Three waits: the 1st respects the 429's `retry_after=2`; the others follow `2 ** attempt`. Then add the random part."),
       ('(lambda c: _levanta(robusta, c, [{"role": "user", "content": "oi"}]) == "BadRequestError" and len(c.calls) == 1)(_meerkat.Client(script=["400", "ok", "ok", "ok"]))', "O erro 400 está sendo repetido. Capture só os tipos em `PASSAGEIROS`.", "The 400 error is being retried. Catch only the types in `TRANSIENT`."),
       ('(lambda c: _levanta(robusta, c, [{"role": "user", "content": "oi"}]) == "ServerError" and len(c.calls) == 4)(_meerkat.Client(script=["503"] * 9))', "Depois de 4 tentativas o erro precisa subir, em vez de sumir.", "After 4 attempts the error must be raised rather than vanish.")],
                [("Quais erros melhoram sozinhos?", "Which errors get better on their own?"), ("`except TUPLA:` captura qualquer tipo que esteja nela. A espera dobra: `2 ** tentativa`.", "`except TUPLE:` catches any type in it. The wait doubles: `2 ** attempt`."), ("`except (ConnectionError, TimeoutError): time.sleep(3 ** n)`", "`except (ConnectionError, TimeoutError): time.sleep(3 ** n)`")],
@@ -326,8 +345,8 @@ print(f"«em fila|queued»: {em_fila:.1f} s · «de 5 em 5|5 at a time»: {em_gr
 ''', [('_perto(em_fila, 28.0)', "Em fila, uma começa quando a outra acaba: os tempos se somam.", "In a queue, one starts when the other ends: the times add up."),
       ('_perto(em_grupos, 11.8)', "O grupo só acaba quando a chamada **mais lenta** acaba.", "The group only ends when its **slowest** call ends.")],
                [("Cinco pessoas saem juntas. Quando o grupo chegou?", "Five people leave together. When has the group arrived?"), ("Em fila, soma. Junto, o maior.", "Queued: the sum. Together: the largest."), ("Três panelas no fogo, 5, 8 e 20 minutos: juntas, 20.", "Three pots on the stove, 5, 8 and 20 minutes: together, 20.")],
-               ("De 28 para 11,8 segundos, e quase tudo por causa de **uma** chamada de 9,5 s. Por isso se acompanha o percentil 95, e não a média: é a cauda lenta que a pessoa sente. E cuidado: 5 em paralelo gastam o limite por minuto 5 vezes mais rápido.",
-                "From 28 to 11.8 seconds, almost all of it because of **one** 9.5 s call. That is why people track the 95th percentile, not the average: the slow tail is what users feel. And beware: 5 in parallel burn through the per-minute limit 5 times faster."),
+               ("De 28 para 11,8 segundos, e quase tudo por causa de **uma** chamada de 9,5 s. Por isso se acompanha o percentil 95, e não a média: é a cauda lenta que a pessoa sente. E cuidado: 5 em paralelo gastam o limite por minuto 5 vezes mais rápido. Grupos fixos ainda desperdiçam: com uma fila em que cada vaga pega a próxima chamada assim que termina, os dez acabam em 9,5 s.",
+                "From 28 to 11.8 seconds, almost all of it because of **one** 9.5 s call. That is why people track the 95th percentile, not the average: the slow tail is what users feel. And beware: 5 in parallel burn through the per-minute limit 5 times faster. Fixed groups still waste time: with a queue where each slot takes the next call as soon as it is free, all ten finish in 9.5 s."),
                pecas=["sum", "max", "min", "len"]),
     ], ("Tempo = primeiro token + saída ÷ velocidade. **Saída curta é o que mais acelera.** Temperatura baixa dá repetição, não acerto.", "Time = first token + output ÷ speed. **Short output is what speeds things up most.** Low temperature gives repetition, not correctness."),
         seo=("latencia-streaming-temperatura-llm", "Latência, streaming e temperatura em modelos de linguagem", "Entenda o que deixa uma resposta de IA lenta, para que serve o streaming e o que a temperatura faz de verdade.")),
@@ -359,10 +378,11 @@ def robusta(texto):
     for tentativa in range(4):
         try:
             return cliente.create(model="mini", system=sistema, max_tokens=TETO, messages=[{"role": "user", "content": texto}])
-        except (RateLimitError, ServerError, APITimeoutError):
+        except (RateLimitError, ServerError, APITimeoutError) as erro:
             if tentativa == 3:
                 raise
-            time.sleep(2 ** tentativa + random.uniform(0, 1))
+            base = max(2 ** tentativa, getattr(erro, "retry_after", 0))
+            time.sleep(base + random.uniform(0, 1))
 
 saldo, resumos, recusados = 0.0040, [], []
 for i, texto in enumerate(avaliacoes):
@@ -391,10 +411,11 @@ def robusta(texto):
     for tentativa in range(4):
         try:
             return cliente.create(model="mini", system=sistema, max_tokens=TETO, messages=[{"role": "user", "content": texto}])
-        except (RateLimitError, ServerError, APITimeoutError):
+        except (RateLimitError, ServerError, APITimeoutError) as erro:
             if tentativa == 3:
                 raise
-            time.sleep(2 ** tentativa + random.uniform(0, 1))
+            base = max(2 ** tentativa, getattr(erro, "retry_after", 0))
+            time.sleep(base + random.uniform(0, 1))
 
 saldo, resumos, recusados = 0.0040, [], []
 for i, texto in enumerate(avaliacoes):

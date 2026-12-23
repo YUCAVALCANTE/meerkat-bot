@@ -1,7 +1,7 @@
 """Mundo 06 · Sources: RAG ponta a ponta, recorte, citação conferida, abstenção, reordenação e permissões."""
 from base import P, b_classificar, b_contexto, b_limiar, b_rastro, b_recorte, banca, codigo, escolha, glossario, ideia, licao, numero, ops
 
-glossario({"SAIDA": "EXIT", "enviados": "sent", "secoes": "sections", "max_palavras": "max_words", "muitos": "many", "poucos": "few", "funil": "funnel", "vigente": "current", "publico": "audience", "pode": "allowed", "contexto": "context", "acervo": "library", "montar": "build", "citadas": "cited", "citacoes": "citations", "permitidas": "allowed_ids", "sem_fonte": "unsourced", "frase": "sentence", "frases": "sentences", "pedaco": "chunk", "pedacos": "chunks",
+glossario({"reescrever": "rewrite", "REESCRITA": "REWRITE", "solta": "standalone", "achar": "find_doc", "tabela": "table", "cabecalho": "header", "linhas_em_frases": "rows_to_text", "SAIDA": "EXIT", "enviados": "sent", "secoes": "sections", "max_palavras": "max_words", "muitos": "many", "poucos": "few", "funil": "funnel", "vigente": "current", "publico": "audience", "pode": "allowed", "contexto": "context", "acervo": "library", "montar": "build", "citadas": "cited", "citacoes": "citations", "permitidas": "allowed_ids", "sem_fonte": "unsourced", "frase": "sentence", "frases": "sentences", "pedaco": "chunk", "pedacos": "chunks",
            "recortar": "split", "tamanho": "size", "sobra": "overlap", "passo": "step", "melhores": "top", "corte": "cutoff", "seguro": "safe_text", "reordenar": "rerank", "candidatos": "candidates", "vigentes": "current_docs",
            "secao": "section", "titulo": "title", "avaliar": "evaluate", "fundamentada": "grounded", "recusou": "refused", "gabarito": "answer_key", "consulta": "query", "completa": "standalone", "conferida": "verified", "tem": "has"})
 
@@ -86,7 +86,7 @@ print(responder("«posso pousar um drone na sacada?|can I land a drone on the ba
       ('"[R-12]" in responder("«posso usar a furadeira no sábado?|can I use a drill on Saturday?»")', "A resposta veio sem fonte. Peça na instrução para **citar a fonte** pelo id.", "The answer came without a source. In the instruction, ask it to **cite the source** by id."),
       ('responder("«posso pousar um drone na sacada?|can I land a drone on the balcony?»") in ("Não sei.", "I don\'t know.")', "Sobre o drone, o modelo inventou. Dê a saída: “se não estiver nos trechos, diga: Não sei”.", "About the drone, the model made it up. Give it a way out: “if it is not in the passages, say: I don't know”.")],
                [("O que o modelo faz quando não sabe e ninguém disse que ele pode não saber?", "What does the model do when it doesn't know and nobody said it may not know?"), ("Três ordens: só pelos trechos, citar a fonte, dizer “Não sei”.", "Three orders: only from the passages, cite the source, say “I don't know”."), ("Prova com consulta: “use só o livro, anote a página, deixe em branco se não achar”.", "Open-book exam: “use only the book, note the page, leave it blank if you can't find it”.")],
-               ("Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. A alucinação estava a uma frase de distância.", "Try deleting the “I don't know” part and run again: drones become allowed every day. The hallucination was one sentence away."),
+               ("Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. No simulado, uma frase resolve. Num modelo de verdade ela **reduz** a invenção, não a elimina: por isso vêm aí o conferente e a nota mínima.", "Try deleting the “I don't know” part and run again: drones become allowed every day. In the simulator, one sentence settles it. In a real model it **reduces** invention, it does not eliminate it: that is why the checker and the minimum score come next."),
                antes=REGRAS6, pecas=["docs[id]", "id", "indice[id]"]),
         banca(("Um morador recebeu: “A piscina fecha às 20h [R-20]”. O regulamento atual diz 22h. Onde a falha **começou**?", "A resident was told: “The pool closes at 8pm [R-20]”. The current rules say 10pm. Where did the failure **begin**?"),
               b_rastro([
@@ -117,6 +117,11 @@ print(responder("«posso pousar um drone na sacada?|can I land a drone on the ba
             ("“Não é permitido após as 22h.” Achei! Mas... o quê não é permitido?", "“Not allowed after 10pm.” Found it! But... what is not allowed?"),
             ("Grude o contexto no pedaço **antes** de gerar o vetor: título do documento, capítulo, artigo. “Regulamento, Salão de festas, art. 8: não é permitido após as 22h.” A busca melhora e a citação sai pronta.",
              "Attach the context to the chunk **before** generating the vector: document title, chapter, article. “Rules, Party hall, art. 8: not allowed after 10pm.” Search improves and the citation comes ready-made.")], quem="tico"),
+        ideia(("Antes do recorte: ler direito", "Before chunking: read it right"), [
+            ("O arquivo de verdade é um PDF em duas colunas, com tabela, rodapé repetido e página escaneada. O extrator mistura as colunas e a tabela vira “180 320 45 90”. Nenhum recorte conserta isso.",
+             "The real file is a two-column PDF with a table, a repeated footer and a scanned page. The extractor mixes up the columns and the table becomes “180 320 45 90”. No chunking fixes that."),
+            ("Tire cabeçalho e rodapé, leve o nome da coluna para cada linha da tabela, passe **OCR** no que for imagem, ou mande a página como imagem a um modelo que enxerga. E abra 20 trechos no olho antes de indexar: é a hora mais bem gasta do projeto.",
+             "Remove headers and footers, carry the column name into each table row, run **OCR** on anything that is an image, or send the page as an image to a model that can see. And read 20 chunks yourself before indexing: it is the best-spent hour of the project.")], quem="ocre"),
     ], [
         banca(("Recorte o regulamento para que as três respostas caibam **inteiras** em algum pedaço, com 2 pedaços somando até 70 palavras de contexto.", "Chunk the rules so that all three answers fit **whole** in some chunk, with 2 chunks adding up to at most 70 words of context."),
               b_recorte((REG_PT, REG_EN), [12, 24, 0, 60], [0, 6], [
@@ -169,6 +174,34 @@ for p in recortar(secoes):
                [("Quantas palavras **novas** cada pedaço traz?", "How many **new** words does each chunk bring?"), ("12.000 ÷ (300 − 60).", "12,000 ÷ (300 − 60)."), ("1.000 palavras, janela 120, sobra 20: 10 pedaços.", "1,000 words, window 120, overlap 20: 10 chunks.")],
                ("12.000 ÷ 240 = 50. Sem sobra seriam 40: a sobra custa 25% a mais de índice.", "12,000 ÷ 240 = 50. Without overlap it would be 40: overlap costs 25% more index."), tol=1, unidade=("pedaços", "chunks"),
                erros=[(40, "Esse é o número sem sobra. Com sobra, a janela anda menos.", "That is the number without overlap. With overlap the window moves less.")]),
+        codigo(("A tabela de taxas foi cortada em linhas soltas, e “90 | 45” não diz nada. Transforme cada linha em uma frase que carrega o **título** e o nome de cada **coluna**.",
+                "The fee table was cut into loose rows, and “90 | 45” says nothing. Turn each row into a sentence that carries the **title** and the name of each **column**."),
+               '''
+tabela = """«Espaço|Space» | «Dia útil|Weekday» | «Fim de semana|Weekend»
+«Salão|Hall» | 180 | 320
+«Churrasqueira|Barbecue» | 45 | 90"""
+
+def linhas_em_frases(titulo, tabela):
+    cabecalho, *linhas = [[c.strip() for c in x.split("|")] for x in tabela.split("\\n")]
+    return [f"{titulo}. " + "; ".join(f"{a}: {b}" for a, b in ___) for linha in linhas]
+
+for f in linhas_em_frases("«Taxas de 2026|2026 fees»", tabela):
+    print(f)
+''', '''
+tabela = """«Espaço|Space» | «Dia útil|Weekday» | «Fim de semana|Weekend»
+«Salão|Hall» | 180 | 320
+«Churrasqueira|Barbecue» | 45 | 90"""
+
+def linhas_em_frases(titulo, tabela):
+    cabecalho, *linhas = [[c.strip() for c in x.split("|")] for x in tabela.split("\\n")]
+    return [f"{titulo}. " + "; ".join(f"{a}: {b}" for a, b in zip(cabecalho, linha)) for linha in linhas]
+
+for f in linhas_em_frases("«Taxas de 2026|2026 fees»", tabela):
+    print(f)
+''', [('linhas_em_frases("T", "A | B\\nx | 1\\ny | 2") == ["T. A: x; B: 1", "T. A: y; B: 2"]', "Cada valor precisa do nome da sua coluna: junte `cabecalho` e `linha` com `zip`.", "Each value needs the name of its column: pair `header` and `line` with `zip`.")],
+               [("Lendo só “45 | 90”, dá para saber do que se fala?", "Reading only “45 | 90”, can you tell what it is about?"), ("`zip(a, b)` anda nas duas listas ao mesmo tempo.", "`zip(a, b)` walks both lists at the same time."), ("`list(zip([\"dia\", \"hora\"], [\"2\", \"9h\"]))` dá `[(\"dia\", \"2\"), (\"hora\", \"9h\")]`.", "`list(zip([\"day\", \"time\"], [\"2\", \"9am\"]))` gives `[(\"day\", \"2\"), (\"time\", \"9am\")]`.")],
+               ("Agora “Churrasqueira… Fim de semana: 90” é achado e entendido sozinho. O PDF que virou texto fora de ordem é uma causa de RAG ruim que pouca gente procura no lugar certo.", "Now “Barbecue… Weekend: 90” can be found and understood on its own. A PDF turned into out-of-order text is a cause of bad RAG that few people look for in the right place."),
+               pecas=["zip(cabecalho, linha)", "zip(linha, cabecalho)", "linha"]),
     ], ("Corte onde o **autor** cortou; tamanho e sobra só nas seções compridas. Cada pedaço leva título e artigo **antes** de virar vetor.", "Cut where the **author** cut; size and overlap only for long sections. Every chunk carries title and article **before** becoming a vector."),
         seo=("chunking-rag-como-dividir-documentos", "Chunking: como dividir documentos para RAG", "Recorte por seção, tamanho e sobra (overlap), com exemplo em Python e os erros que deixam a resposta sem contexto.")),
 
@@ -189,7 +222,7 @@ import re
 
 def conferir(resposta, enviados):
     citadas = set(re.findall(r"\\[([\\w-]+)\\]", resposta))
-    frases = [f for f in re.split(r"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])", resposta.strip()) if f]
+    frases = [f for f in re.split(r"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])", resposta.strip()) if f]
     return {
         "invented": sorted(___),
         "unsourced": [f for f in frases if not ___],
@@ -203,7 +236,7 @@ import re
 
 def conferir(resposta, enviados):
     citadas = set(re.findall(r"\\[([\\w-]+)\\]", resposta))
-    frases = [f for f in re.split(r"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])", resposta.strip()) if f]
+    frases = [f for f in re.split(r"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])", resposta.strip()) if f]
     return {
         "invented": sorted(citadas - enviados),
         "unsourced": [f for f in frases if not re.search(r"\\[[\\w-]+\\]", f)],
@@ -214,6 +247,7 @@ print(conferir("«Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por e
 print(conferir("«Pode todos os dias [R-99].|It is allowed every day [R-99].»", enviados))
 ''', [('conferir("Ok [R-99].", {"R-12"})["invented"] == ["R-99"] and conferir("Ok [R-12].", {"R-12", "R-20"})["invented"] == []', "Inventada é a que foi citada e **não** foi enviada: `citadas - enviados`.", "Invented means cited but **not** sent: `cited - sent`."),
       ('len(conferir("Pode [R-12]. Avise antes.", {"R-12"})["unsourced"]) == 1', "Uma das frases não tem colchetes e deveria aparecer em `unsourced`.", "One of the sentences has no brackets and should appear in `unsourced`."),
+      ('len(conferir("Pode [R-12]. 200 reais de multa.", {"R-12"})["unsourced"]) == 1 and conferir("O art. 12 permite. [R-12]", {"R-12"})["unsourced"] == []', "Frase que começa por número também precisa de fonte.", "A sentence that starts with a number needs a source too."),
       ('conferir("Pode [R-12].", {"R-12"})["unsourced"] == []', "A frase com citação está sendo acusada. Procure os colchetes **dentro** da frase.", "The sentence with a citation is being flagged. Look for the brackets **inside** the sentence.")],
                [("Quem está em um conjunto e não no outro?", "Who is in one set and not in the other?"), ("Conjuntos se subtraem: `a - b`. Para cada frase, `re.search(padrao, f)`.", "Sets can be subtracted: `a - b`. For each sentence, `re.search(pattern, f)`."), ("Convidados que apareceram sem convite: `presentes - convidados`.", "Guests who turned up uninvited: `present - invited`.")],
                ("“Avise o síndico por escrito” foi inventado e estava pegando carona na credibilidade da frase anterior.", "“Tell the manager in writing” was made up and was riding on the previous sentence's credibility."),
@@ -373,6 +407,49 @@ def reordenar(pergunta, texto):
     q, t = embed(pergunta), embed(texto)
     return round(sum(1 for a, b in zip(q, t) if a > .3 and b > 0) / max(1, sum(a > .3 for a in q)) + cosine(q, t) / 10, 3)
 ''', pecas=['publico in d["publico"]', "muitos", "poucos", "reversed(melhores)", "melhores"]),
+        codigo(("“E no domingo?” não diz o assunto. Complete `achar`: reescreva a pergunta com a conversa **antes** de buscar, registre a reescrita e, se ela vier vazia ou cortada, busque com a original.",
+                "“And on Sunday?” does not say what it is about. Complete `find_doc`: rewrite the question using the conversation **before** searching, log the rewrite and, if it comes back empty or cut off, search with the original."),
+               '''
+from meerkat import Client, embed, cosine, log
+
+REESCRITA = "«Reescreva a última pergunta para que faça sentido sozinha. Não responda.|Rewrite the last question so it makes sense on its own. Do not answer it.»"
+docs = {"R-12": "«Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.|Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.»",
+        "R-15": "«Festa e som: sábado e domingo, até as 22h.|Parties and music: Saturday and Sunday, until 10pm.»"}
+
+def achar(cliente, historico, pergunta):
+    conversa = "\\n".join(f"{m['role']}: {m['content']}" for m in historico)
+    r = cliente.create(model="mini", max_tokens=60, system=REESCRITA, messages=[{"role": "user", "content": f"{conversa}\\nuser: {pergunta}"}])
+    solta = r.text.strip() if r.stop_reason == "end_turn" else ""
+    solta = ___
+    log(f"{pergunta} -> {solta}")
+    q = embed(___)
+    return max(docs, key=lambda id: cosine(q, embed(docs[id])))
+
+historico = [{"role": "user", "content": "«posso usar furadeira?|can I use a drill?»"}, {"role": "assistant", "content": "«De segunda a sexta, das 8h às 17h [R-12].|Monday to Friday, 8am to 5pm [R-12].»"}]
+print(achar(Client(script=["«posso usar furadeira no domingo?|can I use a drill on Sunday?»"]), historico, "«e no domingo?|and on Sunday?»"))
+''', '''
+from meerkat import Client, embed, cosine, log
+
+REESCRITA = "«Reescreva a última pergunta para que faça sentido sozinha. Não responda.|Rewrite the last question so it makes sense on its own. Do not answer it.»"
+docs = {"R-12": "«Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.|Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.»",
+        "R-15": "«Festa e som: sábado e domingo, até as 22h.|Parties and music: Saturday and Sunday, until 10pm.»"}
+
+def achar(cliente, historico, pergunta):
+    conversa = "\\n".join(f"{m['role']}: {m['content']}" for m in historico)
+    r = cliente.create(model="mini", max_tokens=60, system=REESCRITA, messages=[{"role": "user", "content": f"{conversa}\\nuser: {pergunta}"}])
+    solta = r.text.strip() if r.stop_reason == "end_turn" else ""
+    solta = solta or pergunta
+    log(f"{pergunta} -> {solta}")
+    q = embed(solta)
+    return max(docs, key=lambda id: cosine(q, embed(docs[id])))
+
+historico = [{"role": "user", "content": "«posso usar furadeira?|can I use a drill?»"}, {"role": "assistant", "content": "«De segunda a sexta, das 8h às 17h [R-12].|Monday to Friday, 8am to 5pm [R-12].»"}]
+print(achar(Client(script=["«posso usar furadeira no domingo?|can I use a drill on Sunday?»"]), historico, "«e no domingo?|and on Sunday?»"))
+''', [('achar(_meerkat.Client(script=["«posso usar furadeira no domingo?|can I use a drill on Sunday?»"]), historico, "«e no domingo?|and on Sunday?»") == "R-12"', "A busca foi feita com “e no domingo?”, que combina com a regra de festa. Busque com a pergunta reescrita.", "The search used “and on Sunday?”, which matches the party rule. Search with the rewritten question."),
+      ('achar(_meerkat.Client(script=[""]), [], "«posso usar furadeira?|can I use a drill?»") == "R-12"', "Reescrita vazia: use a pergunta original.", "Empty rewrite: use the original question.")],
+               [("O que falta na frase “e no domingo?” para uma busca entender?", "What is missing from “and on Sunday?” for a search to understand it?"), ("`a or b` devolve `b` quando `a` é vazio. A busca usa a versão reescrita.", "`a or b` returns `b` when `a` is empty. The search uses the rewritten version."), ("Recado para quem não ouviu a ligação: “ele confirmou” não serve; “o Rui confirmou a mudança de sábado” serve.", "A note for someone who missed the call: “he confirmed” is no use; “Rui confirmed Saturday's move” is.")],
+               ("Sem a reescrita, a busca acharia a regra de festa, com fonte e tudo. Custa uma chamada pequena por turno; muitos sistemas só reescrevem quando a pergunta é curta ou tem “e”, “isso”, “esse”.", "Without the rewrite, search would find the party rule, source and all. It costs one small call per turn; many systems only rewrite when the question is short or has “and”, “that”, “it”."),
+               pecas=["solta or pergunta", "pergunta", "solta", "historico"]),
         banca(("Pergunta: “posso fazer obra no domingo?”, feita por um **morador**. Monte o contexto com até **700 tokens**.", "Question: “can I do works on Sunday?”, asked by a **resident**. Build the context with up to **700 tokens**."),
               b_contexto(700, [
                   (("Instrução: só pelos trechos, citar, dizer “não sei”", "Instruction: passages only, cite, say “I don't know”"), 180, "precisa", ("Sem ela o modelo completa com o que acha.", "Without it the model fills in whatever it thinks.")),

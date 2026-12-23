@@ -121,9 +121,9 @@ class Client:
         if not isinstance(max_tokens, int) or max_tokens < 1:
             raise BadRequestError("max_tokens must be a positive integer")
         _conferir(messages)
-        self.calls.append({"model": model, "system": system, "messages": json.loads(json.dumps(messages, default=str)), "tools": tools, "max_tokens": max_tokens})
+        self.calls.append({"model": model, "system": system, "messages": json.loads(json.dumps(messages, default=str)), "tools": tools, "max_tokens": max_tokens, "schema": schema})
         fixo = system + (json.dumps(tools, ensure_ascii=False) if tools else "")
-        entrada = count_tokens(fixo) + sum(4 + count_tokens(_texto(m)) for m in messages)
+        entrada = count_tokens(fixo) + sum(4 + count_tokens(_texto(m)) + sum(image_tokens(p["width"], p["height"]) for p in _partes(m) if p["type"] == "image") for m in messages)
         if entrada + max_tokens > CONTEXT[model]:
             _log("erro", codigo=400, texto=f"prompt is too long: {entrada} + {max_tokens} > {CONTEXT[model]}")
             raise BadRequestError(f"prompt is too long: {entrada} input tokens + max_tokens {max_tokens} > {CONTEXT[model]} tokens")
@@ -133,7 +133,7 @@ class Client:
             item = self._roteiro[self._n]
             self._n += 1
         else:
-            item = _responder(system, messages)
+            item = _responder(system, [{**m, "content": "\n".join(p["text"] for p in _partes(m) if p["type"] == "text")} for m in messages])
             self._n += 1
         if isinstance(item, str) and item in _FALHAS:
             _RELOGIO["t"] += 30 if item == "timeout" else 0.2
@@ -147,6 +147,8 @@ class Client:
         else:
             texto = item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)
         motivo = "tool_use" if chamadas else "end_turn"
+        if isinstance(item, dict) and "refusal" in item:
+            texto, motivo = item["refusal"], "refusal"
         saida = count_tokens(texto) + sum(count_tokens(json.dumps(c.input, ensure_ascii=False)) + 6 for c in chamadas)
         if saida > max_tokens:
             texto, chamadas, motivo, saida = _cortar(texto, max_tokens), [], "max_tokens", max_tokens
@@ -160,8 +162,18 @@ class Client:
         return Response(model, texto, chamadas, motivo, uso)
 
 
+def image_tokens(width, height):
+    """Tokens de uma imagem neste simulador: 1 a cada 750 pixels. Cada fornecedor tem a sua conta."""
+    return math.ceil(width * height / 750)
+
+
+def _partes(m):
+    c = m.get("content") or ""
+    return [{"type": "text", "text": c}] if isinstance(c, str) else c
+
+
 def _texto(m):
-    t = m.get("content") or ""
+    t = "\n".join(p["text"] for p in _partes(m) if p["type"] == "text")
     return t + (json.dumps(m["tool_calls"], ensure_ascii=False) if m.get("tool_calls") else "")
 
 
@@ -182,8 +194,12 @@ def _conferir(ms):
     for i, m in enumerate(ms):
         if not isinstance(m, dict) or m.get("role") not in ("user", "assistant", "tool"):
             raise BadRequestError(f"messages[{i}]: role must be 'user', 'assistant' or 'tool'")
-        if m.get("content") is not None and not isinstance(m["content"], str):
-            raise BadRequestError(f"messages[{i}]: content must be a string")
+        c = m.get("content")
+        if isinstance(c, list):
+            if not all(isinstance(p, dict) and (p.get("type") == "text" and isinstance(p.get("text"), str) or p.get("type") == "image" and {"source", "width", "height"} <= set(p)) for p in c):
+                raise BadRequestError(f"messages[{i}]: each part must be {{'type': 'text', 'text': ...}} or {{'type': 'image', 'source': ..., 'width': ..., 'height': ...}}")
+        elif c is not None and not isinstance(c, str):
+            raise BadRequestError(f"messages[{i}]: content must be a string or a list of parts")
         if m["role"] == "tool":
             if m.get("tool_call_id") not in abertas:
                 raise BadRequestError(f"messages[{i}]: tool result {m.get('tool_call_id')!r} has no matching tool call just before it")

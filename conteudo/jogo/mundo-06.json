@@ -114,8 +114,8 @@
      }
     ],
     "certo": {
-     "pt": "Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. A alucinação estava a uma frase de distância.",
-     "en": "Try deleting the “I don't know” part and run again: drones become allowed every day. The hallucination was one sentence away."
+     "pt": "Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. No simulado, uma frase resolve. Num modelo de verdade ela **reduz** a invenção, não a elimina: por isso vêm aí o conferente e a nota mínima.",
+     "en": "Try deleting the “I don't know” part and run again: drones become allowed every day. In the simulator, one sentence settles it. In a real model it **reduces** invention, it does not eliminate it: that is why the checker and the minimum score come next."
     },
     "pecas": {
      "pt": [
@@ -251,6 +251,17 @@
     "opcoes": [
      {
       "texto": {
+       "pt": "Mandar o manual inteiro no contexto, com cache, e medir",
+       "en": "Send the whole manual in the context, with cache, and measure"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Sem busca não há erro de busca. Se um dia crescer, você troca com o gabarito na mão.",
+       "en": "Yes. With no search there are no search errors. If it grows one day, you switch with the answer key in hand."
+      }
+     },
+     {
+      "texto": {
        "pt": "Banco vetorial já, porque o manual pode crescer no futuro",
        "en": "A vector database now, because the manual may grow in future"
       },
@@ -269,17 +280,6 @@
       "fb": {
        "pt": "Treino não garante fatos exatos, não cita fonte e exige repetir a cada mudança.",
        "en": "Training does not guarantee exact facts, cites no source and must be redone at each change."
-      }
-     },
-     {
-      "texto": {
-       "pt": "Mandar o manual inteiro no contexto, com cache, e medir",
-       "en": "Send the whole manual in the context, with cache, and measure"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Sem busca não há erro de busca. Se um dia crescer, você troca com o gabarito na mão.",
-       "en": "Yes. With no search there are no search errors. If it grows one day, you switch with the answer key in hand."
       }
      },
      {
@@ -373,6 +373,23 @@
      }
     ],
     "quem": "tico"
+   },
+   {
+    "titulo": {
+     "pt": "Antes do recorte: ler direito",
+     "en": "Before chunking: read it right"
+    },
+    "texto": [
+     {
+      "pt": "O arquivo de verdade é um PDF em duas colunas, com tabela, rodapé repetido e página escaneada. O extrator mistura as colunas e a tabela vira “180 320 45 90”. Nenhum recorte conserta isso.",
+      "en": "The real file is a two-column PDF with a table, a repeated footer and a scanned page. The extractor mixes up the columns and the table becomes “180 320 45 90”. No chunking fixes that."
+     },
+     {
+      "pt": "Tire cabeçalho e rodapé, leve o nome da coluna para cada linha da tabela, passe **OCR** no que for imagem, ou mande a página como imagem a um modelo que enxerga. E abra 20 trechos no olho antes de indexar: é a hora mais bem gasta do projeto.",
+      "en": "Remove headers and footers, carry the column name into each table row, run **OCR** on anything that is an image, or send the page as an image to a model that can see. And read 20 chunks yourself before indexing: it is the best-spent hour of the project."
+     }
+    ],
+    "quem": "ocre"
    }
   ],
   "exercicios": [
@@ -571,6 +588,66 @@
      "en": "chunks"
     },
     "id": "m06-2.3"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "A tabela de taxas foi cortada em linhas soltas, e “90 | 45” não diz nada. Transforme cada linha em uma frase que carrega o **título** e o nome de cada **coluna**.",
+     "en": "The fee table was cut into loose rows, and “90 | 45” says nothing. Turn each row into a sentence that carries the **title** and the name of each **column**."
+    },
+    "base": {
+     "pt": "tabela = \"\"\"Espaço | Dia útil | Fim de semana\nSalão | 180 | 320\nChurrasqueira | 45 | 90\"\"\"\n\ndef linhas_em_frases(titulo, tabela):\n    cabecalho, *linhas = [[c.strip() for c in x.split(\"|\")] for x in tabela.split(\"\\n\")]\n    return [f\"{titulo}. \" + \"; \".join(f\"{a}: {b}\" for a, b in ___) for linha in linhas]\n\nfor f in linhas_em_frases(\"Taxas de 2026\", tabela):\n    print(f)",
+     "en": "table = \"\"\"Space | Weekday | Weekend\nHall | 180 | 320\nBarbecue | 45 | 90\"\"\"\n\ndef rows_to_text(title, table):\n    header, *lines = [[c.strip() for c in x.split(\"|\")] for x in table.split(\"\\n\")]\n    return [f\"{title}. \" + \"; \".join(f\"{a}: {b}\" for a, b in ___) for line in lines]\n\nfor f in rows_to_text(\"2026 fees\", table):\n    print(f)"
+    },
+    "solucao": {
+     "pt": "tabela = \"\"\"Espaço | Dia útil | Fim de semana\nSalão | 180 | 320\nChurrasqueira | 45 | 90\"\"\"\n\ndef linhas_em_frases(titulo, tabela):\n    cabecalho, *linhas = [[c.strip() for c in x.split(\"|\")] for x in tabela.split(\"\\n\")]\n    return [f\"{titulo}. \" + \"; \".join(f\"{a}: {b}\" for a, b in zip(cabecalho, linha)) for linha in linhas]\n\nfor f in linhas_em_frases(\"Taxas de 2026\", tabela):\n    print(f)",
+     "en": "table = \"\"\"Space | Weekday | Weekend\nHall | 180 | 320\nBarbecue | 45 | 90\"\"\"\n\ndef rows_to_text(title, table):\n    header, *lines = [[c.strip() for c in x.split(\"|\")] for x in table.split(\"\\n\")]\n    return [f\"{title}. \" + \"; \".join(f\"{a}: {b}\" for a, b in zip(header, line)) for line in lines]\n\nfor f in rows_to_text(\"2026 fees\", table):\n    print(f)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "linhas_em_frases(\"T\", \"A | B\\nx | 1\\ny | 2\") == [\"T. A: x; B: 1\", \"T. A: y; B: 2\"]",
+       "fb": "Cada valor precisa do nome da sua coluna: junte `cabecalho` e `linha` com `zip`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "rows_to_text(\"T\", \"A | B\\nx | 1\\ny | 2\") == [\"T. A: x; B: 1\", \"T. A: y; B: 2\"]",
+       "fb": "Each value needs the name of its column: pair `header` and `line` with `zip`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Lendo só “45 | 90”, dá para saber do que se fala?",
+      "en": "Reading only “45 | 90”, can you tell what it is about?"
+     },
+     {
+      "pt": "`zip(a, b)` anda nas duas listas ao mesmo tempo.",
+      "en": "`zip(a, b)` walks both lists at the same time."
+     },
+     {
+      "pt": "`list(zip([\"dia\", \"hora\"], [\"2\", \"9h\"]))` dá `[(\"dia\", \"2\"), (\"hora\", \"9h\")]`.",
+      "en": "`list(zip([\"day\", \"time\"], [\"2\", \"9am\"]))` gives `[(\"day\", \"2\"), (\"time\", \"9am\")]`."
+     }
+    ],
+    "certo": {
+     "pt": "Agora “Churrasqueira… Fim de semana: 90” é achado e entendido sozinho. O PDF que virou texto fora de ordem é uma causa de RAG ruim que pouca gente procura no lugar certo.",
+     "en": "Now “Barbecue… Weekend: 90” can be found and understood on its own. A PDF turned into out-of-order text is a cause of bad RAG that few people look for in the right place."
+    },
+    "pecas": {
+     "pt": [
+      "zip(cabecalho, linha)",
+      "zip(linha, cabecalho)",
+      "linha"
+     ],
+     "en": [
+      "zip(header, line)",
+      "zip(line, header)",
+      "line"
+     ]
+    },
+    "id": "m06-2.4"
    }
   ],
   "diario": {
@@ -627,12 +704,12 @@
      "en": "Write the checker: find the citations, flag ids that were not sent and sentences with no citation at all."
     },
     "base": {
-     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in frases if not ___],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
-     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in sentences if not ___],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
+     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in frases if not ___],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
+     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in sentences if not ___],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
     },
     "solucao": {
-     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(citadas - enviados),\n        \"unsourced\": [f for f in frases if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
-     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?\\]])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(cited - sent),\n        \"unsourced\": [f for f in sentences if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
+     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(citadas - enviados),\n        \"unsourced\": [f for f in frases if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
+     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(cited - sent),\n        \"unsourced\": [f for f in sentences if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
     },
     "verifica": {
      "pt": [
@@ -643,6 +720,10 @@
       {
        "teste": "len(conferir(\"Pode [R-12]. Avise antes.\", {\"R-12\"})[\"unsourced\"]) == 1",
        "fb": "Uma das frases não tem colchetes e deveria aparecer em `unsourced`."
+      },
+      {
+       "teste": "len(conferir(\"Pode [R-12]. 200 reais de multa.\", {\"R-12\"})[\"unsourced\"]) == 1 and conferir(\"O art. 12 permite. [R-12]\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "Frase que começa por número também precisa de fonte."
       },
       {
        "teste": "conferir(\"Pode [R-12].\", {\"R-12\"})[\"unsourced\"] == []",
@@ -657,6 +738,10 @@
       {
        "teste": "len(verify(\"Pode [R-12]. Avise antes.\", {\"R-12\"})[\"unsourced\"]) == 1",
        "fb": "One of the sentences has no brackets and should appear in `unsourced`."
+      },
+      {
+       "teste": "len(verify(\"Pode [R-12]. 200 reais de multa.\", {\"R-12\"})[\"unsourced\"]) == 1 and verify(\"O art. 12 permite. [R-12]\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "A sentence that starts with a number needs a source too."
       },
       {
        "teste": "verify(\"Pode [R-12].\", {\"R-12\"})[\"unsourced\"] == []",
@@ -816,17 +901,6 @@
     "opcoes": [
      {
       "texto": {
-       "pt": "Refazer uma vez apontando o erro e, se repetir, dizer que não sabe",
-       "en": "Redo it once pointing out the error and, if it repeats, say it doesn't know"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Uma chance de reparo e depois a saída honesta.",
-       "en": "Yes. One chance to repair, then the honest exit."
-      }
-     },
-     {
-      "texto": {
        "pt": "Apagar o `[R-99]` do texto e mostrar o restante da resposta como está",
        "en": "Delete the `[R-99]` from the text and show the rest of the answer as it is"
       },
@@ -834,6 +908,17 @@
       "fb": {
        "pt": "A frase sem apoio continua lá, agora sem o sinal que a denunciava.",
        "en": "The unsupported sentence is still there, now without the sign that gave it away."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Refazer uma vez apontando o erro e, se repetir, dizer que não sabe",
+       "en": "Redo it once pointing out the error and, if it repeats, say it doesn't know"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Uma chance de reparo e depois a saída honesta.",
+       "en": "Yes. One chance to repair, then the honest exit."
       }
      },
      {
@@ -1159,17 +1244,6 @@
      },
      {
       "texto": {
-       "pt": "A cobertura: quantas perguntas com resposta ele deixou de atender",
-       "en": "Coverage: how many answerable questions it failed to serve"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Acerto entre as respondidas e cobertura andam em sentidos opostos. Mostre os dois sempre juntos.",
-       "en": "Yes. Accuracy among answered questions and coverage pull in opposite directions. Always show both together."
-      }
-     },
-     {
-      "texto": {
        "pt": "O número de documentos, que ficou pequeno para o novo corte",
        "en": "The number of documents, which became too small for the cut-off"
       },
@@ -1177,6 +1251,17 @@
       "fb": {
        "pt": "O acervo não mudou. Mudou a exigência.",
        "en": "The library did not change. The requirement did."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A cobertura: quantas perguntas com resposta ele deixou de atender",
+       "en": "Coverage: how many answerable questions it failed to serve"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Acerto entre as respondidas e cobertura andam em sentidos opostos. Mostre os dois sempre juntos.",
+       "en": "Yes. Accuracy among answered questions and coverage pull in opposite directions. Always show both together."
       }
      },
      {
@@ -1358,6 +1443,76 @@
     "id": "m06-5.1"
    },
    {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "“E no domingo?” não diz o assunto. Complete `achar`: reescreva a pergunta com a conversa **antes** de buscar, registre a reescrita e, se ela vier vazia ou cortada, busque com a original.",
+     "en": "“And on Sunday?” does not say what it is about. Complete `find_doc`: rewrite the question using the conversation **before** searching, log the rewrite and, if it comes back empty or cut off, search with the original."
+    },
+    "base": {
+     "pt": "from meerkat import Client, embed, cosine, log\n\nREESCRITA = \"Reescreva a última pergunta para que faça sentido sozinha. Não responda.\"\ndocs = {\"R-12\": \"Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.\",\n        \"R-15\": \"Festa e som: sábado e domingo, até as 22h.\"}\n\ndef achar(cliente, historico, pergunta):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in historico)\n    r = cliente.create(model=\"mini\", max_tokens=60, system=REESCRITA, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {pergunta}\"}])\n    solta = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    solta = ___\n    log(f\"{pergunta} -> {solta}\")\n    q = embed(___)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistorico = [{\"role\": \"user\", \"content\": \"posso usar furadeira?\"}, {\"role\": \"assistant\", \"content\": \"De segunda a sexta, das 8h às 17h [R-12].\"}]\nprint(achar(Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\"))",
+     "en": "from meerkat import Client, embed, cosine, log\n\nREWRITE = \"Rewrite the last question so it makes sense on its own. Do not answer it.\"\ndocs = {\"R-12\": \"Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.\",\n        \"R-15\": \"Parties and music: Saturday and Sunday, until 10pm.\"}\n\ndef find_doc(client, history, question):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in history)\n    r = client.create(model=\"mini\", max_tokens=60, system=REWRITE, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {question}\"}])\n    standalone = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    standalone = ___\n    log(f\"{question} -> {standalone}\")\n    q = embed(___)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistory = [{\"role\": \"user\", \"content\": \"can I use a drill?\"}, {\"role\": \"assistant\", \"content\": \"Monday to Friday, 8am to 5pm [R-12].\"}]\nprint(find_doc(Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\"))"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client, embed, cosine, log\n\nREESCRITA = \"Reescreva a última pergunta para que faça sentido sozinha. Não responda.\"\ndocs = {\"R-12\": \"Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.\",\n        \"R-15\": \"Festa e som: sábado e domingo, até as 22h.\"}\n\ndef achar(cliente, historico, pergunta):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in historico)\n    r = cliente.create(model=\"mini\", max_tokens=60, system=REESCRITA, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {pergunta}\"}])\n    solta = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    solta = solta or pergunta\n    log(f\"{pergunta} -> {solta}\")\n    q = embed(solta)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistorico = [{\"role\": \"user\", \"content\": \"posso usar furadeira?\"}, {\"role\": \"assistant\", \"content\": \"De segunda a sexta, das 8h às 17h [R-12].\"}]\nprint(achar(Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\"))",
+     "en": "from meerkat import Client, embed, cosine, log\n\nREWRITE = \"Rewrite the last question so it makes sense on its own. Do not answer it.\"\ndocs = {\"R-12\": \"Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.\",\n        \"R-15\": \"Parties and music: Saturday and Sunday, until 10pm.\"}\n\ndef find_doc(client, history, question):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in history)\n    r = client.create(model=\"mini\", max_tokens=60, system=REWRITE, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {question}\"}])\n    standalone = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    standalone = standalone or question\n    log(f\"{question} -> {standalone}\")\n    q = embed(standalone)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistory = [{\"role\": \"user\", \"content\": \"can I use a drill?\"}, {\"role\": \"assistant\", \"content\": \"Monday to Friday, 8am to 5pm [R-12].\"}]\nprint(find_doc(Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "achar(_meerkat.Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\") == \"R-12\"",
+       "fb": "A busca foi feita com “e no domingo?”, que combina com a regra de festa. Busque com a pergunta reescrita."
+      },
+      {
+       "teste": "achar(_meerkat.Client(script=[\"\"]), [], \"posso usar furadeira?\") == \"R-12\"",
+       "fb": "Reescrita vazia: use a pergunta original."
+      }
+     ],
+     "en": [
+      {
+       "teste": "find_doc(_meerkat.Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\") == \"R-12\"",
+       "fb": "The search used “and on Sunday?”, which matches the party rule. Search with the rewritten question."
+      },
+      {
+       "teste": "find_doc(_meerkat.Client(script=[\"\"]), [], \"can I use a drill?\") == \"R-12\"",
+       "fb": "Empty rewrite: use the original question."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que falta na frase “e no domingo?” para uma busca entender?",
+      "en": "What is missing from “and on Sunday?” for a search to understand it?"
+     },
+     {
+      "pt": "`a or b` devolve `b` quando `a` é vazio. A busca usa a versão reescrita.",
+      "en": "`a or b` returns `b` when `a` is empty. The search uses the rewritten version."
+     },
+     {
+      "pt": "Recado para quem não ouviu a ligação: “ele confirmou” não serve; “o Rui confirmou a mudança de sábado” serve.",
+      "en": "A note for someone who missed the call: “he confirmed” is no use; “Rui confirmed Saturday's move” is."
+     }
+    ],
+    "certo": {
+     "pt": "Sem a reescrita, a busca acharia a regra de festa, com fonte e tudo. Custa uma chamada pequena por turno; muitos sistemas só reescrevem quando a pergunta é curta ou tem “e”, “isso”, “esse”.",
+     "en": "Without the rewrite, search would find the party rule, source and all. It costs one small call per turn; many systems only rewrite when the question is short or has “and”, “that”, “it”."
+    },
+    "pecas": {
+     "pt": [
+      "solta or pergunta",
+      "pergunta",
+      "solta",
+      "historico"
+     ],
+     "en": [
+      "standalone or question",
+      "question",
+      "standalone",
+      "history"
+     ]
+    },
+    "id": "m06-5.2"
+   },
+   {
     "tipo": "bancada",
     "pergunta": {
      "pt": "Pergunta: “posso fazer obra no domingo?”, feita por um **morador**. Monte o contexto com até **700 tokens**.",
@@ -1483,7 +1638,7 @@
      "pt": "Um artigo que remete a outro é o caso clássico em que a busca traz metade da resposta. Alguns sistemas seguem essas referências na indexação.",
      "en": "An article referring to another is the classic case where search brings half the answer. Some systems follow these references at indexing time."
     },
-    "id": "m06-5.2"
+    "id": "m06-5.3"
    },
    {
     "tipo": "escolha",
@@ -1516,17 +1671,6 @@
      },
      {
       "texto": {
-       "pt": "Custo e espera por pergunta, e a permissão deixa de ser filtrada",
-       "en": "Cost and wait per question, and permissions are no longer filtered"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. Cache alivia o custo, mas não decide quem pode ver o quê.",
-       "en": "Yes. Caching eases the cost, but does not decide who may see what."
-      }
-     },
-     {
-      "texto": {
        "pt": "Sem busca não é possível pedir ao modelo que cite as suas fontes",
        "en": "Without search it is impossible to ask the model to cite its sources"
       },
@@ -1534,6 +1678,17 @@
       "fb": {
        "pt": "Dá para citar com o texto todo no contexto.",
        "en": "It can cite with the whole text in the context."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Custo e espera por pergunta, e a permissão deixa de ser filtrada",
+       "en": "Cost and wait per question, and permissions are no longer filtered"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Cache alivia o custo, mas não decide quem pode ver o quê.",
+       "en": "Yes. Caching eases the cost, but does not decide who may see what."
       }
      }
     ],
@@ -1555,7 +1710,7 @@
      "pt": "Contexto longo e busca convivem: busque os documentos certos e mande cada um **inteiro**, em vez de migalhas.",
      "en": "Long context and search coexist: search for the right documents and send each one **whole**, instead of crumbs."
     },
-    "id": "m06-5.3"
+    "id": "m06-5.4"
    }
   ],
   "diario": {
@@ -1703,6 +1858,17 @@
      },
      {
       "texto": {
+       "pt": "Mostrar a data da versão e indexar assim que a regra é publicada",
+       "en": "Show the version's date and index as soon as a rule is published"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A pessoa vê de quando é, e o índice não fica um dia para trás.",
+       "en": "Yes. People see how recent it is, and the index is never a day behind."
+      }
+     },
+     {
+      "texto": {
        "pt": "Subir o corte de semelhança, para que só o trecho mais certo passe",
        "en": "Raise the similarity cut-off, so that only the surest passage passes"
       },
@@ -1721,17 +1887,6 @@
       "fb": {
        "pt": "Nenhum modelo conhece o regulamento do Acácia. Quem conhece é o índice.",
        "en": "No model knows the Acacia rulebook. The index does."
-      }
-     },
-     {
-      "texto": {
-       "pt": "Mostrar a data da versão e indexar assim que a regra é publicada",
-       "en": "Show the version's date and index as soon as a rule is published"
-      },
-      "ok": true,
-      "fb": {
-       "pt": "Isso. A pessoa vê de quando é, e o índice não fica um dia para trás.",
-       "en": "Yes. People see how recent it is, and the index is never a day behind."
       }
      }
     ],

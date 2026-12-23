@@ -112,7 +112,7 @@ import re
 status_pedido = {"DU-118": "«sai amanhã|ships tomorrow»", "DU-204": "«entregue|delivered»"}
 
 def rastreio(mensagem):
-    achado = re.search(r"DU-___", mensagem.upper())
+    achado = re.search(r"\\bDU-___\\b", mensagem.upper())
     if achado is None:
         return None  # «a regra não sabe: passa adiante|the rule does not know: pass it on»
     return status_pedido.get(achado.group(), "«pedido não encontrado|order not found»")
@@ -125,14 +125,15 @@ import re
 status_pedido = {"DU-118": "«sai amanhã|ships tomorrow»", "DU-204": "«entregue|delivered»"}
 
 def rastreio(mensagem):
-    achado = re.search(r"DU-\d{3}", mensagem.upper())
+    achado = re.search(r"\bDU-\d{3}\b", mensagem.upper())
     if achado is None:
         return None  # «a regra não sabe: passa adiante|the rule does not know: pass it on»
     return status_pedido.get(achado.group(), "«pedido não encontrado|order not found»")
 
 for mensagem in ["«cadê o du-118?|where is du-118?»", "DU-999", "«minha barraca chegou rasgada|my tent arrived torn»"]:
     print(mensagem, "->", rastreio(mensagem))
-''', [('rastreio("du-118") == status_pedido["DU-118"]', "O código DU-118 deveria ser encontrado. Em expressão regular, `\\d` é um dígito e `{3}` repete três vezes.", "Code DU-118 should be found. In a regular expression, `\\d` is a digit and `{3}` repeats it three times."),
+''', [('rastreio("DU-1184") is None', "`DU-1184` tem quatro dígitos: não é o DU-118. O `\\b` marca o fim da palavra.", "`DU-1184` has four digits: it is not DU-118. `\\b` marks the end of the word."),
+('rastreio("du-118") == status_pedido["DU-118"]', "O código DU-118 deveria ser encontrado. Em expressão regular, `\\d` é um dígito e `{3}` repete três vezes.", "Code DU-118 should be found. In a regular expression, `\\d` is a digit and `{3}` repeats it three times."),
       ('rastreio("DU-20") is None', "Só dois números não formam um código. Exija exatamente três dígitos.", "Two digits do not make a code. Require exactly three digits."),
       ('rastreio("DU-999") not in (None, status_pedido["DU-118"])', "Um código que não existe deve dizer “não encontrado”, e não cair no vazio.", "A code that does not exist should say “not found”, not fall through.")],
                [("O que vem depois de `DU-` em todos os códigos?", "What comes after `DU-` in every code?"), ("`\\d` casa com um dígito. `{n}` repete o que veio antes n vezes.", "`\\d` matches one digit. `{n}` repeats the previous thing n times."), ("Um CEP como 01310-100 casa com `\\d{5}-\\d{3}`.", "A code such as 01310-100 matches `\\d{5}-\\d{3}`.")],
@@ -271,7 +272,7 @@ print("«aprovado|approved»:", aprovado)
                pecas=["len(resultados)", "and", "or", "invencoes"]),
         escolha(("O atendente humano da biblioteca acerta 92% das perguntas de prazo. O assistente, nas mesmas 200 perguntas, acertou 94%, mas 5 dos 12 erros dele mandam a pessoa pagar uma multa que não existe. O humano nunca fez isso. O que recomendar?",
                  "The library's human attendant gets 92% of deadline questions right. On the same 200 questions the assistant got 94%, but 5 of its 12 errors tell people to pay a fine that does not exist. The human never did that. What do you recommend?"),
-                ops(("Segurar o assunto multa com uma pessoa e lançar o restante", "Keep the topic of fines with a person and launch the rest", "Isso. A média melhorou, mas apareceu um tipo de erro novo e grave. Isole esse assunto.", "Yes. The average improved, but a new and serious kind of error appeared. Isolate that topic."),
+                ops(("Segurar o assunto multa com uma pessoa e lançar o restante", "Keep the topic of fines with a person and launch the rest", "Isso. A média parece melhor (4 casos em 200, pode ser sorte), mas apareceu um tipo de erro novo e grave. Isole esse assunto.", "Yes. The average looks better (4 cases in 200, which may be luck), but a new and serious kind of error appeared. Isolate that topic."),
                     ("Lançar tudo já, porque 94% é maior do que os 92% do atendente", "Launch everything now, because 94% is higher than the attendant's 92%", "A média esconde que os erros mudaram de tipo. Cobrar multa falsa é pior que errar o prazo.", "The average hides that the errors changed kind. Charging a false fine is worse than getting a deadline wrong."),
                     ("Desistir do projeto, já que o assistente comete erros que gente não comete", "Drop the project, since the assistant makes errors that people do not make", "Joga fora os 188 acertos. O problema está num assunto, e dá para cercá-lo.", "That throws away 188 right answers. The problem is in one topic, and it can be fenced off."),
                     ("Refazer o teste com mais perguntas até a diferença ficar mais clara", "Redo the test with more questions until the difference becomes clearer", "Mais casos ajudam a comparar médias, mas o erro grave já está visto e já pede decisão.", "More cases help compare averages, but the serious error is already seen and calls for a decision.")),
@@ -308,7 +309,7 @@ def decidir(pedido):
     p = pedido.lower()
     if any(x in p for x in ___):
         return "«humano|human»"
-    if re.search(r"du-\d{3}", ___):
+    if re.search(r"\bdu-\d{3}\b", ___):
         return "«regra|rule»"
     if any(x in p for x in MANUAL):
         return "«busca|search»"
@@ -327,7 +328,7 @@ def decidir(pedido):
     p = pedido.lower()
     if any(x in p for x in RISCO):
         return "«humano|human»"
-    if re.search(r"du-\d{3}", p):
+    if re.search(r"\bdu-\d{3}\b", p):
         return "«regra|rule»"
     if any(x in p for x in MANUAL):
         return "«busca|search»"
@@ -336,7 +337,7 @@ def decidir(pedido):
 for pedido in ["«Cadê o DU-118?|Where is DU-118?»", "«Quero contestar a cobrança do DU-118|I want to dispute the charge on DU-118»",
                "«Como funciona a garantia?|How does the warranty work?»", "«Essa barraca aguenta vento forte?|Does this tent hold up in strong wind?»"]:
     print(decidir(pedido), "<-", pedido)
-''', [('decidir("«contestar DU-118|dispute DU-118»") == "«humano|human»"', "Contestação é assunto de risco: a primeira condição deve olhar a lista `RISCO`.", "A dispute is a risky topic: the first condition should look at the `RISCO` list."),
+''', [('decidir("«contestar DU-118|dispute DU-118»") == "«humano|human»"', "Contestação é assunto de risco: a primeira condição deve olhar a lista `RISCO`.", "A dispute is a risky topic: the first condition should look at the `RISK` list."),
       ('decidir("«Status do DU-204|Status of DU-204»") == "«regra|rule»"', "Procure o código no texto já em minúsculas, que está em `p`.", "Look for the code in the lower-cased text, which is in `p`."),
       ('decidir("«qual bota você indica?|which boots do you suggest?»") == "«modelo|model»"', "O que sobra vai para o modelo: devolva `\"modelo\"`.", "Whatever is left goes to the model: return `\"model\"`.")],
                [("Qual lista precisa ser olhada antes de todas?", "Which list has to be checked before all others?"), ("Primeiro o risco, depois o degrau mais barato, por último o mais caro.", "Risk first, then the cheapest rung, and the most expensive last."), ("Num pronto-socorro: primeiro “corre perigo?”, depois a senha, depois a fila.", "In an emergency room: first “is this life-threatening?”, then the ticket, then the queue.")],
@@ -404,7 +405,7 @@ def decidir(pedido):
     p = pedido.lower()
     if any(x in p for x in RISCO):
         return "«humano|human»"
-    if re.search(r"du-\d{3}", p):
+    if re.search(r"\bdu-\d{3}\b", p):
         return "«regra|rule»"
     if any(x in p for x in MANUAL):
         return "«busca|search»"
@@ -421,8 +422,8 @@ for pedido, gabarito in semana:
         print("«errou|missed»:", rota, "«em vez de|instead of»", gabarito, "<-", pedido)
 
 print(f"{certos}/{len(semana)} · «gasto|spent» {gasto:.1f} · «risco solto|loose risk» {risco_solto}")
-''', [('len(set(decidir(p) for p, _ in semana)) > 1', "O roteador ainda manda tudo para o modelo. Comece pelo teste de risco: `if any(x in p for x in RISCO):`.", "The router still sends everything to the model. Start with the risk test: `if any(x in p for x in RISCO):`."),
-      ('sum(decidir(p) != g for p, g in semana if g == "«humano|human»") == 0', "Ainda há risco indo para a máquina. Leia as linhas “errou” e veja que palavras faltam em `RISCO`.", "Risky requests are still going to a machine. Read the “missed” lines and see which words `RISCO` lacks."),
+''', [('len(set(decidir(p) for p, _ in semana)) > 1', "O roteador ainda manda tudo para o modelo. Comece pelo teste de risco: `if any(x in p for x in RISCO):`.", "The router still sends everything to the model. Start with the risk test: `if any(x in p for x in RISK):`."),
+      ('sum(decidir(p) != g for p, g in semana if g == "«humano|human»") == 0', "Ainda há risco indo para a máquina. Leia as linhas “errou” e veja que palavras faltam em `RISCO`.", "Risky requests are still going to a machine. Read the “missed” lines and see which words `RISK` lacks."),
       ('sum(decidir(p) == g for p, g in semana) >= 10', "Faltam caminhos certos. As linhas “errou” mostram o que falta no manual ou na regra do código.", "More right paths are needed. The “missed” lines show what the manual or the code rule lacks."),
       ('sum(preco_rota[decidir(p)] for p, _ in semana) <= 30', "Passou de 30 créditos. Mandar tudo para gente acerta o risco, mas custa caro.", "Over 30 credits. Sending everything to people is safe but expensive."),
       ('not any(p.lower() in _codigo.lower() for p, _ in semana)', "Não copie os pedidos inteiros para dentro do código: o roteador precisa valer para os da semana que vem.", "Do not copy whole requests into the code: the router must work for next week's too.")],
@@ -444,7 +445,7 @@ semana = [
     ("«Resuma as reclamações do mês para a assembleia|Summarise this month's complaints for the meeting»", "«modelo|model»"),
     ("«Me indica um romance parecido com Dunas de Sal|Suggest a novel similar to Dunas de Sal»", "«modelo|model»"),
 ]
-''', pecas=["if any(x in p for x in RISCO):", r'if re.search(r"du-\d{3}", p):', "if any(x in p for x in MANUAL):", 'return "«humano|human»"']),
+''', pecas=["if any(x in p for x in RISCO):", r'if re.search(r"\bdu-\d{3}\b", p):', "if any(x in p for x in MANUAL):", 'return "«humano|human»"']),
     escolha(("O roteador acertou os 12 pedidos usados para escrever as listas. O que você diz à cliente sobre o acerto na semana que vem?", "The router got right all 12 requests that were used to write the lists. What do you tell the client about next week's accuracy?"),
             ops(("Que ainda não sei: preciso medir em pedidos que não usei para montar", "That I don't know yet: I need to measure on requests I did not build it with", "Isso. As listas foram ajustadas olhando esses 12. A nota que vale vem de casos novos.", "Yes. The lists were tuned by looking at those 12. The score that counts comes from new cases."),
                 ("Que deve ficar perto de 100%, porque os pedidos da semana são bem variados", "That it should be close to 100%, because the week's requests are quite varied", "Doze casos já vistos não garantem nada sobre os próximos.", "Twelve cases it has already seen guarantee nothing about the next ones."),
