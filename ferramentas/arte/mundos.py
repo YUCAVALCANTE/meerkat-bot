@@ -43,13 +43,13 @@ def duna(y, a=10, b=-8, fim=H):
 def monte(x, base, topo, larg=44):
     h = base - topo
     return (f"M{x - larg * 1.5} {base} C{x - larg} {base - 4} {x - larg * .85} {base - h * .3} {x - larg * .7} {base - h * .55} "
-            f"C{x - larg * .6} {base - h * .85} {x - larg * .45} {topo} {x - larg * .1} {topo} C{x + larg * .4} {topo - 3} {x + larg * .45} {base - h * .8} {x + larg * .62} {base - h * .55} "
+            f"C{x - larg * .62} {base - h * .85} {x - larg * .78} {topo + 2} {x - larg * .5} {topo} C{x - larg * .2} {topo - 4} {x + larg * .2} {topo + 3} {x + larg * .5} {topo} C{x + larg * .76} {topo + 2} {x + larg * .56} {base - h * .8} {x + larg * .62} {base - h * .55} "
             f"C{x + larg * .8} {base - h * .3} {x + larg} {base - 4} {x + larg * 1.6} {base}Z")
 
 
 def cupim(k, x, base, topo, larg=44):
     d = monte(x, base, topo, larg)
-    sombra = f"M{x + larg * .1} {topo} C{x + larg * .4} {topo} {x + larg * .45} {base - (base - topo) * .8} {x + larg * .62} {base - (base - topo) * .55} C{x + larg * .8} {base - (base - topo) * .3} {x + larg} {base - 4} {x + larg * 1.6} {base} H{x + larg * .4}Z"
+    sombra = f"M{x + larg * .3} {topo} H{x + larg * .5} C{x + larg * .76} {topo + 2} {x + larg * .56} {base - (base - topo) * .8} {x + larg * .62} {base - (base - topo) * .55} C{x + larg * .8} {base - (base - topo) * .3} {x + larg} {base - 4} {x + larg * 1.6} {base} H{x + larg * .4}Z"
     riscos = "".join(t(f"M{x - larg * .3 + (i % 2) * larg * .3} {topo + 26 + i * 24} q8 -5 18 0", w=1.8, op=.5) for i in range(max(1, int((base - topo) / 30))))
     return camada(k, f(d, CORAL), -2, 2, 1, "normal") + camada(k, retic(k, sombra, op=.5)) + chave(k, t(d.rsplit("Z", 1)[0], w=2.2, op=.65) + riscos)
 
@@ -202,7 +202,7 @@ def m06(k="c6"):
 
 # ---------- 07 Ferramentas: o varal de ferramentas; uma delas só sai com etiqueta ----------
 def m07(k="c7"):
-    s = camada(k, ci(296, 210, 128, AREIA), 0, 0) + chao(k, 306, CORAL, None) + arvore(k, 84, 330, 300)
+    s = camada(k, ci(296, 210, 128, AREIA), 0, 0) + chao(k, 306, CORAL, None) + arvore(k, 118, 318, 222)
     s += camada(k, ret(498, 66, 16, 262, MAD), 0, 0, 1, "normal") + chave(k, t("M498 66 V328 M514 66 V328 M498 66 h16", w=2.4) + t("M150 78 C260 108 400 104 504 82", w=3))
     peg = lambda x, y: ret(x - 6, y - 12, 12, 26, AREIA, 2, f'stroke="{AZUL}" stroke-width="2"')
     rodo = ret(186, 120, 74, 20, MAD, 4) + ret(190, 140, 66, 14, AZUL) + t("M223 120 L224 98 M222 119 h2", w=4)
@@ -210,7 +210,7 @@ def m07(k="c7"):
     lupa = f'<circle cx="362" cy="148" r="24" fill="{BRANCO}" stroke="{AZUL}" stroke-width="7"/>' + t("M362 172 V212", CORAL, 11) + t("M352 140 q8 -10 18 -6", ROSA, 4)
     ch = f'<circle cx="440" cy="126" r="16" fill="none" stroke="{AREIA}" stroke-width="10"/>' + t("M440 142 V198 M440 180 h14 M440 196 h12", AREIA, 9) + f("M462 132 L494 146 L486 172 L454 158Z", CORAL) + ci(466, 143, 3.4, BRANCO) + t("M456 122 L465 141", w=2)
     s += camada(k, rodo + pincel + lupa + ch + peg(223, 100) + peg(298, 102) + peg(362, 104) + peg(440, 98), 0, 0, 1, "normal")
-    s += poe(suricato(k), 408, 388, .66) + poe(esquilo(k), 196, 390, .74, True) + camada(k, capim(30, 384) + capim(318, 398) + capim(540, 392))
+    s += poe(suricato(k), 408, 366, .62) + poe(esquilo(k), 204, 368, .7, True) + camada(k, capim(30, 356) + capim(318, 372) + capim(540, 366))
     return moldura(k, s, "#d5e6de")
 
 
@@ -221,11 +221,11 @@ def m08(k="c8"):
     s += camada(k, f(via, BRANCO), 0, 0, 1, "normal") + chave(k, t(via, w=1.8, op=.45))
     s += chave(k, f("M444 178 h4 V126 h-4Z", AZUL)) + camada(k, f("M447 128 L484 139 L447 152Z", VERDE), 0, 0, 1, "normal")
     marco = lambda x, y, r, ok: ci(x, y, r, VERDE if ok else BRANCO) + f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{AZUL}" stroke-width="2.6"/>' + (t(f"M{x - r * .45} {y} l{r * .35} {r * .4} l{r * .6} -{r * .8}", BRANCO, 3.4) if ok else "")
-    s += camada(k, marco(28, 384, 14, 1) + marco(372, 306, 13, 0) + marco(352, 250, 10, 0) + marco(434, 208, 8, 0), 0, 0, 1, "normal")
+    s += camada(k, marco(26, 374, 12, 1) + marco(372, 306, 13, 0) + marco(352, 250, 10, 0) + marco(434, 208, 8, 0), 0, 0, 1, "normal")
     # cancela
     s += camada(k, ret(384, 268, 16, 104, MAD, 2, f'stroke="{AZUL}" stroke-width="2.4"') + '<g transform="rotate(-4 392 300)">' + ret(236, 292, 158, 16, BRANCO, 3, f'stroke="{AZUL}" stroke-width="2.4"') + "".join(ret(246 + i * 38, 293, 18, 14, CORAL) for i in range(4)) + "</g>", 0, 0, 1, "normal")
-    s += poe(suricato4(k), 146, 386, .82, True) + poe(calau(k), 474, 302, .6)
-    s += chave(k, t("M394 318 L402 306", w=1)) + camada(k, capim(250, 408) + capim(530, 396) + capim(120, 246))
+    s += poe(suricato4(k), 126, 372, .68, True) + poe(calau(k), 392, 267, .5)
+    s += camada(k, capim(290, 402) + capim(530, 366) + capim(200, 246))
     return moldura(k, s)
 
 
@@ -254,13 +254,19 @@ def m09(k="c9"):
 # ---------- 10 Colônia: todo mundo de pé ao nascer do sol ----------
 def m10(k="c0"):
     raios = "".join(f"M280 236 L{280 + 460 * __import__('math').cos(a):.0f} {236 - 460 * __import__('math').sin(a):.0f} L{280 + 460 * __import__('math').cos(a + .13):.0f} {236 - 460 * __import__('math').sin(a + .13):.0f}Z " for a in [i * .285 + .03 for i in range(11)])
-    s = camada(k, f(raios, "#f6c9a0"), 0, 0) + sol(k, 280, 226, 104, AREIA, ROSA) + arvore(k, 486, 262, 210) + chao(k, 262)
+    s = camada(k, f(raios, "#f6c9a0"), 0, 0) + sol(k, 280, 226, 104, AREIA, ROSA) + arvore(k, 446, 262, 172) + chao(k, 262)
     s += cupim(k, 280, 372, 292, 62)
     s += poe(suricato(k), 278, 296, .78)
     s += poe(suricato(k), 178, 366, .66) + poe(suricato(k), 112, 382, .46) + poe(suricato(k), 402, 370, .62, True)
     s += poe(suricato(k), 460, 392, .36, True) + poe(suricato(k), 494, 396, .3, True) + poe(esquilo(k), 54, 398, .42, True)
     s += camada(k, capim(222, 402) + capim(340, 404) + capim(538, 330) + capim(24, 300))
     return moldura(k, s, "#f7e3c0")
+
+
+def monte_lado(k="ml"):
+    """O cupinzeiro onde o bicho pousa nas telas de lição: topo largo, base que some atrás da barra de baixo."""
+    s = cupim(k, 270, 470, 26, 118)
+    return f'<svg viewBox="0 0 540 460" xmlns="http://www.w3.org/2000/svg">{defs(k)}{s}</svg>'
 
 
 CENAS = {f"m{i:02d}": fn for i, fn in enumerate((m01, m02, m03, m04, m05, m06, m07, m08, m09, m10), 1)}

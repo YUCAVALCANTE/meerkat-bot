@@ -8,8 +8,9 @@ PONTA = "M124 1.5 C132 2 140 1 146 0 C140 -2 132 -3 124 -3Z"
 CORPO = ("M-8 -214 C-16 -202 -22 -188 -25 -172 C-30 -146 -35 -112 -34 -78 C-33 -48 -26 -22 -10 -8 L38 -8 "
          "C54 -18 58 -42 52 -70 C46 -104 36 -146 28 -180 C24 -198 18 -212 12 -222Z")
 COXA = "M2 -44 C2 -66 18 -80 36 -74 C54 -66 58 -40 50 -20 C44 -8 30 -6 16 -8 C6 -12 2 -28 2 -44Z"
-PE1 = "M-40 0 C-36 -7 -20 -10 -4 -10 L16 -8 L18 0Z"
-PE2 = "M-16 -2 C-12 -8 4 -10 18 -10 L40 -8 L42 -2Z"
+# pés: compridos, com quatro dedos e garras à mostra; o de trás aparece um pouco mais à direita
+PE1 = ("M14 -12 C2 -15 -12 -15 -22 -12 C-26 -13 -31 -12 -33 -9 C-38 -9 -42 -7 -43 -4 C-44 0 -40 2 -36 1 C-33 4 -28 4 -25 2 C-22 4 -17 4 -14 2 L14 1 C20 0 20 -10 14 -12Z")
+PE2 = "M40 -12 C28 -15 14 -14 6 -12 C2 -12 -2 -10 -3 -7 C-8 -6 -8 -2 -4 -1 C0 1 6 1 10 -1 L40 -1 C47 -2 46 -10 40 -12Z"
 BARRIGA = "M-22 -170 C-30 -134 -32 -84 -24 -36 C-14 -56 -12 -110 -14 -168Z"
 CABECA = ("M14 -252 C4 -266 -16 -264 -28 -252 C-38 -244 -49 -234 -57 -228 C-60 -224 -58 -219 -52 -218 "
           "C-38 -215 -24 -212 -13 -208 C1 -204 15 -210 20 -222 C24 -234 22 -246 14 -252Z")
@@ -42,7 +43,7 @@ def separar(svg, parte):
 
 def suricato(k, olhar=0, parte=None):
     s = ""
-    base = (f'<path d="{CAUDA}" fill="{PELO}"/><path d="{PE2}" fill="{PELO}"/>'
+    base = (f'<path d="{CAUDA}" fill="{PELO}"/><path d="{PE2}" fill="#b98b58"/><g transform="translate(-7 17)"><path d="{BRACO}" fill="#b98b58"/></g>'
             f'<path d="{CORPO}" fill="{PELO}"/><path d="{BARRIGA}" fill="{PELO_C}"/>'
             f'<path d="{COXA}" fill="{PELO}"/><path d="{PE1}" fill="{PELO}"/>'
             f'<path d="M-10 -174 C-18 -168 -23 -160 -26 -154 C-30 -150 -36 -148 -39 -144 C-41 -139 -40 -136 -38 -133 C-33 -138 -27 -141 -22 -146 C-16 -152 -10 -160 -4 -166Z" fill="#c99a63"/><path d="{BRACO}" fill="{PELO}"/>'
@@ -63,11 +64,12 @@ def suricato(k, olhar=0, parte=None):
     kk += f'<path d="M-34 -78 C-33 -48 -26 -22 -10 -8" {L} stroke-width="1.8" opacity=".75"/>'
     kk += f'<path d="M30 -176 C38 -146 46 -104 52 -70 C58 -42 54 -18 38 -8" {L} stroke-width="1.6" opacity=".6"/>'
     kk += f'<path d="M4 -52 C8 -68 22 -78 38 -72" {L} stroke-width="1.6" opacity=".7"/>'
-    kk += f'<path d="M-40 0 L42 0" {L} stroke-width="2"/>'
-    kk += f'<path d="M-40 -1 l-4 1 M-34 -4 l-5 2 M-28 -6 l-5 2" {L} stroke-width="1.8"/>'
+    kk += f'<path d="M-22 -12 C-26 -13 -31 -12 -33 -9 C-38 -9 -42 -7 -43 -4 C-44 0 -40 2 -36 1 C-33 4 -28 4 -25 2 C-22 4 -17 4 -14 2 L14 1" {L} stroke-width="1.8" opacity=".85"/>'
+    kk += f'<path d="M-33 -9 C-30 -7 -28 -4 -28 -1 M-22 -12 C-19 -9 -17 -5 -17 -1 M-43 -3 l-6 3 M-36 1 l-6 3 M-25 2 l-5 4" {L} stroke-width="1.7"/>'
+    kk += f'<path d="M20 0 L40 -1 M-3 -7 C-8 -6 -8 -2 -4 -1" {L} stroke-width="1.6" opacity=".7"/>'
     for y in range(-156, -60, 16):
         kk += f'<path d="M{-27 - (y + 160) * .05:.0f} {y} l2 7" {L} stroke-width="1.2" opacity=".5"/>'
-    kk += (f'<g transform="translate(6 1)"><path d="M-47 -138 l-2 9 M-44 -139 l0 10 M-41 -141 l2 9" {L} stroke-width="1.8"/></g>'
+    kk += (f'<g transform="translate(-7 17)"><path d="M-49 -137 l-3 9 M-46 -138 l-1 10 M-42 -140 l2 9 M-44 -150 C-48 -146 -50 -140 -48 -136" {L} stroke-width="1.8"/></g>'
            f'<path d="M-49 -137 l-3 11 M-46 -138 l-1 12 M-42 -140 l2 11" {L} stroke-width="2"/>'
            f'<path d="M-2 -192 C-14 -190 -24 -180 -30 -166 C-34 -158 -38 -152 -44 -150 C-48 -146 -50 -140 -48 -136" {L} stroke-width="1.7" opacity=".8"/>'
            f'<path d="M-36 -144 C-30 -148 -24 -156 -18 -164" {L} stroke-width="1.3" opacity=".6"/>')

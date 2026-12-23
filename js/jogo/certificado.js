@@ -83,19 +83,21 @@ export function telaCertificado(C, raiz) {
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
+  // o canhoto do bilhete: o carimbo e quem confere
+  const canhoto = () => h('div', { class: 'cert-canhoto', 'aria-hidden': 'true' }, h('b', {}, L('Conferido na toca', 'Checked at the burrow')), bicho('ocre'));
   const blocoEmitir = usuario()
-    ? h('section', { class: 'cartao cert-emitir' },
+    ? h('section', { class: 'cartao cert-emitir' }, 
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
         h('p', {}, L(`O banco confere no progresso salvo na sua conta se as ${total} lições e missões foram concluídos e gera um código único, com QR code.`, `The database checks the progress saved in your account for all ${total} lessons and missions and generates a unique code, with a QR code.`)),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
           h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.'))),
-        h('div', { class: 'acoes esq' }, emitir), status)
+        h('div', { class: 'acoes esq' }, emitir), status, canhoto())
     : h('section', { class: 'cartao cert-emitir' },
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
         h('p', {}, MOTIVOS.precisa_entrar()),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo),
         h('div', { class: 'acoes esq' }, h('button', { class: 'btn primario', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in'))),
-        h('p', { class: 'small' }, L('Sem conta, o certificado abaixo pode ser impresso, mas não tem código: só o emitido pela conta pode ser validado.', 'Without an account, the certificate below can be printed but has no code: only one issued by the account can be verified.')));
+        h('p', { class: 'small' }, L('Sem conta, o certificado abaixo pode ser impresso, mas não tem código: só o emitido pela conta pode ser validado.', 'Without an account, the certificate below can be printed but has no code: only one issued by the account can be verified.')), canhoto());
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },

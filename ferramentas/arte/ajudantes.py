@@ -53,9 +53,8 @@ def esquilo(k, parte=None):
     return f'<g style="isolation:isolate">{longe}<g transform="translate(0 -14)">{s}{chave(k, kk)}</g>{perto}{kp}</g>'
 
 def calau(k, parte=None):
-    """Calau-de-bico-amarelo pousado num galho: bico grande curvo amarelo, cabeça clara com coroa escura,
+    """Calau-de-bico-amarelo pousado (sem galho: pousa no que estiver debaixo dos pés): bico grande curvo amarelo, cabeça clara com coroa escura,
     asas pretas pintadas de branco, barriga branca e cauda comprida."""
-    GALHO = "M-120 4 C-60 -4 20 2 120 -6 L122 4 C40 12 -50 10 -120 14Z"
     CORPO = ("M-20 -150 C-2 -164 26 -160 38 -140 C50 -118 48 -84 36 -56 C30 -40 20 -24 6 -12 "
              "C-6 -10 -16 -16 -22 -30 C-34 -60 -38 -110 -20 -150Z")
     CAUDA = "M6 -30 C20 -6 34 28 46 66 L38 72 L30 64 L24 74 L16 66 C10 30 2 0 -8 -24Z"
@@ -63,15 +62,14 @@ def calau(k, parte=None):
     CAB = ("M-28 -150 C-30 -170 -18 -186 0 -186 C16 -186 26 -174 24 -158 C22 -146 10 -140 -6 -140 C-18 -140 -26 -144 -28 -150Z")
     BICO = ("M-24 -168 C-44 -172 -66 -164 -84 -140 C-90 -132 -92 -124 -90 -118 C-80 -132 -60 -146 -40 -150 "
             "C-32 -152 -26 -152 -22 -152Z")
-    s = camada(k, f'<path d="{GALHO}" fill="#8a6a4a"/><path d="{CAUDA}" fill="#3a3550"/><path d="{CORPO}" fill="#fbf3e1"/>'
+    s = camada(k, f'<path d="{CAUDA}" fill="#3a3550"/><path d="{CORPO}" fill="#fbf3e1"/>'
                   f'<path d="{ASA}" fill="#3a3550"/><g class="m-cabeca"><path d="{CAB}" fill="#e8e2d6"/><path d="{BICO}" fill="#f2c230"/>'
                   '<path d="M-24 -184 C-10 -192 12 -190 22 -174 C10 -180 -6 -182 -20 -176Z" fill="#3a3550"/></g>', 2, 1)
     s += camada(k, f'<g class="m-cabeca"><path d="M-40 -150 C-56 -146 -76 -132 -90 -118 C-80 -128 -62 -138 -44 -142Z" fill="{CORAL}" opacity=".7"/>'
                    '<path d="M-18 -164 C-12 -168 -6 -168 -2 -164 C-6 -160 -14 -158 -18 -164Z" fill="' + ROSA + '"/></g>', -1, 1)
     spots = "".join(f'<ellipse cx="{x}" cy="{y}" rx="3.4" ry="2.4" fill="#fbf3e1" transform="rotate(-30 {x} {y})"/>'
                     for x, y in [(16, -126), (28, -118), (20, -104), (34, -100), (26, -86), (36, -76), (24, -66), (30, -54), (18, -46), (14, -88), (40, -120), (30, -136)])
-    s += camada(k, spots, 0, 0, 1, "normal") + camada(k, retic(k, "M-20 -150 C-36 -110 -32 -60 -22 -30 C-26 -70 -26 -110 -12 -146Z", op=.35)
-                   + retic(k, "M-120 4 C-60 -4 20 2 120 -6 L120 0 C20 6 -60 4 -120 10Z", True, .5))
+    s += camada(k, spots, 0, 0, 1, "normal") + camada(k, retic(k, "M-20 -150 C-36 -110 -32 -60 -22 -30 C-26 -70 -26 -110 -12 -146Z", op=.35))
     kk = (f'<path d="M-20 -150 C-38 -110 -34 -60 -22 -30 C-16 -16 -6 -10 6 -12" {L} stroke-width="1.6" opacity=".7"/>'
           f'<g class="m-cabeca"><path d="M-28 -150 C-30 -170 -18 -186 0 -186 C16 -186 26 -174 24 -158" {L} stroke-width="1.6" opacity=".7"/>'
           f'<path d="{BICO}" {L} stroke-width="1.8"/><path d="M-26 -160 C-44 -160 -66 -148 -86 -126" {L} stroke-width="1.2" opacity=".7"/>'
@@ -79,6 +77,6 @@ def calau(k, parte=None):
           '<circle cx="-10" cy="-164" r="4" fill="#f6d36a"/><circle cx="-10" cy="-164" r="2" fill="' + AZUL + '"/></g>'
           f'<path d="M8 -146 C30 -150 46 -130 46 -100 C46 -70 34 -42 18 -24" {L} stroke-width="1.6" opacity=".7"/>'
           f'<path d="M14 -40 C22 -60 30 -90 32 -120 M22 -32 C30 -54 38 -80 40 -110" {L} stroke-width="1.2" opacity=".5"/>'
-          f'<path d="M-6 -12 l-8 13 m8 -13 l0 15 m0 -15 l7 13 M10 -14 l-6 14 m6 -14 l2 15 m-2 -15 l9 12" {L} stroke-width="3.2"/>'
+          f'<path d="M-6 -14 V-3 M-6 -3 l-11 4 M-6 -3 l-4 6 M-6 -3 l5 5 M-6 -3 l8 0 M12 -16 V-3 M12 -3 l-9 5 M12 -3 l-1 6 M12 -3 l8 4" {L} stroke-width="3.4"/>'
           f'<path d="M28 66 C20 30 12 0 4 -20 M38 64 C30 30 20 0 10 -24" {L} stroke-width="1" opacity=".5"/>')
     return separar('<g style="isolation:isolate">' + s + chave(k, kk) + '</g>', parte)

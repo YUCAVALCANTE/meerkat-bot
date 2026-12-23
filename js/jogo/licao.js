@@ -78,10 +78,12 @@ export function abrirLicao(def, raiz, opts = {}) {
   const tela = h('div', { class: `foco tom-${lugar} ${def.tipo === 'desafio' ? 'foco-desafio' : ''}` }, topo, h('div', { class: 'foco-mesa' }, lado, palco), rodape);
   // quem fala aparece grande na frente do cartaz do mundo
   let quemLado = null;
+  // cada tipo de bancada tem o seu ajudante: a mentora nas decisões, o aprendiz na arrumação
+  const quemFala = (x, tipo) => x.quem || ({ aprovar: 'ocre', limiar: 'ocre', orcamento: 'ocre', ordenar: 'tico', classificar: 'tico', contexto: 'tico' })[tipo] || def.quem || 'meerkat';
   function porLado(quem) {
     if (quemLado === quem && lado.querySelector('.foco-cena')) return;
     quemLado = quem;
-    limpar(lado).append(cena(figura, 'foco-cena'), h('div', { class: `lado-bicho lado-${quem}`, 'aria-hidden': 'true' }, bicho(quem)));
+    limpar(lado).append(cena(figura, 'foco-cena'), h('div', { class: `lado-bicho lado-${quem}`, 'aria-hidden': 'true' }, h('img', { class: 'lado-monte', src: 'img/cenas/monte.webp', alt: '', width: 620, height: 528 }), bicho(quem)));
   }
   // a lição tem código mais adiante? O Python começa a baixar enquanto a pessoa lê
   if ((def.exercicios || []).some(x => x.tipo === 'codigo')) preparar();
@@ -126,7 +128,7 @@ export function abrirLicao(def, raiz, opts = {}) {
     const passo = fila[pos];
     tela.classList.remove('com-codigo', 'com-bancada', 'rodou');
     tela.querySelectorAll('.lado-bicho .vivo').forEach(b => posar(b));
-    porLado(passo.tipo === 'cartao' ? passo.c.quem || def.quem || 'meerkat' : passo.ex.quem || def.quem || 'meerkat');
+    porLado(passo.tipo === 'cartao' ? quemFala(passo.c) : quemFala(passo.ex, passo.ex.bancada?.tipo));
     palco.classList.remove('entra'); void palco.offsetWidth; palco.classList.add('entra');
     if (passo.tipo === 'cartao') {
       limpar(palco).append(cartaoIdeia(passo.c, def, passo.k, def.cartoes.length));
@@ -140,7 +142,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   // ---------- exercícios ----------
   function mostrarExercicio(passo) {
     const ex = passo.ex;
-    const quem = ex.quem || def.quem || 'meerkat';
+    const quem = quemFala(ex, ex.bancada?.tipo);
     let errouAqui = false, nPista = 0, feito = false, viuSolucao = false;
     const pistasEl = h('div', { class: 'pistas', 'aria-live': 'polite' });
     const pistas = ex.pistas || [];

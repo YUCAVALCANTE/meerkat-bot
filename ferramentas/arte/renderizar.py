@@ -20,7 +20,7 @@ RAIZ = AQUI.parent.parent
 sys.path.insert(0, str(AQUI))
 from ajudantes import calau, esquilo  # noqa: E402
 from cena import cena  # noqa: E402
-from mundos import CENAS  # noqa: E402
+from mundos import CENAS, monte_lado  # noqa: E402
 from seri import AZUL, CORAL, PAPEL, ROSA, AREIA, camada, defs  # noqa: E402
 from suricato import suricato, suricato4  # noqa: E402
 
@@ -72,12 +72,13 @@ def main():
     for n, fn in CENAS.items():
         pede(n, fn(), 1120, 840, f"img/cenas/{n}.webp", 960)
     pede("capa", cena("cp", mascote=False), 2160, 1290, "img/cenas/capa.webp", 1920)
-    pede("capa-cel", cena("cc", "640 40 800 800", False, ((790, 800, .75), (940, 818, .55)), True), 1080, 1080, "img/cenas/capa-cel.webp", 900)
+    pede("capa-cel", cena("cc", "640 40 800 800", False, ((760, 768, .75), (912, 792, .55)), True), 1080, 1080, "img/cenas/capa-cel.webp", 900)
     for q, (vb, fn) in CAIXA.items():
         _, _, w, h = map(float, vb.split())
         for parte in (None, "corpo", "cabeca"):
             nome = q + (f"-{parte}" if parte else "")
             pede(nome, svg(vb, fn("b", 0, parte)), int(w * 4), int(h * 4), f"img/bichos/{nome}.webp", int(w * 2.4), 88)
+    pede("monte", monte_lado(), 1080, 920, "img/cenas/monte.webp", 620, 86)
     pede("andando", svg("-140 -186 280 190", suricato4("b")), 1120, 760, "img/bichos/andando.webp", 620, 88)
     pede("icone", icone(), 512, 512, "img/icone-512.png", 512)
     pede("icone-192", icone(), 384, 384, "img/icone-192.png", 192)
