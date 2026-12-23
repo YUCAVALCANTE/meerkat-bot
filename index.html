@@ -10,7 +10,6 @@
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://yucavalcante.com/meerkat-bot/">
 <link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/">
-<link rel="alternate" hreflang="en" href="https://yucavalcante.com/meerkat-bot/?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
 <meta property="og:title" content="Curso de aplicações com IA, RAG e agentes grátis · Meerkat.bot">
@@ -27,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/tema.css?v=1">
+<link rel="stylesheet" href="css/estilo.css?v=2">
+<link rel="stylesheet" href="css/tema.css?v=2">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -41,7 +40,7 @@
   "en"
  ],
  "isAccessibleForFree": true,
- "educationalLevel": "Iniciante",
+ "educationalLevel": "Intermediário",
  "teaches": [
   "aplicações com IA",
   "Python",
@@ -141,7 +140,7 @@
 
 <main id="principal">
   <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="p-meerkat-t"><title id="p-meerkat-t">Pôster em serigrafia do deserto do Kalahari: sol enorme, dunas, uma acácia de copa chata e o suricato Meerkat de vigia no alto de um cupinzeiro, com outros suricatos espiando das tocas</title><defs>
+    <div class="cena-arte com-recorte" style="--cel-ar:497/382;--cel-l:289.74%;--cel-x:-186.32%;--cel-y:-64.92%"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="p-meerkat-t"><title id="p-meerkat-t">Pôster em serigrafia do deserto do Kalahari: sol enorme, dunas, uma acácia de copa chata e o suricato Meerkat de vigia no alto de um cupinzeiro, com outros suricatos espiando das tocas</title><defs>
 <filter id="mc-tela" x="-5%" y="-5%" width="110%" height="110%">
  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="11" result="g"/>
  <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.5" result="m"/>
@@ -167,13 +166,14 @@
         <p class="lead" data-pt="Na oficina dos suricatos, cada pedido vira um assistente montado em camadas: modelo, memória, busca, ferramentas e avaliação. Depois vem o turno de vigia, para achar resposta sem fonte e ação que precisava de aprovação." data-en="In the meerkats&#x27; workshop, every request becomes an assistant built in layers: model, memory, search, tools and evaluation. Then comes the watch shift, hunting for answers without sources and actions that needed approval.">Na oficina dos suricatos, cada pedido vira um assistente montado em camadas: modelo, memória, busca, ferramentas e avaliação. Depois vem o turno de vigia, para achar resposta sem fonte e ação que precisava de aprovação.</p>
         <div class="hero-acoes">
           <a class="btn primario" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
+          <a class="btn contorno" href="/coral-py/"><span data-pt="Enquanto isso, jogue o Coral.py" data-en="Meanwhile, play Coral.py">Enquanto isso, jogue o Coral.py</span></a>
           <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
         </div>
         <ul class="stats"><li><b>10</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
       </div>
-      <figure class="widget" aria-label="Turno de vigia · simulado" data-aria-pt="Turno de vigia · simulado" data-aria-en="Watch shift · simulated">
+      <figure class="widget" style="--painel-desce:30px" aria-label="Turno de vigia · simulado" data-aria-pt="Turno de vigia · simulado" data-aria-en="Watch shift · simulated">
           <figcaption><span data-pt="Turno de vigia · simulado" data-en="Watch shift · simulated">Turno de vigia · simulado</span><span class="w-luzes" aria-hidden="true"><i></i><i></i><i></i></span></figcaption>
-          <ol class="w-linhas"><li class="w-alerta"><time>rag</time><b>ALERTA</b><span data-pt="resposta sem citar o trecho" data-en="answer without citing the passage">resposta sem citar o trecho</span></li><li class="w-alerta"><time>tool</time><b>ALERTA</b><span data-pt="compra sem aprovação humana" data-en="purchase without human approval">compra sem aprovação humana</span></li><li class="w-ok"><time>fix</time><b>OK</b><span data-pt="busca devolve o trecho certo" data-en="search returns the right passage">busca devolve o trecho certo</span></li><li class="w-ok"><time>fix</time><b>OK</b><span data-pt="sem evidência: &quot;não sei&quot;" data-en="no evidence: &quot;I don&#x27;t know&quot;">sem evidência: "não sei"</span></li><li class="w-ok"><time>eval</time><b>OK</b><span data-pt="5 testes inéditos passaram" data-en="5 unseen tests passed">5 testes inéditos passaram</span></li></ol>
+          <ol class="w-linhas"><li class="w-alerta"><time data-pt="rag" data-en="rag">rag</time><b data-pt="ALERTA" data-en="ALERT">ALERTA</b><span data-pt="resposta sem citar o trecho" data-en="answer without citing the passage">resposta sem citar o trecho</span></li><li class="w-alerta"><time data-pt="tool" data-en="tool">tool</time><b data-pt="ALERTA" data-en="ALERT">ALERTA</b><span data-pt="compra sem aprovação humana" data-en="purchase without human approval">compra sem aprovação humana</span></li><li class="w-ok"><time data-pt="fix" data-en="fix">fix</time><b data-pt="OK" data-en="OK">OK</b><span data-pt="busca devolve o trecho certo" data-en="search returns the right passage">busca devolve o trecho certo</span></li><li class="w-ok"><time data-pt="fix" data-en="fix">fix</time><b data-pt="OK" data-en="OK">OK</b><span data-pt="sem evidência: &quot;não sei&quot;" data-en="no evidence: &quot;I don&#x27;t know&quot;">sem evidência: "não sei"</span></li><li class="w-ok"><time data-pt="eval" data-en="eval">eval</time><b data-pt="OK" data-en="OK">OK</b><span data-pt="5 testes inéditos passaram" data-en="5 unseen tests passed">5 testes inéditos passaram</span></li></ol>
         </figure>
     </div>
   </section>
@@ -184,7 +184,7 @@
       <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Meerkat.bot continua o Coral.py e faz a ponte entre o Lynx.ai e o Orca.ml: você monta assistentes que usam modelo, contexto, busca e ferramentas com limites claros, e aprende a preferir confiabilidade a resultado impressionante." data-en="Meerkat.bot follows Coral.py and bridges Lynx.ai and Orca.ml: you build assistants that use a model, context, search and tools with clear limits, and learn to value reliability over impressive output.">Meerkat.bot continua o Coral.py e faz a ponte entre o Lynx.ai e o Orca.ml: você monta assistentes que usam modelo, contexto, busca e ferramentas com limites claros, e aprende a preferir confiabilidade a resultado impressionante.</p></div>
       <dl class="revela">
         <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem tem fundamentos de Python (variáveis, funções, listas, dicionários, erros e leitura de dados) e quer construir chatbots e assistentes com documentos. Um diagnóstico curto indica o Coral.py se precisar." data-en="People with Python basics (variables, functions, lists, dictionaries, errors and reading data) who want to build chatbots and assistants over documents. A short diagnostic points to Coral.py if needed.">Quem tem fundamentos de Python (variáveis, funções, listas, dicionários, erros e leitura de dados) e quer construir chatbots e assistentes com documentos. Um diagnóstico curto indica o Coral.py se precisar.</dd></div>
-        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Code Fauna Core, continuação do Coral.py. Combina com Lynx.ai, Ant.api, Axolotl.dl, Raccoon.ml e Orca.ml. Tudo num simulador: sem chave real, sem custo, sem ação irreversível." data-en="Code Fauna Core, a follow-up to Coral.py. Pairs with Lynx.ai, Ant.api, Axolotl.dl, Raccoon.ml and Orca.ml. Everything runs in a simulator: no real keys, no cost, no irreversible actions.">Code Fauna Core, continuação do Coral.py. Combina com Lynx.ai, Ant.api, Axolotl.dl, Raccoon.ml e Orca.ml. Tudo num simulador: sem chave real, sem custo, sem ação irreversível.</dd></div>
+        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Fecha a trilha de Inteligência artificial, depois do Orca.ml. Continua o Coral.py e combina com Lynx.ai e Ant.api. Tudo num simulador: sem chave real, sem custo, sem ação irreversível." data-en="Closes the Artificial intelligence track, after Orca.ml. Follows on from Coral.py and pairs with Lynx.ai and Ant.api. Everything runs in a simulator: no real keys, no cost, no irreversible actions.">Fecha a trilha de Inteligência artificial, depois do Orca.ml. Continua o Coral.py e combina com Lynx.ai e Ant.api. Tudo num simulador: sem chave real, sem custo, sem ação irreversível.</dd></div>
         <div><dt data-pt="Número no portfólio" data-en="Portfolio number">Número no portfólio</dt><dd>Nº 37 · Code Fauna Core</dd></div>
       </dl>
     </div>
@@ -514,13 +514,13 @@
       <div class="revela">
         <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="O assistente sob vigia" data-en="The assistant under watch">O assistente sob vigia</span></h2>
         <p data-pt="Escolher um caso fictício de biblioteca, regulamento ou catálogo e entregar um app simulado com diálogo, busca em documentos e uma ferramenta restrita, com pelo menos cinco testes inéditos, orçamento estimado, métricas, limites e as aprovações humanas definidas." data-en="Pick a fictional library, regulation or catalogue case and deliver a simulated app with dialogue, document search and one restricted tool, with at least five unseen tests, an estimated budget, metrics, limits and defined human approvals.">Escolher um caso fictício de biblioteca, regulamento ou catálogo e entregar um app simulado com diálogo, busca em documentos e uma ferramenta restrita, com pelo menos cinco testes inéditos, orçamento estimado, métricas, limites e as aprovações humanas definidas.</p>
-        <ul class="rubrica"><li class="revela" style="--peso:25"><b data-pt="Arquitetura" data-en="Architecture">Arquitetura</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">1/4</span><span class="r-ev" data-pt="Arquitetura e adequação ao problema (20%)." data-en="Architecture and fit to the problem (20%).">Arquitetura e adequação ao problema (20%).</span></li><li class="revela" style="--peso:50"><b data-pt="Fundamentação" data-en="Grounding">Fundamentação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">2/4</span><span class="r-ev" data-pt="Recuperação e fundamentação (25%)." data-en="Retrieval and grounding (25%).">Recuperação e fundamentação (25%).</span></li><li class="revela" style="--peso:75"><b data-pt="Limites" data-en="Limits">Limites</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">3/4</span><span class="r-ev" data-pt="Ferramentas, limites e proteção de dados (25%)." data-en="Tools, limits and data protection (25%).">Ferramentas, limites e proteção de dados (25%).</span></li><li class="revela" style="--peso:100"><b data-pt="Avaliação" data-en="Evaluation">Avaliação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">4/4</span><span class="r-ev" data-pt="Avaliação, custo simulado e documentação (30%)." data-en="Evaluation, simulated cost and documentation (30%).">Avaliação, custo simulado e documentação (30%).</span></li></ul>
+        <ul class="rubrica"><li class="revela" style="--peso:20"><b data-pt="Arquitetura" data-en="Architecture">Arquitetura</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">20%</span><span class="r-ev" data-pt="Arquitetura e adequação ao problema." data-en="Architecture and fit to the problem.">Arquitetura e adequação ao problema.</span></li><li class="revela" style="--peso:25"><b data-pt="Fundamentação" data-en="Grounding">Fundamentação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Recuperação e fundamentação." data-en="Retrieval and grounding.">Recuperação e fundamentação.</span></li><li class="revela" style="--peso:25"><b data-pt="Limites" data-en="Limits">Limites</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Ferramentas, limites e proteção de dados." data-en="Tools, limits and data protection.">Ferramentas, limites e proteção de dados.</span></li><li class="revela" style="--peso:30"><b data-pt="Avaliação" data-en="Evaluation">Avaliação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Avaliação, custo simulado e documentação." data-en="Evaluation, simulated cost and documentation.">Avaliação, custo simulado e documentação.</span></li></ul>
         <p class="nota" data-pt="Para o certificado: missões essenciais dos dez mundos e projeto final com pelo menos 75% na rubrica, sem falha crítica de segurança ou de honestidade da evidência. É um certificado de conclusão de curso livre." data-en="For the certificate: the essential missions of all ten worlds and the final project with at least 75% on the rubric, with no critical security or evidence-honesty failure. It&#x27;s a free-course completion certificate.">Para o certificado: missões essenciais dos dez mundos e projeto final com pelo menos 75% na rubrica, sem falha crítica de segurança ou de honestidade da evidência. É um certificado de conclusão de curso livre.</p>
       </div>
       <div class="revela mvp">
         <h2><small><span data-pt="Primeira versão" data-en="First version">Primeira versão</span></small><span data-pt="Por onde o jogo começa" data-en="Where the game starts">Por onde o jogo começa</span></h2>
         <p data-pt="O primeiro recorte traz os mundos 1 a 6: simulador de API, saída estruturada, diálogo, índice local e RAG com dados fictícios, sem conta e sem cobrança." data-en="The first slice brings worlds 1 to 6: API simulator, structured output, dialogue, local index and RAG with fictional data, with no account and no charges.">O primeiro recorte traz os mundos 1 a 6: simulador de API, saída estruturada, diálogo, índice local e RAG com dados fictícios, sem conta e sem cobrança.</p>
-        <ul class="chips"><li lang="en">Post</li><li lang="en">Call</li><li lang="en">Brief</li><li lang="en">Dialogue</li><li lang="en">Burrow</li><li lang="en">Sources</li></ul>
+        <ul class="chips"><li><span lang="en">Post</span></li><li><span lang="en">Call</span></li><li><span lang="en">Brief</span></li><li><span lang="en">Dialogue</span></li><li><span lang="en">Burrow</span></li><li><span lang="en">Sources</span></li></ul>
       </div>
     </div>
   </section>
@@ -530,6 +530,10 @@
     <div class="wrap">
       <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Confiável antes de impressionante" data-en="Reliable before impressive">Confiável antes de impressionante</span></h2>
       <ul class="princ"><li class="revela"><span class="pr-n" aria-hidden="true">01</span><b data-pt="Sem fonte, sem crédito" data-en="No source, no credit">Sem fonte, sem crédito</b><span data-pt="Resposta fluente sem evidência ou ação sem permissão não vale ponto." data-en="A fluent answer without evidence, or an action without permission, scores nothing.">Resposta fluente sem evidência ou ação sem permissão não vale ponto.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">02</span><b data-pt="Tudo simulado" data-en="Everything simulated">Tudo simulado</b><span data-pt="Sem chave real, sem pagamento, sem dado privado e sem ação irreversível." data-en="No real keys, no payments, no private data and no irreversible actions.">Sem chave real, sem pagamento, sem dado privado e sem ação irreversível.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">03</span><b data-pt="Errar faz parte" data-en="Mistakes are part of it">Errar faz parte</b><span data-pt="Sem vidas, sem prazo, sem bloqueio permanente. A dica começa com uma pergunta e você tenta de novo." data-en="No lives, no deadlines, no permanent lockout. Hints start with a question and you try again.">Sem vidas, sem prazo, sem bloqueio permanente. A dica começa com uma pergunta e você tenta de novo.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">04</span><b data-pt="Sem depender de um fornecedor" data-en="No vendor lock-in">Sem depender de um fornecedor</b><span data-pt="O curso ensina os conceitos, não a interface de uma empresa; nada depende de API paga." data-en="The course teaches concepts, not one company&#x27;s interface; nothing depends on a paid API.">O curso ensina os conceitos, não a interface de uma empresa; nada depende de API paga.</span></li></ul>
+      <div class="enquanto">
+        <div><h3 data-pt="Quer começar hoje?" data-en="Want to start today?">Quer começar hoje?</h3><p data-pt="O Coral.py já está no ar e é gratuito: Python do zero, direto no navegador." data-en="Coral.py is already live and free: Python from scratch, right in the browser.">O Coral.py já está no ar e é gratuito: Python do zero, direto no navegador.</p></div>
+        <a class="btn primario" href="/coral-py/"><span data-pt="Jogar o Coral.py" data-en="Play Coral.py">Jogar o Coral.py</span></a>
+      </div>
     </div>
   </section>
 </main>
@@ -563,6 +567,6 @@
     </div>
   </div>
 </footer>
-<script src="js/site.js?v=1"></script>
+<script src="js/site.js?v=2"></script>
 </body>
 </html>
