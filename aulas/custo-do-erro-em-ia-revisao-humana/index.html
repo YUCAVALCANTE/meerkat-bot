@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Quanto custa o erro de uma IA e quando ter revisão humana · Meerkat.bot</title>
+<meta name="description" content="Calcule o custo esperado do erro de um assistente com IA e descubra o que mandar para revisão humana. Com exercício em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/custo-do-erro-em-ia-revisao-humana/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/custo-do-erro-em-ia-revisao-humana/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Quanto custa o erro de uma IA e quando ter revisão humana · Meerkat.bot">
+<meta property="og:description" content="Calcule o custo esperado do erro de um assistente com IA e descubra o que mandar para revisão humana. Com exercício em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/custo-do-erro-em-ia-revisao-humana/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Quanto custa o erro de uma IA e quando ter revisão humana","description":"Calcule o custo esperado do erro de um assistente com IA e descubra o que mandar para revisão humana. Com exercício em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/custo-do-erro-em-ia-revisao-humana/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Custo esperado do erro"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Quanto custa o erro de uma IA e quando ter revisão humana","item":"https://yucavalcante.com/meerkat-bot/aulas/custo-do-erro-em-ia-revisao-humana/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m01-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 01 · O posto de triagem</p>
+      <h1>Quanto custa o erro de uma IA e quando ter revisão humana</h1>
+      <p class="lead">Calcule o custo esperado do erro de um assistente com IA e descubra o que mandar para revisão humana. Com exercício em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m01.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Errar quanto custa?</h3>
+      <p>Todo assistente erra. A pergunta de quem trabalha com isso é: <strong>com que frequência, com que estrago, e alguém percebe a tempo?</strong></p>
+      <p>Uma sugestão de leitura ruim custa um sorriso amarelo. Dizer “pode fazer obra no sábado” sem o horário custa uma multa. O mesmo modelo, com a mesma taxa de erro, é ótimo num caso e irresponsável no outro.</p>
+      <h3>Gente no circuito</h3>
+      <p>Revisar tudo à mão também custa, e revisor cansado aprova sem ler. O desenho bom manda para uma pessoa <strong>só o que é caro de errar ou difícil de desfazer</strong>, com a evidência à mão.</p>
+      <p>Três perguntas para cada tarefa: dá para <strong>desfazer</strong>? Dá para <strong>perceber</strong> o erro antes que doa? Quem <strong>responde</strong> por ele?</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Custo esperado do erro</dt><dd>Chance de errar vezes o prejuízo de um erro. Serve para comparar caminhos na mesma unidade.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Agora a versão esperta: revisar só uma faixa. Cada assunto tem volume, taxa de erro e estrago. Complete a regra: vale revisar quando o prejuízo <strong>evitado</strong> (80% do custo dos erros) for maior que o custo da revisão.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>assuntos = {  # volume no mês, chance de erro, impacto de um erro
+    &quot;horários&quot;: (1200, 0.01, 5),
+    &quot;piscina&quot;: (500, 0.03, 10),
+    &quot;obras e multas&quot;: (300, 0.13, 55),
+}
+custo_revisao = 1  # por resposta
+pega = 0.8         # parte dos erros que a revisão evita
+
+total = 0
+for assunto, (volume, chance, impacto) in assuntos.items():
+    prejuizo = volume * chance * impacto
+    evitado = prejuizo * pega
+    if evitado &gt; volume * custo_revisao:
+        custo, plano = volume * custo_revisao + prejuizo - evitado, &quot;revisar&quot;
+    else:
+        custo, plano = prejuizo, &quot;automático&quot;
+    total += custo
+    print(assunto, &quot;-&gt;&quot;, plano, round(custo))
+print(&quot;total:&quot;, round(total))</code></pre>
+      <p class="conclusao">939 créditos, contra uns 2.355 sem revisão. Só um assunto passa por gente, e é o que tem poucas perguntas e muito estrago. Esse formato aparece em quase todo assistente sério.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Compare caminhos pelo <strong>custo esperado do erro</strong>. Gente revisa o que é caro de errar ou difícil de desfazer, não tudo.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m01-3">Jogar “O preço de errar”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The price of being wrong</summary>
+      <p>Every assistant makes mistakes. The professional&#x27;s question is: <strong>how often, how badly, and does anyone notice in time?</strong></p>
+      <p>A bad reading suggestion costs an awkward smile. Saying “works are allowed on Saturday” without the hours costs a fine. The same model, with the same error rate, is great in one case and irresponsible in the other.</p>
+      <p>Reviewing everything by hand costs too, and a tired reviewer approves without reading. A good design sends a person <strong>only what is costly to get wrong or hard to undo</strong>, with the evidence at hand.</p>
+      <p>Three questions for each task: can it be <strong>undone</strong>? Can the error be <strong>noticed</strong> before it hurts? Who <strong>answers</strong> for it?</p>
+    <p>Compare options by the <strong>expected cost of error</strong>. People review what is costly to get wrong or hard to undo, not everything.</p>
+    <p><a href="../../?lang=en#/licao/m01-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../quando-usar-ia-regra-ou-busca/">Quando usar IA, regra ou busca no seu app</a></li><li>Depois: <a href="../criterio-de-aceite-projeto-de-ia/">Critério de aceite para projetos de IA, com exemplos</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

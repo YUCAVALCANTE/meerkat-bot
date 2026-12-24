@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Como descrever ferramentas para um modelo de IA · Meerkat.bot</title>
+<meta name="description" content="Nome, descrição, esquema de argumentos e limites: o que faz o modelo escolher a ferramenta certa. Exemplos em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/como-descrever-ferramentas-para-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/como-descrever-ferramentas-para-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Como descrever ferramentas para um modelo de IA · Meerkat.bot">
+<meta property="og:description" content="Nome, descrição, esquema de argumentos e limites: o que faz o modelo escolher a ferramenta certa. Exemplos em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/como-descrever-ferramentas-para-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Como descrever ferramentas para um modelo de IA","description":"Nome, descrição, esquema de argumentos e limites: o que faz o modelo escolher a ferramenta certa. Exemplos em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/como-descrever-ferramentas-para-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["A ferramenta é um manual"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Como descrever ferramentas para um modelo de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/como-descrever-ferramentas-para-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m07-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>Como descrever ferramentas para um modelo de IA</h1>
+      <p class="lead">Nome, descrição, esquema de argumentos e limites: o que faz o modelo escolher a ferramenta certa. Exemplos em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O modelo escolhe pela descrição</h3>
+      <p>Nome e descrição são <strong>instrução</strong>. “buscar: busca coisas” deixa o modelo adivinhar. Diga o que devolve, quando usar, quando <strong>não</strong> usar e o formato de cada argumento, com exemplo.</p>
+      <p>Ferramenta boa segue a <strong>tarefa</strong>, não o banco de dados. Uma <code>status_da_entrega(pedido)</code> vale mais que três ferramentas que o modelo precisa encadear sem errar.</p>
+      <h3>Menos opções, menos enganos</h3>
+      <p>Cada ferramenta ocupa tokens em <strong>toda</strong> chamada e concorre com as outras. Duas parecidas confundem. Dez que ninguém usa, também.</p>
+      <p>E devolva pouco: se a tabela tem 80 colunas e a resposta precisa de 3, mande 3. O resultado da ferramenta também é contexto, e também é cobrado.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva o contrato da reserva de produto: código do item, quantidade de <strong>1 a 5</strong> (inteiro), nada além disso, e uma descrição que diga quando <strong>não</strong> usar.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import validate
+
+reservar = {
+    &quot;name&quot;: &quot;reservar&quot;,
+    &quot;description&quot;: &quot;Separa unidades de um produto por 24 horas. Use só depois de a pessoa confirmar produto e quantidade. Não use para consultar estoque nem para comprar.&quot;,
+    &quot;input_schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+            &quot;sku&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;Código do produto, como T-40&quot;},
+            &quot;quantidade&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 1, &quot;maximum&quot;: 5},
+        },
+        &quot;required&quot;: [&quot;sku&quot;, &quot;quantidade&quot;],
+        &quot;additionalProperties&quot;: False,
+    },
+}
+
+for args in [{&quot;sku&quot;: &quot;T-40&quot;, &quot;quantidade&quot;: 2}, {&quot;sku&quot;: &quot;T-40&quot;, &quot;quantidade&quot;: 50}, {&quot;sku&quot;: &quot;T-40&quot;, &quot;quantidade&quot;: &quot;2&quot;}, {&quot;sku&quot;: &quot;T-40&quot;}]:
+    print(validate(args, reservar[&quot;input_schema&quot;]) or &quot;ok&quot;)</code></pre>
+      <p class="conclusao">Limite no esquema orienta o modelo e barra o absurdo. Mas quem diz se <strong>há</strong> 2 barracas é o sistema, na execução.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Nome e descrição são instrução: o que devolve, quando usar, <strong>quando não usar</strong>. Poucas ferramentas, por tarefa, com limites no esquema e resultado enxuto.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-2">Jogar “A ferramenta é um manual”</a></p>
+  </section>
+  <details lang="en"><summary>In English: A tool is a manual</summary>
+      <p>Name and description are <strong>instructions</strong>. “search: searches things” leaves the model guessing. Say what it returns, when to use it, when <strong>not</strong> to use it and the format of each argument, with an example.</p>
+      <p>A good tool follows the <strong>task</strong>, not the database. One <code>delivery_status(order)</code> is worth more than three tools the model must chain without a mistake.</p>
+      <p>Every tool takes up tokens on <strong>every</strong> call and competes with the others. Two similar ones confuse. Ten that nobody uses do too.</p>
+      <p>And return little: if the table has 80 columns and the answer needs 3, send 3. The tool&#x27;s result is context too, and is charged too.</p>
+    <p>Name and description are instructions: what it returns, when to use, <strong>when not to</strong>. Few tools, by task, with limits in the schema and lean results.</p>
+    <p><a href="../../?lang=en#/licao/m07-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../tool-calling-function-calling-python/">Tool calling em Python: quem pede e quem executa</a></li><li>Depois: <a href="../validar-argumentos-de-ferramentas-llm/">Como validar argumentos de ferramentas chamadas por IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

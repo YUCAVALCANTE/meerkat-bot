@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Fundamentação e alucinação: como diagnosticar um RAG · Meerkat.bot</title>
+<meta name="description" content="Avalie resposta por afirmação e descubra se a falha está na busca, no contexto, na geração ou no acervo.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/groundedness-alucinacao-diagnostico-rag/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/groundedness-alucinacao-diagnostico-rag/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Fundamentação e alucinação: como diagnosticar um RAG · Meerkat.bot">
+<meta property="og:description" content="Avalie resposta por afirmação e descubra se a falha está na busca, no contexto, na geração ou no acervo.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/groundedness-alucinacao-diagnostico-rag/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Fundamentação e alucinação: como diagnosticar um RAG","description":"Avalie resposta por afirmação e descubra se a falha está na busca, no contexto, na geração ou no acervo.","url":"https://yucavalcante.com/meerkat-bot/aulas/groundedness-alucinacao-diagnostico-rag/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Fiel à fonte?"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Fundamentação e alucinação","item":"https://yucavalcante.com/meerkat-bot/aulas/groundedness-alucinacao-diagnostico-rag/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m09-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 09</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 09 · Desconfiar como método</p>
+      <h1>Fundamentação e alucinação: como diagnosticar um RAG</h1>
+      <p class="lead">Avalie resposta por afirmação e descubra se a falha está na busca, no contexto, na geração ou no acervo.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m09.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Fundamentada, relevante, correta</h3>
+      <p>São três perguntas diferentes. <strong>Fundamentada</strong>: cada afirmação tem apoio nos trechos? <strong>Relevante</strong>: responde ao que foi perguntado? <strong>Correta</strong>: é verdade no mundo?</p>
+      <p>Uma resposta pode ser perfeitamente fundamentada em uma regra velha: fiel e errada. Ou certa por sorte, sem apoio nenhum. Cada caso pede um conserto diferente.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">sintoma</th><th scope="col">onde olhar</th></tr></thead><tbody><tr><td>trecho certo não foi achado</td><td>busca, recorte, índice</td></tr><tr><td>achado, mas não usado</td><td>contexto, reordenação</td></tr><tr><td>usado e distorcido</td><td>instrução, modelo</td></tr><tr><td>fiel a uma fonte errada</td><td>acervo, versão</td></tr></tbody></table></div>
+      <h3>Uma afirmação por vez</h3>
+      <p>Nota para a resposta inteira esconde o detalhe inventado. Quebre em <strong>afirmações</strong> e julgue cada uma: apoiada ou não. A fundamentação é a fração apoiada.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Calcule a fundamentação e <strong>diagnostique</strong> cada caso: se o trecho certo não foi recuperado, o problema é da busca; se foi e há afirmação sem apoio, é da geração.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from collections import Counter
+
+def apoio(caso):
+    return sum(caso[&quot;afirmacoes&quot;]) / len(caso[&quot;afirmacoes&quot;])  # True = apoiada
+
+def diagnostico(caso):
+    if caso[&quot;certo&quot;] not in caso[&quot;achados&quot;]:
+        return &quot;search&quot;
+    if apoio(caso) &lt; 1:
+        return &quot;generation&quot;
+    if not caso[&quot;correta&quot;]:
+        return &quot;library&quot;  # fiel, e mesmo assim errada
+    return &quot;ok&quot;
+
+print(&quot;fundamentação média:&quot;, round(sum(map(apoio, casos)) / len(casos), 2))
+print(Counter(diagnostico(c) for c in casos))</code></pre>
+      <p class="conclusao">Metade das falhas nasce na busca. O time ia passar o mês reescrevendo a instrução.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Quebre a resposta em <strong>afirmações</strong>. Fundamentada não é o mesmo que correta. E ache a peça que falhou antes de mexer: busca, contexto, geração ou acervo.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m09-2">Jogar “Fiel à fonte?”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Faithful to the source?</summary>
+      <p>These are three different questions. <strong>Grounded</strong>: does each claim have support in the passages? <strong>Relevant</strong>: does it answer what was asked? <strong>Correct</strong>: is it true in the world?</p>
+      <p>An answer may be perfectly grounded in an old rule: faithful and wrong. Or right by luck, with no support. Each calls for a different fix.</p>
+      <p>A grade for the whole answer hides the invented detail. Split it into <strong>claims</strong> and judge each: supported or not. Groundedness is the supported fraction.</p>
+    <p>Split the answer into <strong>claims</strong>. Grounded is not the same as correct. And find the part that failed before changing things: search, context, generation or library.</p>
+    <p><a href="../../?lang=en#/licao/m09-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../como-avaliar-aplicacao-com-llm-evals/">Evals: como avaliar uma aplicação com IA</a></li><li>Depois: <a href="../llm-como-juiz-calibracao-kappa/">LLM como juiz: calibração, kappa e correção de viés</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

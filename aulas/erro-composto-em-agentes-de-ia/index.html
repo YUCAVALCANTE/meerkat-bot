@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Por que agentes de IA falham: o erro composto · Meerkat.bot</title>
+<meta name="description" content="Calcule a chance de sucesso de um agente de vários passos e aprenda a planejar com dependências e conferência no meio.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/erro-composto-em-agentes-de-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/erro-composto-em-agentes-de-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Por que agentes de IA falham: o erro composto · Meerkat.bot">
+<meta property="og:description" content="Calcule a chance de sucesso de um agente de vários passos e aprenda a planejar com dependências e conferência no meio.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/erro-composto-em-agentes-de-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Por que agentes de IA falham: o erro composto","description":"Calcule a chance de sucesso de um agente de vários passos e aprenda a planejar com dependências e conferência no meio.","url":"https://yucavalcante.com/meerkat-bot/aulas/erro-composto-em-agentes-de-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Planejar sem empilhar erro"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Por que agentes de IA falham","item":"https://yucavalcante.com/meerkat-bot/aulas/erro-composto-em-agentes-de-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m08-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Por que agentes de IA falham: o erro composto</h1>
+      <p class="lead">Calcule a chance de sucesso de um agente de vários passos e aprenda a planejar com dependências e conferência no meio.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>A conta que ninguém faz</h3>
+      <p>Um passo que acerta 95% das vezes parece ótimo. Dez passos em sequência, todos precisando dar certo: 0,95 elevado a 10, <strong>60%</strong>. Vinte passos: 36%.</p>
+      <p>Há três saídas: <strong>menos passos</strong>, passos mais certos, ou <strong>conferir no meio</strong> e refazer só o que falhou. A terceira costuma ser a mais barata.</p>
+      <h3>O plano é um rascunho</h3>
+      <p>Pedir um plano antes de agir ajuda em tarefa longa: dá para revisar, ver o que depende de quê e o que roda em paralelo. Mas plano feito antes de olhar envelhece rápido. Refaça quando um achado contrariar o plano.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Execute um plano com dependências: rode só a tarefa cujas dependências estão prontas; se uma falhar, o que depende dela fica <code>bloqueada</code>, e o resto segue.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>plano = {
+    &quot;clima&quot;: [], &quot;onibus&quot;: [], &quot;hostel&quot;: [&quot;onibus&quot;], &quot;passeios&quot;: [&quot;clima&quot;], &quot;roteiro&quot;: [&quot;hostel&quot;, &quot;passeios&quot;], &quot;mala&quot;: [&quot;clima&quot;],
+}
+
+def fazer(tarefa):
+    return tarefa != &quot;onibus&quot;  # o site do ônibus caiu
+
+def executar_plano(plano):
+    estado = {}
+    while len(estado) &lt; len(plano):
+        antes = len(estado)
+        for tarefa, depende in plano.items():
+            if tarefa in estado or not all(d in estado for d in depende):
+                continue  # já resolvida, ou ainda esperando
+            if all(estado[d] == &quot;ok&quot; for d in depende):
+                estado[tarefa] = &quot;ok&quot; if fazer(tarefa) else &quot;falhou&quot;
+            else:
+                estado[tarefa] = &quot;bloqueada&quot;
+        if len(estado) == antes:  # ninguém andou: ciclo ou dependência que não existe
+            estado.update({t: &quot;bloqueada&quot; for t in plano if t not in estado})
+    return estado
+
+for tarefa, s in executar_plano(plano).items():
+    print(f&quot;{tarefa:&lt;10} {s}&quot;)</code></pre>
+      <p class="conclusao">Um ônibus fora do ar não impediu clima, passeios e mala. A pessoa recebe metade do trabalho pronto e sabe o que falta e por quê.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Erros se <strong>multiplicam</strong>: 95% em dez passos dá 60%. Menos passos, conferência no meio e plano com dependências, para salvar o que dá.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m08-3">Jogar “Planejar sem empilhar erro”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Planning without stacking errors</summary>
+      <p>A step that gets it right 95% of the time looks great. Ten steps in sequence, all needing to go right: 0.95 to the power of 10, <strong>60%</strong>. Twenty steps: 36%.</p>
+      <p>There are three ways out: <strong>fewer steps</strong>, more reliable steps, or <strong>checking midway</strong> and redoing only what failed. The third is usually the cheapest.</p>
+      <p>Asking for a plan before acting helps with long tasks: you can review it, see what depends on what and what can run in parallel. But a plan made before looking ages fast. Redo it when a finding contradicts it.</p>
+    <p>Errors <strong>multiply</strong>: 95% over ten steps gives 60%. Fewer steps, checks midway and a plan with dependencies, to save what you can.</p>
+    <p><a href="../../?lang=en#/licao/m08-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../limites-para-agente-de-ia-loop-infinito/">Como impedir que um agente de IA entre em loop</a></li><li>Depois: <a href="../human-in-the-loop-aprovacao-agente/">Aprovação humana em agentes de IA que funciona</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

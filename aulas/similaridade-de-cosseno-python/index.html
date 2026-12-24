@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Similaridade de cosseno em Python, à mão · Meerkat.bot</title>
+<meta name="description" content="Calcule o cosseno entre vetores sem biblioteca, entenda o que ele mede e como escolher um limite para busca semântica.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/similaridade-de-cosseno-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/similaridade-de-cosseno-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Similaridade de cosseno em Python, à mão · Meerkat.bot">
+<meta property="og:description" content="Calcule o cosseno entre vetores sem biblioteca, entenda o que ele mede e como escolher um limite para busca semântica.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/similaridade-de-cosseno-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Similaridade de cosseno em Python, à mão","description":"Calcule o cosseno entre vetores sem biblioteca, entenda o que ele mede e como escolher um limite para busca semântica.","url":"https://yucavalcante.com/meerkat-bot/aulas/similaridade-de-cosseno-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O ângulo entre dois textos"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Similaridade de cosseno em Python, à mão","item":"https://yucavalcante.com/meerkat-bot/aulas/similaridade-de-cosseno-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m05-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 05 · A toca dos sentidos parecidos</p>
+      <h1>Similaridade de cosseno em Python, à mão</h1>
+      <p class="lead">Calcule o cosseno entre vetores sem biblioteca, entenda o que ele mede e como escolher um limite para busca semântica.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m05.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Direção, não tamanho</h3>
+      <p>O <strong>cosseno</strong> mede o ângulo entre dois vetores: 1 é a mesma direção, 0 é nada a ver, −1 é a direção oposta. Ele ignora o tamanho do vetor e olha só para onde aponta.</p>
+      <p>A conta: multiplique posição por posição e some (o <strong>produto escalar</strong>); divida pelo tamanho de cada vetor.</p>
+      <p>Se os vetores já vêm com tamanho 1, o produto escalar <strong>é</strong> o cosseno. Por isso muita gente normaliza antes de guardar. Confira se o seu modelo e o seu banco já fazem isso.</p>
+      <h3>0,82 é bom?</h3>
+      <p>Vi que um par deu 0,82 e escrevi no código: “acima de 0,8 é relevante”. Aí trocamos de modelo de embedding e tudo passou a dar acima de 0,8.</p>
+      <p>Cosseno não é porcentagem. Cada modelo tem a sua escala. O corte sai dos <strong>seus</strong> exemplos, e muda quando o modelo muda.</p>
+      <h3>Escolher o modelo de embedding</h3>
+      <p>Quatro perguntas. Ele vai bem em <strong>português</strong>? Aceita o tamanho dos seus trechos? Pede modos diferentes para <strong>pergunta</strong> e <strong>documento</strong> (muitos pedem, e trocar os dois derruba a busca em silêncio)? Quantas <strong>dimensões</strong> tem, já que o dobro delas ocupa o dobro do espaço?</p>
+      <p>Ranking público serve para montar a lista curta. Quem decide é o <strong>seu</strong> conjunto de ouro, com as suas perguntas. E trocar depois custa refazer o índice inteiro.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva o cosseno à mão, sem biblioteca. E cuide do vetor de zeros, que não aponta para lado nenhum: devolva 0.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import math
+
+def cosseno(a, b):
+    escalar = sum(x * y for x, y in zip(a, b))
+    norma_a = math.sqrt(sum(x * x for x in a))
+    norma_b = math.sqrt(sum(y * y for y in b))
+    if norma_a == 0 or norma_b == 0:
+        return 0.0
+    return escalar / (norma_a * norma_b)
+
+print(round(cosseno([3, 4], [4, 3]), 2))
+print(round(cosseno([3, 4], [30, 40]), 2))
+print(cosseno([1, 0], [0, 0]))</code></pre>
+      <p class="conclusao">(3, 4) e (30, 40) dão 1: um é dez vezes o outro, na mesma direção. Texto longo não ganha de texto curto por ser longo.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Cosseno = produto escalar ÷ tamanhos. Mede <strong>direção</strong>. Não é porcentagem: o corte sai dos seus exemplos e muda com o modelo.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m05-2">Jogar “O ângulo entre dois textos”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The angle between two texts</summary>
+      <p>The <strong>cosine</strong> measures the angle between two vectors: 1 is the same direction, 0 is unrelated, −1 is the opposite direction. It ignores the vector&#x27;s length and looks only at where it points.</p>
+      <p>The sum: multiply position by position and add up (the <strong>dot product</strong>); divide by the length of each vector.</p>
+      <p>If vectors already have length 1, the dot product <strong>is</strong> the cosine. That is why many people normalise before storing. Check whether your model and database already do it.</p>
+      <p>I saw one pair score 0.82 and wrote in the code: “above 0.8 is relevant”. Then we changed embedding model and everything started scoring above 0.8.</p>
+      <p>Cosine is not a percentage. Each model has its own scale. The cut-off comes from <strong>your</strong> examples, and changes when the model changes.</p>
+      <p>Four questions. Does it do well in <strong>your language</strong>? Does it accept the length of your passages? Does it want different modes for <strong>questions</strong> and <strong>documents</strong> (many do, and mixing them up quietly ruins the search)? How many <strong>dimensions</strong> does it have, since twice as many take twice the space?</p>
+      <p>Public rankings are good for a shortlist. What decides is <strong>your</strong> golden set, with your questions. And changing later means rebuilding the whole index.</p>
+    <p>Cosine = dot product ÷ lengths. It measures <strong>direction</strong>. It is not a percentage: the cut-off comes from your examples and changes with the model.</p>
+    <p><a href="../../?lang=en#/licao/m05-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../o-que-sao-embeddings/">O que são embeddings e para que servem</a></li><li>Depois: <a href="../indice-vetorial-metadados-python/">Índice vetorial com metadados e filtros, em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

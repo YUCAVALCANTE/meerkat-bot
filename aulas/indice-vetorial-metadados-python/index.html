@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Índice vetorial com metadados e filtros, em Python · Meerkat.bot</title>
+<meta name="description" content="Monte um índice de busca semântica com versão, permissão e atualização por hash. E quando usar busca aproximada (HNSW).">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/indice-vetorial-metadados-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/indice-vetorial-metadados-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Índice vetorial com metadados e filtros, em Python · Meerkat.bot">
+<meta property="og:description" content="Monte um índice de busca semântica com versão, permissão e atualização por hash. E quando usar busca aproximada (HNSW).">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/indice-vetorial-metadados-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Índice vetorial com metadados e filtros, em Python","description":"Monte um índice de busca semântica com versão, permissão e atualização por hash. E quando usar busca aproximada (HNSW).","url":"https://yucavalcante.com/meerkat-bot/aulas/indice-vetorial-metadados-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Um índice que presta contas"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Índice vetorial com metadados e filtros, em Python","item":"https://yucavalcante.com/meerkat-bot/aulas/indice-vetorial-metadados-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m05-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 05 · A toca dos sentidos parecidos</p>
+      <h1>Índice vetorial com metadados e filtros, em Python</h1>
+      <p class="lead">Monte um índice de busca semântica com versão, permissão e atualização por hash. E quando usar busca aproximada (HNSW).</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m05.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Vetor sozinho não basta</h3>
+      <p>Cada entrada do índice leva o vetor <strong>e</strong> a ficha: de que documento veio, que seção, a data, a versão, quem pode ver. Sem a ficha não dá para citar, filtrar nem apagar.</p>
+      <p>O filtro entra <strong>antes</strong> de escolher os melhores. Pegar os 5 primeiros e só depois tirar os proibidos pode deixar zero.</p>
+      <h3>O índice envelhece calado</h3>
+      <p>A regra da piscina mudou na segunda. O índice foi feito no domingo. O assistente vai jurar a regra antiga, com fonte e tudo.</p>
+      <p>Guarde uma <strong>assinatura</strong> (hash) do texto. Mudou a assinatura, refaz o vetor. Sumiu o documento, some a entrada. Assim você só paga pelo que mudou.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Complete a busca: descarte o que não é vigente ou não é para o público de quem pergunta, e devolva os <code>k</code> melhores com a nota.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine, log_search
+
+indice = [{**d, &quot;vetor&quot;: embed(d[&quot;texto&quot;])} for d in acervo]
+
+def buscar(pergunta, publico, k=2):
+    q = embed(pergunta)
+    pode = [d for d in indice if d[&quot;vigente&quot;] and publico in d[&quot;publico&quot;]]
+    notas = [(cosine(q, d[&quot;vetor&quot;]), d[&quot;id&quot;]) for d in pode]
+    melhores = sorted(notas, reverse=True)[:k]
+    log_search(pergunta, [(id, n) for n, id in melhores])
+    return [id for n, id in melhores]
+
+print(buscar(&quot;até que horas posso nadar?&quot;, &quot;morador&quot;))
+print(buscar(&quot;até que horas posso nadar?&quot;, &quot;equipe&quot;))</code></pre>
+      <p class="conclusao">A permissão ficou no <strong>código</strong>, antes do modelo. Se um documento proibido entra no contexto, nenhuma instrução garante que ele não saia na resposta.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Vetor <strong>mais</strong> ficha. Filtre versão e permissão <strong>antes</strong> do corte, refaça só o que mudou e meça o que a busca aproximada perde.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m05-3">Jogar “Um índice que presta contas”</a></p>
+  </section>
+  <details lang="en"><summary>In English: An index that answers for itself</summary>
+      <p>Each index entry carries the vector <strong>and</strong> a record: which document it came from, which section, the date, the version, who may see it. Without the record you cannot cite, filter or delete.</p>
+      <p>Filtering comes <strong>before</strong> picking the best. Taking the top 5 and only then removing forbidden ones may leave zero.</p>
+      <p>The pool rule changed on Monday. The index was built on Sunday. The assistant will swear by the old rule, source and all.</p>
+      <p>Store a <strong>fingerprint</strong> (hash) of the text. Fingerprint changed, redo the vector. Document gone, entry gone. That way you only pay for what changed.</p>
+    <p>Vector <strong>plus</strong> record. Filter version and permission <strong>before</strong> the cut, redo only what changed and measure what approximate search loses.</p>
+    <p><a href="../../?lang=en#/licao/m05-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../similaridade-de-cosseno-python/">Similaridade de cosseno em Python, à mão</a></li><li>Depois: <a href="../busca-hibrida-bm25-embeddings-rrf/">Busca híbrida: BM25, embeddings e fusão RRF em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

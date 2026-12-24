@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Vários agentes de IA, retomada e rastro de execução · Meerkat.bot</title>
+<meta name="description" content="Quando dividir entre agentes, como retomar um trabalho interrompido e como ler um rastro para achar a causa do gasto.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/multiagentes-checkpoint-rastro/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/multiagentes-checkpoint-rastro/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Vários agentes de IA, retomada e rastro de execução · Meerkat.bot">
+<meta property="og:description" content="Quando dividir entre agentes, como retomar um trabalho interrompido e como ler um rastro para achar a causa do gasto.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/multiagentes-checkpoint-rastro/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Vários agentes de IA, retomada e rastro de execução","description":"Quando dividir entre agentes, como retomar um trabalho interrompido e como ler um rastro para achar a causa do gasto.","url":"https://yucavalcante.com/meerkat-bot/aulas/multiagentes-checkpoint-rastro/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Vários agentes e um diário"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Vários agentes de IA, retomada e rastro de execução","item":"https://yucavalcante.com/meerkat-bot/aulas/multiagentes-checkpoint-rastro/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m08-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Vários agentes de IA, retomada e rastro de execução</h1>
+      <p class="lead">Quando dividir entre agentes, como retomar um trabalho interrompido e como ler um rastro para achar a causa do gasto.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Dividir custa</h3>
+      <p>Vários agentes ajudam quando as partes são <strong>independentes</strong> e grandes: pesquisar cinco cidades ao mesmo tempo, cada um com seu contexto limpo. Um coordenador distribui e junta.</p>
+      <p>Atrapalham quando as partes conversam entre si. Cada um recebe só o que o coordenador escreveu, e devolve só um resumo: há duas perdas em cada ida e volta. E a conta de tokens multiplica.</p>
+      <h3>O diário de bordo</h3>
+      <p>Agente que trabalha vinte minutos vai cair no meio um dia. Salve o estado <strong>depois de cada passo com efeito</strong>: o que foi feito, com que resultado. Ao voltar, continue dali.</p>
+      <p>O mesmo registro é o <strong>rastro</strong>: cada chamada, ferramenta, argumento, resultado e custo, com um número que liga tudo. Sem ele, investigar é adivinhar.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O processo caiu no passo 3. Faça a retomada: pule o que já está no diário e salve <strong>depois</strong> de cada passo.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+
+def rodar(passos, executar, registro_txt=&quot;registro_txt.json&quot;):
+    try:
+        feitos = json.load(open(registro_txt))
+    except FileNotFoundError:
+        feitos = {}
+    for nome in passos:
+        if nome in feitos:
+            continue
+        feitos[nome] = executar(nome)
+        with open(registro_txt, &quot;w&quot;) as f:
+            json.dump(feitos, f)
+    return feitos
+
+passos = [&quot;buscar&quot;, &quot;comparar&quot;, &quot;reservar&quot;, &quot;avisar&quot;]
+try:
+    rodar(passos, com_queda)
+except ConnectionError as e:
+    print(&quot;caiu:&quot;, e)
+print(rodar(passos, com_queda))
+print(contagem)</code></pre>
+      <p class="conclusao"><code>reservar</code> rodou duas vezes: caiu <strong>depois</strong> de reservar e <strong>antes</strong> de anotar. O diário não basta: passo com efeito precisa também da chave única do mundo 07. E grave num arquivo temporário e troque com <code>os.replace</code>: se cair no meio da escrita, o diário antigo continua inteiro.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Vários agentes só para partes <strong>independentes</strong>. Estado salvo a cada passo, chave única nos efeitos e rastro de tudo, com resultados enxutos.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m08-5">Jogar “Vários agentes e um diário”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Several agents and a logbook</summary>
+      <p>Several agents help when parts are <strong>independent</strong> and large: researching five cities at once, each with its own clean context. A coordinator hands out and gathers.</p>
+      <p>They hinder when the parts depend on each other. Each receives only what the coordinator wrote and returns only a summary: two losses in every round trip. And the token bill multiplies.</p>
+      <p>An agent that works for twenty minutes will one day crash midway. Save state <strong>after every step with an effect</strong>: what was done and with what result. On return, carry on from there.</p>
+      <p>The same record is the <strong>trace</strong>: every call, tool, argument, result and cost, with an id linking it all. Without it, investigating is guessing.</p>
+    <p>Several agents only for <strong>independent</strong> parts. State saved at each step, unique keys on effects, and a trace of everything, with lean results.</p>
+    <p><a href="../../?lang=en#/licao/m08-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../human-in-the-loop-aprovacao-agente/">Aprovação humana em agentes de IA que funciona</a></li><li>Depois: <a href="../como-avaliar-aplicacao-com-llm-evals/">Evals: como avaliar uma aplicação com IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

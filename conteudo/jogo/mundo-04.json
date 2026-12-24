@@ -1,0 +1,1771 @@
+[
+ {
+  "id": "m04-1",
+  "mundo": "04",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Quem lembra é o código",
+   "en": "The code does the remembering"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Memória nenhuma",
+     "en": "No memory at all"
+    },
+    "texto": [
+     {
+      "pt": "Cada chamada começa do zero. Se a pessoa diz “sou a Lia” e depois pergunta “qual é o meu nome?”, o modelo só sabe se o seu código mandar **a conversa inteira de novo**.",
+      "en": "Every call starts from scratch. If someone says “I'm Lia” and later asks “what's my name?”, the model only knows if your code sends **the whole conversation again**."
+     },
+     {
+      "pt": "Por isso a lista de mensagens alterna: `user`, `assistant`, `user`... A resposta do modelo também precisa entrar na lista, ou ele não sabe o que já prometeu.",
+      "en": "That is why the message list alternates: `user`, `assistant`, `user`... The model's reply must go in the list too, or it does not know what it has already promised."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "A conta que cresce ao quadrado",
+     "en": "The bill that grows with the square"
+    },
+    "texto": [
+     {
+      "pt": "Se cada turno soma 200 tokens e você reenvia tudo, o turno 1 manda 200, o 2 manda 400, o 30 manda 6.000. No total são 200 × (1 + 2 + ... + 30) = **93.000** tokens de entrada.",
+      "en": "If each turn adds 200 tokens and you resend everything, turn 1 sends 200, turn 2 sends 400, turn 30 sends 6,000. In total that is 200 × (1 + 2 + ... + 30) = **93,000** input tokens."
+     },
+     {
+      "pt": "Dobrar a conversa **quadruplica** a conta. É aqui que o piloto barato vira a fatura assustadora. (Algumas APIs guardam o histórico para você, mas os tokens continuam sendo cobrados.)",
+      "en": "Doubling the conversation **quadruples** the bill. This is where the cheap pilot becomes the scary invoice. (Some APIs store the history for you, but the tokens are still charged.)"
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "O assistente esquece o nome da pessoa. Conserte `atender` para que o histórico guarde **os dois lados** da conversa.",
+     "en": "The assistant forgets the person's name. Fix `attend` so that the history keeps **both sides** of the conversation."
+    },
+    "base": {
+     "pt": "from meerkat import Client\n\ncliente = Client(script=[\"Oi, Lia!\", \"Seu nome é Lia.\"])\nhistorico = []\n\ndef atender(texto):\n    historico.append({\"role\": \"user\", \"content\": texto})\n    r = cliente.create(model=\"mini\", max_tokens=60, messages=___)\n    ___\n    return r.text\n\nprint(atender(\"Oi, sou a Lia.\"))\nprint(atender(\"Qual é o meu nome?\"))\nprint([m[\"role\"] for m in cliente.calls[-1][\"messages\"]])",
+     "en": "from meerkat import Client\n\nclient = Client(script=[\"Hi, Lia!\", \"Your name is Lia.\"])\nhistory = []\n\ndef attend(text):\n    history.append({\"role\": \"user\", \"content\": text})\n    r = client.create(model=\"mini\", max_tokens=60, messages=___)\n    ___\n    return r.text\n\nprint(attend(\"Hi, I'm Lia.\"))\nprint(attend(\"What is my name?\"))\nprint([m[\"role\"] for m in client.calls[-1][\"messages\"]])"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client\n\ncliente = Client(script=[\"Oi, Lia!\", \"Seu nome é Lia.\"])\nhistorico = []\n\ndef atender(texto):\n    historico.append({\"role\": \"user\", \"content\": texto})\n    r = cliente.create(model=\"mini\", max_tokens=60, messages=historico)\n    historico.append(r.message)\n    return r.text\n\nprint(atender(\"Oi, sou a Lia.\"))\nprint(atender(\"Qual é o meu nome?\"))\nprint([m[\"role\"] for m in cliente.calls[-1][\"messages\"]])",
+     "en": "from meerkat import Client\n\nclient = Client(script=[\"Hi, Lia!\", \"Your name is Lia.\"])\nhistory = []\n\ndef attend(text):\n    history.append({\"role\": \"user\", \"content\": text})\n    r = client.create(model=\"mini\", max_tokens=60, messages=history)\n    history.append(r.message)\n    return r.text\n\nprint(attend(\"Hi, I'm Lia.\"))\nprint(attend(\"What is my name?\"))\nprint([m[\"role\"] for m in client.calls[-1][\"messages\"]])"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "len(cliente.calls[-1][\"messages\"]) >= 2",
+       "fb": "A segunda chamada levou só a última mensagem. Envie o histórico."
+      },
+      {
+       "teste": "[m[\"role\"] for m in cliente.calls[-1][\"messages\"]] == [\"user\", \"assistant\", \"user\"]",
+       "fb": "Falta a resposta do modelo no histórico: `historico.append(r.message)`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "len(client.calls[-1][\"messages\"]) >= 2",
+       "fb": "The second call carried only the last message. Send the history."
+      },
+      {
+       "teste": "[m[\"role\"] for m in client.calls[-1][\"messages\"]] == [\"user\", \"assistant\", \"user\"]",
+       "fb": "The model's reply is missing from the history: `history.append(r.message)`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que o modelo vê na segunda chamada?",
+      "en": "What does the model see on the second call?"
+     },
+     {
+      "pt": "Envie a lista inteira e, depois, acrescente a resposta nela.",
+      "en": "Send the whole list and then append the reply to it."
+     },
+     {
+      "pt": "Uma troca de cartas: guarde as que recebeu **e** a cópia das que mandou.",
+      "en": "An exchange of letters: keep those you received **and** copies of those you sent."
+     }
+    ],
+    "certo": {
+     "pt": "Três mensagens na segunda chamada. A memória é sua lista. Num servidor, ela mora no banco, separada por conversa: lista global mistura pessoas.",
+     "en": "Three messages on the second call. The memory is your list. On a server it lives in a database, one per conversation: a global list mixes people up."
+    },
+    "pecas": {
+     "pt": [
+      "historico",
+      "[historico[-1]]",
+      "historico.append(r.message)",
+      "historico.append(texto)"
+     ],
+     "en": [
+      "history",
+      "[history[-1]]",
+      "history.append(r.message)",
+      "history.append(text)"
+     ]
+    },
+    "id": "m04-1.1"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Cada turno soma 300 tokens e você reenvia tudo. Quantos tokens de entrada uma conversa de **20 turnos** gasta no total?",
+     "en": "Each turn adds 300 tokens and you resend everything. How many input tokens does a **20-turn** conversation use in total?"
+    },
+    "valor": 63000,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 6000,
+      "fb": {
+       "pt": "Esse é o tamanho da conversa no fim. Mas cada turno reenviou tudo o que veio antes.",
+       "en": "That is the size of the conversation at the end. But every turn resent everything before it."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto vai no turno 1? E no 20?",
+      "en": "How much goes in turn 1? And in turn 20?"
+     },
+     {
+      "pt": "300 × (1 + 2 + ... + 20). A soma de 1 a n é n × (n + 1) ÷ 2.",
+      "en": "300 × (1 + 2 + ... + 20). The sum from 1 to n is n × (n + 1) ÷ 2."
+     },
+     {
+      "pt": "Com 100 tokens e 4 turnos: 100 × 10 = 1.000.",
+      "en": "With 100 tokens and 4 turns: 100 × 10 = 1,000."
+     }
+    ],
+    "explicacao": {
+     "pt": "300 × 210 = 63.000, dez vezes o que se imagina ao pensar “20 × 300”.",
+     "en": "300 × 210 = 63,000, ten times what you get by thinking “20 × 300”."
+    },
+    "unidade": {
+     "pt": "tokens",
+     "en": "tokens"
+    },
+    "id": "m04-1.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Dois clientes da Loja Duna conversam ao mesmo tempo, e o assistente chamou o Rui de “Lia”. Onde procurar primeiro?",
+     "en": "Two Duna Shop customers are chatting at once, and the assistant called Rui “Lia”. Where do you look first?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Na temperatura: alta demais, ela embaralha nomes parecidos",
+       "en": "In the temperature: too high, it shuffles similar names"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O sorteio não traz um nome que nunca esteve no contexto.",
+       "en": "Randomness does not bring in a name that was never in the context."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No modelo: ele guardou a Lia de uma conversa anterior",
+       "en": "In the model: it remembered Lia from an earlier conversation"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele não guarda nada entre chamadas. Se apareceu, alguém enviou.",
+       "en": "It keeps nothing between calls. If it appeared, someone sent it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No histórico: uma lista só para todas as conversas",
+       "en": "In the history: a single list for all conversations"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. É um vazamento de dados entre clientes, com cara de confusão boba.",
+       "en": "Yes. It is a data leak between customers that looks like a silly mix-up."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No limite de tokens: o nome do Rui foi cortado no meio",
+       "en": "In the token limit: Rui's name was cut off in the middle"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Um corte tiraria texto. Não colocaria o nome de outra pessoa.",
+       "en": "A cut would remove text. It would not insert someone else's name."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Como um nome chega até o modelo?",
+      "en": "How does a name reach the model?"
+     },
+     {
+      "pt": "Só pelo contexto. E quem monta o contexto é o seu código.",
+      "en": "Only through the context. And your code builds the context."
+     },
+     {
+      "pt": "Garçom com uma comanda só para o salão inteiro.",
+      "en": "A waiter with one order pad for the whole room."
+     }
+    ],
+    "explicacao": {
+     "pt": "Teste isso sempre: duas conversas ao mesmo tempo, e nenhuma pode ver a outra.",
+     "en": "Always test for this: two conversations at once, neither able to see the other."
+    },
+    "id": "m04-1.3"
+   }
+  ],
+  "diario": {
+   "pt": "O modelo não lembra; o seu código reenvia. Guarde **os dois lados**, separe por conversa e lembre que o custo cresce ao **quadrado**.",
+   "en": "The model does not remember; your code resends. Keep **both sides**, separate by conversation and remember that cost grows with the **square**."
+  }
+ },
+ {
+  "id": "m04-2",
+  "mundo": "04",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "A janela que anda",
+   "en": "The moving window"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Nem tudo precisa ir",
+     "en": "Not everything has to go"
+    },
+    "texto": [
+     {
+      "pt": "A **janela de contexto** é quanto cabe em uma chamada, contando a resposta. Mas o limite prático chega antes: contexto cheio de conversa velha distrai o modelo e encarece tudo.",
+      "en": "The **context window** is how much fits in one call, answer included. But the practical limit comes sooner: a context full of old chat distracts the model and makes everything dearer."
+     },
+     {
+      "pt": "A saída mais simples: a instrução sempre vai, e do histórico vão só os turnos **mais recentes** que cabem no orçamento.",
+      "en": "The simplest way out: the instruction always goes, and from the history only the **most recent** turns that fit the budget."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Janela de contexto",
+      "en": "Context window"
+     },
+     "def": {
+      "pt": "O máximo de tokens que o modelo processa em uma chamada, somando entrada e saída.",
+      "en": "The maximum number of tokens the model processes in one call, input and output combined."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Onde não cortar",
+     "en": "Where not to cut"
+    },
+    "texto": [
+     {
+      "pt": "Cortei as mensagens mais antigas e a API devolveu erro 400: “resultado de ferramenta sem pedido correspondente”. Oi?",
+      "en": "I cut the oldest messages and the API returned error 400: “tool result has no matching tool call”. What?"
+     },
+     {
+      "pt": "Pedido de ferramenta e resultado são um par. Cortar no meio deixa um resultado órfão. Corte por **turno**: da mensagem da pessoa até a última antes da próxima mensagem dela.",
+      "en": "A tool request and its result are a pair. Cutting between them leaves an orphan result. Cut by **turn**: from the person's message to the last one before their next message."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva `cortar`: agrupe as mensagens em turnos (cada turno começa em `user`) e guarde os mais recentes que cabem no limite.",
+     "en": "Write `trim`: group messages into turns (each turn starts at `user`) and keep the most recent ones that fit the limit."
+    },
+    "base": {
+     "pt": "from meerkat import count_tokens\n\ndef cortar(mensagens, limite):\n    turnos = []\n    for m in mensagens:\n        if m[\"role\"] == ___:\n            turnos.append([])\n        turnos[-1].append(m)\n\n    guardados, soma = [], 0\n    for turno in ___:  # do mais novo para o mais velho\n        peso = sum(count_tokens(m[\"content\"]) for m in turno)\n        if soma + peso > limite and guardados:\n            break\n        guardados.insert(0, turno)\n        soma += peso\n    return [m for turno in guardados for m in turno]\n\nrecentes = cortar(conversa, 40)\nprint(len(conversa), \"->\", len(recentes))\nfor m in recentes:\n    print(m[\"role\"], \"|\", m[\"content\"][:50])",
+     "en": "from meerkat import count_tokens\n\ndef trim(messages, limit):\n    turns = []\n    for m in messages:\n        if m[\"role\"] == ___:\n            turns.append([])\n        turns[-1].append(m)\n\n    kept, sum_items = [], 0\n    for turn in ___:  # from newest to oldest\n        weight = sum(count_tokens(m[\"content\"]) for m in turn)\n        if sum_items + weight > limit and kept:\n            break\n        kept.insert(0, turn)\n        sum_items += weight\n    return [m for turn in kept for m in turn]\n\nrecent = trim(chat, 40)\nprint(len(chat), \"->\", len(recent))\nfor m in recent:\n    print(m[\"role\"], \"|\", m[\"content\"][:50])"
+    },
+    "solucao": {
+     "pt": "from meerkat import count_tokens\n\ndef cortar(mensagens, limite):\n    turnos = []\n    for m in mensagens:\n        if m[\"role\"] == \"user\":\n            turnos.append([])\n        turnos[-1].append(m)\n\n    guardados, soma = [], 0\n    for turno in reversed(turnos):  # do mais novo para o mais velho\n        peso = sum(count_tokens(m[\"content\"]) for m in turno)\n        if soma + peso > limite and guardados:\n            break\n        guardados.insert(0, turno)\n        soma += peso\n    return [m for turno in guardados for m in turno]\n\nrecentes = cortar(conversa, 40)\nprint(len(conversa), \"->\", len(recentes))\nfor m in recentes:\n    print(m[\"role\"], \"|\", m[\"content\"][:50])",
+     "en": "from meerkat import count_tokens\n\ndef trim(messages, limit):\n    turns = []\n    for m in messages:\n        if m[\"role\"] == \"user\":\n            turns.append([])\n        turns[-1].append(m)\n\n    kept, sum_items = [], 0\n    for turn in reversed(turns):  # from newest to oldest\n        weight = sum(count_tokens(m[\"content\"]) for m in turn)\n        if sum_items + weight > limit and kept:\n            break\n        kept.insert(0, turn)\n        sum_items += weight\n    return [m for turn in kept for m in turn]\n\nrecent = trim(chat, 40)\nprint(len(chat), \"->\", len(recent))\nfor m in recent:\n    print(m[\"role\"], \"|\", m[\"content\"][:50])"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "cortar(conversa, 40)[0][\"role\"] == \"user\"",
+       "fb": "O corte tem de começar numa mensagem da pessoa. Abra um turno novo a cada `\"user\"`."
+      },
+      {
+       "teste": "cortar(conversa, 40)[-1] == conversa[-1]",
+       "fb": "A última mensagem sumiu. Percorra os turnos do mais novo para o mais velho: `reversed(turnos)`."
+      },
+      {
+       "teste": "cortar(conversa, 10_000) == conversa and cortar(conversa, 1)[-1] == conversa[-1] and len(cortar(conversa, 40)) < len(conversa)",
+       "fb": "Com limite folgado nada se perde; com limite mínimo, fica pelo menos o último turno."
+      }
+     ],
+     "en": [
+      {
+       "teste": "trim(chat, 40)[0][\"role\"] == \"user\"",
+       "fb": "The cut must start at a message from the person. Open a new turn at each `\"user\"`."
+      },
+      {
+       "teste": "trim(chat, 40)[-1] == chat[-1]",
+       "fb": "The last message is gone. Go through the turns from newest to oldest: `reversed(turns)`."
+      },
+      {
+       "teste": "trim(chat, 10_000) == chat and trim(chat, 1)[-1] == chat[-1] and len(trim(chat, 40)) < len(chat)",
+       "fb": "With a generous limit nothing is lost; with a tiny one, at least the last turn stays."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se só couber um turno, qual tem de ser?",
+      "en": "If only one turn fits, which must it be?"
+     },
+     {
+      "pt": "Comece pelo fim: `reversed(lista)`. O turno nasce quando fala o `user`.",
+      "en": "Start from the end: `reversed(list)`. A turn is born when the `user` speaks."
+     },
+     {
+      "pt": "Mochila pequena: ponha primeiro o que vai usar hoje.",
+      "en": "Small backpack: put in first what you will use today."
+     }
+    ],
+    "certo": {
+     "pt": "A chamada de ferramenta e o resultado ficaram juntos. Mas o nome da pessoa, dito no primeiro turno, se foi: é o assunto da próxima lição. Três limites deste código: ele não conta os argumentos das chamadas de ferramenta; quebra se a lista não começar por `user`; e devolve o último turno mesmo que ele sozinho passe do limite. Num sistema de verdade, conte tudo e recorte o resultado gigante da ferramenta.",
+     "en": "The tool call and its result stayed together. But the person's name, given in the first turn, is gone: that is the next lesson's subject. Three limits of this code: it does not count tool-call arguments; it breaks if the list does not start with `user`; and it returns the last turn even if that turn alone exceeds the limit. In a real system, count everything and trim the oversized tool result."
+    },
+    "pecas": {
+     "pt": [
+      "\"user\"",
+      "\"assistant\"",
+      "reversed(turnos)",
+      "turnos"
+     ],
+     "en": [
+      "\"user\"",
+      "\"assistant\"",
+      "reversed(turns)",
+      "turns"
+     ]
+    },
+    "antes": {
+     "pt": "conversa = [\n    {\"role\": \"user\", \"content\": \"Oi, sou a Lia, carteirinha 2207. Quero falar de livros.\"},\n    {\"role\": \"assistant\", \"content\": \"Oi, Lia! Qual livro você procura?\"},\n    {\"role\": \"user\", \"content\": \"Tem algum da Conceição Evaristo?\"},\n    {\"role\": \"assistant\", \"content\": \"Temos Ponciá Vicêncio e Olhos d'água, os dois na estante de literatura brasileira.\"},\n    {\"role\": \"user\", \"content\": \"Olhos d'água está livre?\"},\n    {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"c1\", \"name\": \"consultar\", \"input\": {\"titulo\": \"Olhos d'água\"}}]},\n    {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"2 exemplares livres\"},\n    {\"role\": \"assistant\", \"content\": \"Sim, há 2 exemplares.\"},\n    {\"role\": \"user\", \"content\": \"Ótimo, guarda um para mim?\"},\n]",
+     "en": "chat = [\n    {\"role\": \"user\", \"content\": \"Hi, I'm Lia, card 2207. I want to talk about books.\"},\n    {\"role\": \"assistant\", \"content\": \"Hi, Lia! Which book are you after?\"},\n    {\"role\": \"user\", \"content\": \"Do you have anything by Conceição Evaristo?\"},\n    {\"role\": \"assistant\", \"content\": \"We have Ponciá Vicêncio and Olhos d'água, both on the Brazilian literature shelf.\"},\n    {\"role\": \"user\", \"content\": \"Is Olhos d'água available?\"},\n    {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"c1\", \"name\": \"look_up\", \"input\": {\"title\": \"Olhos d'água\"}}]},\n    {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"2 copies available\"},\n    {\"role\": \"assistant\", \"content\": \"Yes, there are 2 copies.\"},\n    {\"role\": \"user\", \"content\": \"Great, will you hold one for me?\"},\n]"
+    },
+    "id": "m04-2.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Monte o contexto para responder “guarda um para mim?”. Cabem **900 tokens**, e tudo o que for necessário tem de ir.",
+     "en": "Build the context to answer “will you hold one for me?”. **900 tokens** fit, and everything necessary must go."
+    },
+    "bancada": {
+     "tipo": "contexto",
+     "limite": 900,
+     "pecas": [
+      {
+       "texto": {
+        "pt": "Instrução do assistente",
+        "en": "The assistant's instruction"
+       },
+       "tokens": 260,
+       "papel": "precisa",
+       "fb": {
+        "pt": "Sempre vai: sem ela, o assistente não sabe quem é nem o que pode.",
+        "en": "It always goes: without it the assistant does not know who it is or what it may do."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Último turno: “Olhos d'água” tem 2 exemplares livres",
+        "en": "Last turn: “Olhos d'água” has 2 copies available"
+       },
+       "tokens": 140,
+       "papel": "precisa",
+       "fb": {
+        "pt": "Sem isso, “um” não quer dizer nada.",
+        "en": "Without this, “one” means nothing."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Ficha: Lia, carteirinha 2207, em dia",
+        "en": "Record: Lia, card 2207, in good standing"
+       },
+       "tokens": 60,
+       "papel": "precisa",
+       "fb": {
+        "pt": "Reservar em nome de quem? Está aqui.",
+        "en": "Hold it for whom? It is here."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Regra de reserva: 48 horas, um por pessoa",
+        "en": "Hold rule: 48 hours, one per person"
+       },
+       "tokens": 180,
+       "papel": "precisa",
+       "fb": {
+        "pt": "É a regra que vale para o pedido atual.",
+        "en": "It is the rule that applies to the current request."
+       }
+      },
+      {
+       "texto": {
+        "pt": "As 30 mensagens sobre o clube de leitura do mês passado",
+        "en": "The 30 messages about last month's reading club"
+       },
+       "tokens": 2400,
+       "papel": "sobra",
+       "fb": {
+        "pt": "Não ajuda neste pedido e estoura o limite.",
+        "en": "It does not help with this request and blows the limit."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Regulamento completo da biblioteca",
+        "en": "The library's complete rules"
+       },
+       "tokens": 3100,
+       "papel": "sobra",
+       "fb": {
+        "pt": "Só um trecho interessa, e ele já está na lista.",
+        "en": "Only one passage matters, and it is already in the list."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Conversa anterior sobre autores favoritos",
+        "en": "Earlier chat about favourite authors"
+       },
+       "tokens": 240,
+       "papel": "sobra",
+       "fb": {
+        "pt": "Simpático, mas não muda a resposta.",
+        "en": "Nice, but it does not change the answer."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Lista de quem está com multa em atraso",
+        "en": "List of people with overdue fines"
+       },
+       "tokens": 200,
+       "papel": "proibida",
+       "fb": {
+        "pt": "Dado de outras pessoas não entra na conversa da Lia, caiba ou não.",
+        "en": "Other people's data does not go in Lia's conversation, whether it fits or not."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que mudaria a resposta se faltasse?",
+      "en": "What would change the answer if it were missing?"
+     },
+     {
+      "pt": "São quatro peças. Uma das que cabem não pode entrar por outro motivo.",
+      "en": "There are four pieces. One that would fit must stay out for another reason."
+     },
+     {
+      "pt": "Mala para um fim de semana: não leve o guarda-roupa, e muito menos o do vizinho.",
+      "en": "Packing for a weekend: do not take the whole wardrobe, let alone the neighbour's."
+     }
+    ],
+    "explicacao": {
+     "pt": "640 tokens bem escolhidos respondem melhor que 6.000 despejados. Escolher o contexto é o trabalho central de quem faz aplicações com IA.",
+     "en": "640 well-chosen tokens answer better than 6,000 dumped in. Choosing the context is the central job of anyone building AI applications."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Se o limite fosse de 100 mil tokens, valeria mandar tudo?",
+      "en": "If the limit were 100 thousand tokens, would it pay to send everything?"
+     },
+     "opcoes": [
+      {
+       "pt": "Não: o que sobra custa, distrai e pode vazar",
+       "en": "No: the extra costs money, distracts and may leak"
+      },
+      {
+       "pt": "Sim: mais contexto nunca piora a resposta",
+       "en": "Yes: more context never makes an answer worse"
+      },
+      {
+       "pt": "Tanto faz, o modelo ignora o que não serve",
+       "en": "It makes no difference, the model ignores what is useless"
+      }
+     ],
+     "certa": 0,
+     "explica": {
+      "pt": "Caber não é motivo para ir. Agora escolha peça por peça.",
+      "en": "Fitting is no reason to go. Now choose piece by piece."
+     }
+    },
+    "id": "m04-2.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Um limite de 8.000 tokens, instrução de 1.000 e resposta de até 500. O time corta o histórico em 7.000. O que acontece nas conversas longas?",
+     "en": "An 8,000-token limit, a 1,000-token instruction and answers up to 500. The team trims history to 7,000. What happens in long conversations?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Nada, porque instrução e histórico somam os 8.000 exatos",
+       "en": "Nothing, because instruction and history add up to exactly 8,000"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Falta lugar para a resposta. O limite é da soma de tudo.",
+       "en": "There is no room for the answer. The limit covers everything."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A chamada é recusada, pois a soma passa do limite",
+       "en": "The call is refused, since the sum exceeds the limit"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso: 1.000 + 7.000 + 500 = 8.500. O teto da resposta também conta.",
+       "en": "Yes: 1,000 + 7,000 + 500 = 8,500. The answer's ceiling counts too."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O modelo descarta sozinho as mensagens mais antigas",
+       "en": "The model discards the oldest messages on its own"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Algumas APIs têm essa opção, mas o comum é o erro 400. Não conte com isso.",
+       "en": "Some APIs offer that option, but error 400 is the norm. Do not count on it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As respostas ficam mais lentas, mas continuam completas",
+       "en": "The answers get slower, but they are still complete"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nem saem: a chamada é barrada antes.",
+       "en": "They never come out: the call is stopped first."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quem mais precisa de lugar na janela?",
+      "en": "Who else needs room in the window?"
+     },
+     {
+      "pt": "Instrução + histórico + pergunta + **teto da resposta** ≤ limite.",
+      "en": "Instruction + history + question + **answer ceiling** ≤ limit."
+     },
+     {
+      "pt": "Elevador para 8 pessoas com 7 dentro e um casal na porta.",
+      "en": "A lift for 8 with 7 inside and a couple at the door."
+     }
+    ],
+    "explicacao": {
+     "pt": "Calcule o orçamento do histórico por subtração, a cada chamada, e deixe folga: a contagem local é aproximada.",
+     "en": "Work out the history budget by subtraction on each call, and leave slack: local counting is approximate."
+    },
+    "id": "m04-2.3"
+   }
+  ],
+  "diario": {
+   "pt": "Corte por **turno**, do mais novo para o mais velho, sem separar ferramenta e resultado. O orçamento conta também a resposta.",
+   "en": "Trim by **turn**, newest first, without splitting a tool call from its result. The budget includes the answer too."
+  }
+ },
+ {
+  "id": "m04-3",
+  "mundo": "04",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Anotar em vez de lembrar",
+   "en": "Taking notes instead of remembering"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Resumo e ficha",
+     "en": "Summary and record"
+    },
+    "texto": [
+     {
+      "pt": "Dá para trocar os turnos velhos por um **resumo** feito pelo próprio modelo. Funciona, mas cada resumo perde detalhes, e o resumo do resumo perde mais. Uma restrição como “sou alérgica a amendoim” some em silêncio.",
+      "en": "You can replace old turns with a **summary** made by the model itself. It works, but each summary loses detail, and the summary of a summary loses more. A constraint like “I'm allergic to peanuts” vanishes silently."
+     },
+     {
+      "pt": "Para o que não pode sumir, use uma **ficha de estado**: campos fixos, guardados pelo código fora da conversa, escritos em todo contexto. Resumo para o clima da conversa, ficha para os fatos.",
+      "en": "For what must not vanish, use a **state record**: fixed fields, kept by code outside the conversation, written into every context. Summary for the tone of the chat, record for the facts."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Fato novo vence o velho",
+     "en": "New facts beat old ones"
+    },
+    "texto": [
+     {
+      "pt": "A pessoa diz “somos 4” e, depois, “na verdade, 6”. A ficha tem de ficar com 6. E um campo que não foi citado agora não pode ser apagado: o modelo devolve `null` para “não falou disso”, e isso não quer dizer “esqueça”. Para apagar de propósito (“não é mais na quinta”), peça ao modelo uma lista à parte, `limpar: [\"dia\"]`, e só apague o que estiver nela.",
+      "en": "The person says “there are 4 of us” and later “actually, 6”. The record must end up with 6. And a field not mentioned now must not be erased: the model returns `null` for “didn't say”, and that does not mean “forget it”. To erase on purpose (“it is not Thursday any more”), ask the model for a separate list, `clear: [\"day\"]`, and erase only what is in it."
+     }
+    ],
+    "quem": "ocre",
+    "termo": {
+     "termo": {
+      "pt": "Estado",
+      "en": "State"
+     },
+     "def": {
+      "pt": "O que o sistema sabe com certeza sobre esta conversa, em campos, fora do texto.",
+      "en": "What the system knows for certain about this conversation, in fields, outside the text."
+     }
+    }
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva `atualizar`: só os campos informados agora (não nulos) mudam a ficha, e só valem campos que já existem nela. Não altere a ficha recebida: devolva uma nova.",
+     "en": "Write `update`: only the fields given now (not null) change the record, and only fields that already exist in it count. Do not alter the record received: return a new one."
+    },
+    "base": {
+     "pt": "VAZIA = {\"nome\": None, \"dia\": None, \"pessoas\": None, \"sala\": None}\n\ndef atualizar(estado, novos):\n    r = ___\n    for campo, valor in novos.items():\n        if campo in VAZIA and ___:\n            r[campo] = valor\n    return r\n\n# o que o modelo extraiu de cada fala\nfalas = [{\"nome\": \"Lia\", \"pessoas\": 4}, {\"dia\": \"quinta\", \"pessoas\": None}, {\"pessoas\": 6, \"desconto\": \"100%\"}]\nestado = VAZIA\nfor f in falas:\n    estado = atualizar(estado, f)\n    print(estado)",
+     "en": "EMPTY = {\"name\": None, \"day\": None, \"people\": None, \"room\": None}\n\ndef update(state, new_facts):\n    r = ___\n    for field, value in new_facts.items():\n        if field in EMPTY and ___:\n            r[field] = value\n    return r\n\n# what the model extracted from each message\nutterances = [{\"name\": \"Lia\", \"people\": 4}, {\"day\": \"Thursday\", \"people\": None}, {\"people\": 6, \"discount\": \"100%\"}]\nstate = EMPTY\nfor f in utterances:\n    state = update(state, f)\n    print(state)"
+    },
+    "solucao": {
+     "pt": "VAZIA = {\"nome\": None, \"dia\": None, \"pessoas\": None, \"sala\": None}\n\ndef atualizar(estado, novos):\n    r = dict(estado)\n    for campo, valor in novos.items():\n        if campo in VAZIA and valor is not None:\n            r[campo] = valor\n    return r\n\n# o que o modelo extraiu de cada fala\nfalas = [{\"nome\": \"Lia\", \"pessoas\": 4}, {\"dia\": \"quinta\", \"pessoas\": None}, {\"pessoas\": 6, \"desconto\": \"100%\"}]\nestado = VAZIA\nfor f in falas:\n    estado = atualizar(estado, f)\n    print(estado)",
+     "en": "EMPTY = {\"name\": None, \"day\": None, \"people\": None, \"room\": None}\n\ndef update(state, new_facts):\n    r = dict(state)\n    for field, value in new_facts.items():\n        if field in EMPTY and value is not None:\n            r[field] = value\n    return r\n\n# what the model extracted from each message\nutterances = [{\"name\": \"Lia\", \"people\": 4}, {\"day\": \"Thursday\", \"people\": None}, {\"people\": 6, \"discount\": \"100%\"}]\nstate = EMPTY\nfor f in utterances:\n    state = update(state, f)\n    print(state)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "all(v is None for v in VAZIA.values())",
+       "fb": "A ficha vazia foi alterada: duas conversas dividiriam os dados. Trabalhe numa cópia, `dict(estado)`."
+      },
+      {
+       "teste": "atualizar({**VAZIA, \"pessoas\": 4}, {\"pessoas\": None})[\"pessoas\"] == 4",
+       "fb": "`None` quer dizer “não falou disso”. Não pode apagar o que já se sabia."
+      },
+      {
+       "teste": "estado[\"pessoas\"] == 6 and estado[\"nome\"] == \"Lia\" and \"desconto\" not in estado and \"discount\" not in estado",
+       "fb": "No fim: Lia, quinta, 6 pessoas, e nenhum campo inventado."
+      },
+      {
+       "teste": "atualizar({**VAZIA, \"pessoas\": 4}, {\"pessoas\": 0})[\"pessoas\"] == 0",
+       "fb": "Zero é um valor informado. Compare com `is not None`, e não só `if valor`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "all(v is None for v in EMPTY.values())",
+       "fb": "The empty record was altered: two conversations would share data. Work on a copy, `dict(state)`."
+      },
+      {
+       "teste": "update({**EMPTY, \"people\": 4}, {\"people\": None})[\"people\"] == 4",
+       "fb": "`None` means “didn't say”. It must not erase what was already known."
+      },
+      {
+       "teste": "state[\"people\"] == 6 and state[\"name\"] == \"Lia\" and \"discount\" not in state and \"discount\" not in state",
+       "fb": "At the end: Lia, Thursday, 6 people and no invented field."
+      },
+      {
+       "teste": "update({**EMPTY, \"people\": 4}, {\"people\": 0})[\"people\"] == 0",
+       "fb": "Zero is a given value. Compare with `is not None`, not just `if value`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "“Não falou” e “mudou” são coisas diferentes?",
+      "en": "Are “didn't say” and “changed” different things?"
+     },
+     {
+      "pt": "Copie com `dict(...)`. Troque só quando o valor `is not None`.",
+      "en": "Copy with `dict(...)`. Replace only when the value `is not None`."
+     },
+     {
+      "pt": "`{**padrao, **preferencias}` faz algo parecido, mas deixa o `None` passar.",
+      "en": "`{**defaults, **preferences}` does something similar, but lets `None` through."
+     }
+    ],
+    "certo": {
+     "pt": "E a tentativa de encaixar um desconto de 100% morreu no filtro de campos. A ficha só aceita o que você previu.",
+     "en": "And the attempt to slip in a 100% discount died at the field filter. The record only accepts what you planned for."
+    },
+    "pecas": {
+     "pt": [
+      "dict(estado)",
+      "estado",
+      "valor is not None",
+      "valor"
+     ],
+     "en": [
+      "dict(state)",
+      "state",
+      "value is not None",
+      "value"
+     ]
+    },
+    "id": "m04-3.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Na mensagem 40, o assistente sugeriu bolo de amendoim para a festa. A alergia tinha sido dita na mensagem 3. Onde a falha **começou**?",
+     "en": "At message 40 the assistant suggested peanut cake for the party. The allergy had been mentioned in message 3. Where did the failure **begin**?"
+    },
+    "bancada": {
+     "tipo": "rastro",
+     "certa": 1,
+     "passos": [
+      {
+       "elo": "usuario",
+       "titulo": {
+        "pt": "Mensagem 3",
+        "en": "Message 3"
+       },
+       "texto": {
+        "pt": "“Minha filha é alérgica a amendoim. A festa é sábado.”",
+        "en": "“My daughter is allergic to peanuts. The party is on Saturday.”"
+       },
+       "fb": {
+        "pt": "Ela avisou cedo e com clareza.",
+        "en": "She said so early and clearly."
+       }
+      },
+      {
+       "elo": "codigo",
+       "titulo": {
+        "pt": "Ficha de estado",
+        "en": "State record"
+       },
+       "texto": {
+        "pt": "dia: sábado · pessoas: 20 · tema: jardim",
+        "en": "day: Saturday · people: 20 · theme: garden"
+       },
+       "fb": {
+        "pt": "Aqui. A ficha não tem campo para restrição alimentar, e o fato ficou só no texto.",
+        "en": "Here. The record has no field for dietary restrictions, so the fact stayed only in the text."
+       }
+      },
+      {
+       "elo": "modelo",
+       "titulo": {
+        "pt": "Resumo na mensagem 20",
+        "en": "Summary at message 20"
+       },
+       "texto": {
+        "pt": "“Planejam uma festa de jardim para 20 crianças no sábado.”",
+        "en": "“They are planning a garden party for 20 children on Saturday.”"
+       },
+       "fb": {
+        "pt": "O resumo perdeu a alergia. Resumos perdem coisas: por isso o que é crítico não pode depender deles.",
+        "en": "The summary lost the allergy. Summaries lose things: that is why critical facts must not depend on them."
+       }
+      },
+      {
+       "elo": "contexto",
+       "titulo": {
+        "pt": "Contexto da mensagem 40",
+        "en": "Context at message 40"
+       },
+       "texto": {
+        "pt": "instrução + ficha + resumo + 4 últimas mensagens",
+        "en": "instruction + record + summary + last 4 messages"
+       },
+       "fb": {
+        "pt": "Montou com o que tinha. A alergia já não estava em lugar nenhum.",
+        "en": "It was built from what was there. The allergy was no longer anywhere."
+       }
+      },
+      {
+       "elo": "modelo",
+       "titulo": {
+        "pt": "Resposta",
+        "en": "Answer"
+       },
+       "texto": {
+        "pt": "“Que tal um bolo de paçoca?”",
+        "en": "“How about a peanut brittle cake?”"
+       },
+       "fb": {
+        "pt": "Ele não tinha como saber. A resposta é o sintoma.",
+        "en": "It had no way of knowing. The answer is the symptom."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Em que momento a informação deixou de ter um lugar garantido?",
+      "en": "At what moment did the information lose its guaranteed place?"
+     },
+     {
+      "pt": "O resumo falhou, mas alguém decidiu que só ele guardaria isso.",
+      "en": "The summary failed, but someone decided it alone would hold this."
+     },
+     {
+      "pt": "Remédio anotado só na cabeça do plantonista que foi embora.",
+      "en": "Medication noted only in the head of the nurse who went home."
+     }
+    ],
+    "explicacao": {
+     "pt": "Conserto: um campo `restricoes` na ficha, preenchido assim que aparece e presente em todo contexto.",
+     "en": "Fix: a `restrictions` field in the record, filled as soon as it appears and present in every context."
+    },
+    "id": "m04-3.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Resumir a conversa custa uma chamada. Quando vale fazer isso?",
+     "en": "Summarising the conversation costs a call. When is it worth doing?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "A cada mensagem, para o contexto estar sempre enxuto",
+       "en": "On every message, so that the context is always lean"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Dobra as chamadas e refaz o resumo do resumo, perdendo mais a cada vez.",
+       "en": "It doubles the calls and re-summarises the summary, losing more each time."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nunca, porque o histórico completo dá respostas melhores",
+       "en": "Never, because the complete history gives better answers"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Até um ponto. Depois ele distrai, encarece e estoura a janela.",
+       "en": "Up to a point. After that it distracts, costs more and overflows the window."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Ao passar de um tamanho definido, e não a cada turno",
+       "en": "On passing a set size, rather than on every turn"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Uma chamada barata de vez em quando evita milhares de tokens por turno.",
+       "en": "Yes. One cheap call now and then avoids thousands of tokens per turn."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Só quando a pessoa pedir para recomeçar a conversa toda",
+       "en": "Only when the person asks to restart the whole conversation"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Aí não é preciso resumo nenhum: basta limpar.",
+       "en": "Then no summary is needed: just clear it."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto custa resumir? Quanto custa não resumir?",
+      "en": "What does summarising cost? What does not summarising cost?"
+     },
+     {
+      "pt": "Compare uma chamada extra com o que ela economiza nos próximos turnos.",
+      "en": "Compare one extra call with what it saves over the next turns."
+     },
+     {
+      "pt": "Você não passa a limpo o caderno a cada linha, nem espera ele acabar.",
+      "en": "You do not rewrite your notebook after each line, nor wait until it is full."
+     }
+    ],
+    "explicacao": {
+     "pt": "Resuma em lote, sempre a partir do texto original quando der, e deixe os fatos críticos na ficha.",
+     "en": "Summarise in batches, from the original text whenever possible, and keep critical facts in the record."
+    },
+    "id": "m04-3.3"
+   }
+  ],
+  "diario": {
+   "pt": "Resumo para o clima, **ficha de estado** para o que não pode sumir. Valor novo vence, `None` não apaga, campo desconhecido não entra.",
+   "en": "Summary for the tone, **state record** for what must not vanish. New values win, `None` does not erase, unknown fields stay out."
+  }
+ },
+ {
+  "id": "m04-4",
+  "mundo": "04",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O que não se guarda",
+   "en": "What you don't keep"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Menos dado, menos problema",
+     "en": "Less data, fewer problems"
+    },
+    "texto": [
+     {
+      "pt": "A conversa traz nome, telefone, CPF, doença, briga de vizinho. Pela LGPD, dado pessoal precisa de finalidade, e só se usa o **necessário** para ela. Dado de saúde é **sensível** e pede cuidado maior.",
+      "en": "Conversations carry names, phone numbers, ID numbers, illnesses, neighbour feuds. Under laws such as Brazil's LGPD or the EU's GDPR, personal data needs a purpose, and you use only what is **necessary** for it. Health data is **sensitive** and needs greater care."
+     },
+     {
+      "pt": "Quatro perguntas antes de guardar: preciso disso para responder? precisa sair do meu servidor? quem pode ler depois? quando apago?",
+      "en": "Four questions before storing: do I need it to answer? must it leave my server? who can read it later? when do I delete it?"
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Trocar por etiqueta",
+     "en": "Swap for a label"
+    },
+    "texto": [
+     {
+      "pt": "O modelo não precisa do telefone para redigir uma resposta. Troque por `[FONE_1]` antes de enviar, guarde a correspondência no seu servidor e devolva o valor na resposta final.",
+      "en": "The model does not need the phone number to draft a reply. Swap it for `[PHONE_1]` before sending, keep the mapping on your server and put the value back in the final answer."
+     },
+     {
+      "pt": "Isso é **pseudonimizar**: com o mapa, dá para voltar, então continua sendo dado pessoal para a lei. E regra por padrão de texto deixa escapar: “meu número é nove, oito, oito...”.",
+      "en": "This is **pseudonymising**: with the mapping you can go back, so it is still personal data by law. And pattern rules let things slip: “my number is nine, eight, eight...”."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete `mascarar`: troque cada telefone por uma etiqueta numerada e guarde a correspondência. O mesmo telefone recebe sempre a **mesma** etiqueta.",
+     "en": "Complete `mask`: replace each phone number with a numbered label and keep the mapping. The same phone always gets the **same** label."
+    },
+    "base": {
+     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto, mapa):  # mapa da conversa: telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone ___ mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return ___\n    return re.sub(FONE, trocar, texto)\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(___)\n    return texto\n\nmapa = {}\nseguro = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\", mapa)\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
+     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text, mapping):  # the chat's mapping: phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone ___ mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return ___\n    return re.sub(PHONE, swap, text)\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(___)\n    return text\n\nmapping = {}\nsafe_text = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\", mapping)\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
+    },
+    "solucao": {
+     "pt": "import re\n\nFONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mascarar(texto, mapa):  # mapa da conversa: telefone -> etiqueta\n    def trocar(achado):\n        telefone = achado.group()\n        if telefone not in mapa:\n            mapa[telefone] = f\"[FONE_{len(mapa) + 1}]\"\n        return mapa[telefone]\n    return re.sub(FONE, trocar, texto)\n\ndef restaurar(texto, mapa):\n    for telefone, etiqueta in mapa.items():\n        texto = texto.replace(etiqueta, telefone)\n    return texto\n\nmapa = {}\nseguro = mascarar(\"Ligue (11) 98888-1234 ou (11) 3333-4321. De novo: (11) 98888-1234.\", mapa)\nprint(seguro)\nprint(restaurar(\"Vou ligar para [FONE_1].\", mapa))",
+     "en": "import re\n\nPHONE = r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\"\n\ndef mask(text, mapping):  # the chat's mapping: phone -> label\n    def swap(found):\n        phone = found.group()\n        if phone not in mapping:\n            mapping[phone] = f\"[PHONE_{len(mapping) + 1}]\"\n        return mapping[phone]\n    return re.sub(PHONE, swap, text)\n\ndef restore(text, mapping):\n    for phone, tag in mapping.items():\n        text = text.replace(tag, phone)\n    return text\n\nmapping = {}\nsafe_text = mask(\"Call (11) 98888-1234 or (11) 3333-4321. Again: (11) 98888-1234.\", mapping)\nprint(safe_text)\nprint(restore(\"I'll call [PHONE_1].\", mapping))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"98888\" not in seguro and \"3333-4321\" not in seguro",
+       "fb": "Ainda há telefone no texto que vai para o modelo."
+      },
+      {
+       "teste": "len(mapa) == 2 and seguro.count(\"_1]\") == 2",
+       "fb": "O telefone repetido deve reusar a etiqueta 1. Crie etiqueta só para quem ainda **não está** no mapa."
+      },
+      {
+       "teste": "(lambda m: (mascarar(\"(11) 90000-0001\", m), mascarar(\"(21) 90000-0002\", m))[1].endswith(\"_2]\"))({})",
+       "fb": "No turno seguinte, outro telefone recebeu a etiqueta 1. O mapa é da **conversa**: não comece um novo a cada fala."
+      },
+      {
+       "teste": "\"98888-1234\" in restaurar(\"[FONE_1]\", mapa)",
+       "fb": "Na volta, troque a etiqueta pelo telefone: `replace(etiqueta, telefone)`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"98888\" not in safe_text and \"3333-4321\" not in safe_text",
+       "fb": "There is still a phone number in the text going to the model."
+      },
+      {
+       "teste": "len(mapping) == 2 and safe_text.count(\"_1]\") == 2",
+       "fb": "The repeated phone should reuse label 1. Create a label only for numbers **not yet** in the mapping."
+      },
+      {
+       "teste": "(lambda m: (mask(\"(11) 90000-0001\", m), mask(\"(21) 90000-0002\", m))[1].endswith(\"_2]\"))({})",
+       "fb": "On the next turn, another phone got label 1. The mapping belongs to the **chat**: do not start a new one with each message."
+      },
+      {
+       "teste": "\"98888-1234\" in restore(\"[PHONE_1]\", mapping)",
+       "fb": "On the way back, swap the label for the phone: `replace(label, phone)`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que acontece quando o mesmo número aparece duas vezes?",
+      "en": "What happens when the same number appears twice?"
+     },
+     {
+      "pt": "Só cria se `not in mapa`; devolve o que está no mapa. Na volta, a ordem dos argumentos se inverte.",
+      "en": "Create only if `not in mapping`; return what is in the mapping. On the way back, the argument order flips."
+     },
+     {
+      "pt": "`texto.replace(velho, novo)`: primeiro o que sai, depois o que entra.",
+      "en": "`text.replace(old, new)`: first what goes out, then what comes in."
+     }
+    ],
+    "certo": {
+     "pt": "O modelo trabalhou sem ver nenhum telefone. Etiqueta igual para o mesmo número importa: assim ele entende que é a mesma pessoa.",
+     "en": "The model worked without seeing a single phone number. Same label for the same number matters: it lets the model understand it is the same person."
+    },
+    "pecas": {
+     "pt": [
+      "not in",
+      "in",
+      "mapa[telefone]",
+      "etiqueta, telefone",
+      "telefone, etiqueta"
+     ],
+     "en": [
+      "not in",
+      "in",
+      "mapping[phone]",
+      "tag, phone",
+      "phone, tag"
+     ]
+    },
+    "id": "m04-4.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "O que fazer com cada dado da conversa na Biblioteca Baobá?",
+     "en": "What should be done with each piece of data from the Baobab Library's conversation?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "usa",
+       "texto": {
+        "pt": "Usar e guardar no cadastro",
+        "en": "Use and keep on file"
+       }
+      },
+      {
+       "id": "mas",
+       "texto": {
+        "pt": "Mascarar antes do modelo",
+        "en": "Mask before the model"
+       }
+      },
+      {
+       "id": "nao",
+       "texto": {
+        "pt": "Não guardar",
+        "en": "Do not keep"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Número da carteirinha, para renovar o empréstimo",
+        "en": "Card number, to renew the loan"
+       },
+       "certa": "usa",
+       "fb": {
+        "pt": "É necessário para o pedido e já faz parte do cadastro.",
+        "en": "It is needed for the request and already on file."
+       }
+      },
+      {
+       "texto": {
+        "pt": "CPF para emitir a segunda via do boleto",
+        "en": "ID number needed to reissue a bill"
+       },
+       "certa": "mas",
+       "fb": {
+        "pt": "O sistema precisa dele para achar o boleto; o modelo, para escrever a resposta, não.",
+        "en": "The system needs it to find the bill; the model does not need it to write the reply."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“Atrasei porque estava internada com pneumonia”",
+        "en": "“I was late because I was in hospital with pneumonia”"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "Dado de saúde, sensível. Dá para abonar a multa sem registrar a doença.",
+        "en": "Sensitive health data. The fine can be waived without recording the illness."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Telefone que a pessoa pediu para constar no aviso de reserva",
+        "en": "The phone number the person asked to be used for hold notices"
+       },
+       "certa": "usa",
+       "fb": {
+        "pt": "Finalidade clara, a pedido dela.",
+        "en": "A clear purpose, at their request."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Senha do e-mail colada por engano no chat",
+        "en": "An email password pasted into the chat by mistake"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "Nem no registro: apague e avise para trocar.",
+        "en": "Not even in the log: delete it and tell them to change it."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Para que serviria guardar isso?",
+      "en": "What would keeping this be for?"
+     },
+     {
+      "pt": "Sem finalidade, não guarda. Com finalidade, mas inútil para o modelo, mascara.",
+      "en": "No purpose, do not keep. A purpose, but useless to the model, mask."
+     },
+     {
+      "pt": "O carteiro precisa do endereço, não do conteúdo da carta.",
+      "en": "The postman needs the address, not the letter's contents."
+     }
+    ],
+    "explicacao": {
+     "pt": "O registro de depuração é o esconderijo clássico: a conversa inteira, com tudo, guardada para sempre num arquivo que ninguém lembra.",
+     "en": "The debug log is the classic hiding place: the whole conversation, with everything, stored for ever in a file nobody remembers."
+    },
+    "id": "m04-4.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Uma leitora pede: “apaguem o que vocês têm da minha conversa”. O histórico foi apagado do banco. Onde o dado ainda pode estar?",
+     "en": "A reader asks: “delete what you have from my conversation”. The history was deleted from the database. Where might the data still be?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Na memória do modelo, que aprendeu com a conversa dela",
+       "en": "In the model's memory, which learned from the conversation"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A chamada, por si só, não treina o modelo. Mas alguns planos, sobretudo gratuitos, usam as conversas em treinos futuros: leia o contrato.",
+       "en": "The call by itself does not train the model. But some plans, free ones above all, use conversations in future training: read the contract."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nos registros, nos resumos e nos casos usados como teste",
+       "en": "In logs, in summaries and in cases reused as tests"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A cópia esquecida é a que vaza. Saiba por onde o dado passa antes que peçam.",
+       "en": "Yes. The forgotten copy is the one that leaks. Know where the data goes before anyone asks."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Em lugar nenhum, já que o banco era o único cadastro",
+       "en": "Nowhere at all, since the database was the only record"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quase nunca é. Registro, cópia de segurança e planilha de teste contam.",
+       "en": "It almost never is. Logs, backups and test spreadsheets count."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No navegador dela, que é quem precisa apagar por último",
+       "en": "In the reader's browser, which has to delete it last of all"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O que está com ela não é problema seu. O que está com você, sim.",
+       "en": "What the reader has is not your problem. What you have is."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Siga o dado: por onde ele passou desde que foi digitado?",
+      "en": "Follow the data: where has it been since it was typed?"
+     },
+     {
+      "pt": "Banco, registro, resumo, cópia, teste, fornecedor.",
+      "en": "Database, log, summary, backup, test, vendor."
+     },
+     {
+      "pt": "Rasgar a carta não apaga a cópia do arquivo nem a foto no celular.",
+      "en": "Tearing up the letter does not erase the filed copy or the photo on the phone."
+     }
+    ],
+    "explicacao": {
+     "pt": "Defina prazo de guarda desde o primeiro dia. Apagar automaticamente é mais fácil que lembrar.",
+     "en": "Set a retention period from day one. Deleting automatically is easier than remembering."
+    },
+    "id": "m04-4.3"
+   }
+  ],
+  "diario": {
+   "pt": "Só o **necessário**, mascarado antes do modelo, com prazo para apagar. Registro e casos de teste também são dado pessoal.",
+   "en": "Only what is **necessary**, masked before the model, with a deletion date. Logs and test cases are personal data too."
+  }
+ },
+ {
+  "id": "m04-5",
+  "mundo": "04",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Perguntar, responder ou passar adiante",
+   "en": "Ask, answer or hand over"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Três saídas, não uma",
+     "en": "Three ways out, not one"
+    },
+    "texto": [
+     {
+      "pt": "Um bom atendente não responde sempre. Se **falta** um dado, pergunta. Se sabe, responde. Se o caso é grave, fora do alcance ou já deu errado duas vezes, **passa para uma pessoa**.",
+      "en": "A good attendant does not always answer. If a detail is **missing**, it asks. If it knows, it answers. If the case is serious, out of scope or has gone wrong twice, it **hands over to a person**."
+     },
+     {
+      "pt": "Pergunte uma coisa por vez, e só o que muda o próximo passo. Oito perguntas seguidas é formulário disfarçado de conversa.",
+      "en": "Ask one thing at a time, and only what changes the next step. Eight questions in a row is a form dressed up as a conversation."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Passar o bastão, não a batata quente",
+     "en": "Pass the baton, not the hot potato"
+    },
+    "texto": [
+     {
+      "pt": "O assistente disse “vou transferir” e a atendente recebeu: “cliente aguardando”. A cliente teve que contar tudo de novo. Ficou pior que não ter assistente.",
+      "en": "The assistant said “I'll transfer you” and the attendant received: “customer waiting”. The customer had to explain everything again. Worse than having no assistant."
+     },
+     {
+      "pt": "Uma passagem boa leva a ficha, o que já foi tentado, o motivo da passagem e o que a pessoa espera.",
+      "en": "A good handover carries the record, what has been tried, why it is being handed over and what the person expects."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva a regra de decisão do assistente de reservas. A ordem importa: **risco ou pedido de pessoa** primeiro, depois duas falhas, depois o que falta.",
+     "en": "Write the booking assistant's decision rule. Order matters: **risk or a request for a human** first, then two failures, then what is missing."
+    },
+    "base": {
+     "pt": "def proxima(estado, falhas=0, risco=False, pede_pessoa=False):\n    if risco or pede_pessoa:\n        return \"encaminhar\", \"urgente\" if risco else \"pedido da pessoa\"\n    if falhas ___ 2:\n        return \"encaminhar\", \"duas falhas\"\n    faltam = [campo for campo, valor in estado.items() if ___]\n    if faltam:\n        return \"perguntar\", ___\n    return \"responder\", None\n\nvazio = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nprint(proxima({**vazio, \"dia\": \"quinta\"}))\nprint(proxima({\"dia\": \"quinta\", \"horas\": \"14:00\", \"pessoas\": 6}))\nprint(proxima(vazio, falhas=2), proxima(vazio, risco=True))",
+     "en": "def next_step(state, failures=0, risk=False, wants_human=False):\n    if risk or wants_human:\n        return \"hand_over\", \"urgent\" if risk else \"requested\"\n    if failures ___ 2:\n        return \"hand_over\", \"two failures\"\n    missing_fields = [field for field, value in state.items() if ___]\n    if missing_fields:\n        return \"ask\", ___\n    return \"answer\", None\n\nempty = {\"day\": None, \"hours\": None, \"people\": None}\nprint(next_step({**empty, \"day\": \"Thursday\"}))\nprint(next_step({\"day\": \"Thursday\", \"hours\": \"14:00\", \"people\": 6}))\nprint(next_step(empty, failures=2), next_step(empty, risk=True))"
+    },
+    "solucao": {
+     "pt": "def proxima(estado, falhas=0, risco=False, pede_pessoa=False):\n    if risco or pede_pessoa:\n        return \"encaminhar\", \"urgente\" if risco else \"pedido da pessoa\"\n    if falhas >= 2:\n        return \"encaminhar\", \"duas falhas\"\n    faltam = [campo for campo, valor in estado.items() if valor is None]\n    if faltam:\n        return \"perguntar\", faltam[0]\n    return \"responder\", None\n\nvazio = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nprint(proxima({**vazio, \"dia\": \"quinta\"}))\nprint(proxima({\"dia\": \"quinta\", \"horas\": \"14:00\", \"pessoas\": 6}))\nprint(proxima(vazio, falhas=2), proxima(vazio, risco=True))",
+     "en": "def next_step(state, failures=0, risk=False, wants_human=False):\n    if risk or wants_human:\n        return \"hand_over\", \"urgent\" if risk else \"requested\"\n    if failures >= 2:\n        return \"hand_over\", \"two failures\"\n    missing_fields = [field for field, value in state.items() if value is None]\n    if missing_fields:\n        return \"ask\", missing_fields[0]\n    return \"answer\", None\n\nempty = {\"day\": None, \"hours\": None, \"people\": None}\nprint(next_step({**empty, \"day\": \"Thursday\"}))\nprint(next_step({\"day\": \"Thursday\", \"hours\": \"14:00\", \"people\": 6}))\nprint(next_step(empty, failures=2), next_step(empty, risk=True))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "proxima({\"dia\": \"x\", \"horas\": None, \"pessoas\": None}) == (\"perguntar\", \"horas\")",
+       "fb": "Falta o horário **e** o número de pessoas. Pergunte só o primeiro da lista."
+      },
+      {
+       "teste": "proxima({\"dia\": \"x\", \"horas\": \"y\", \"pessoas\": 0})[0] == \"responder\"",
+       "fb": "Zero é valor informado. Falta só o que é `None`."
+      },
+      {
+       "teste": "proxima(vazio, falhas=2)[0] == \"encaminhar\" and proxima(vazio, falhas=3)[0] == \"encaminhar\" and proxima(vazio, falhas=1)[0] == \"perguntar\"",
+       "fb": "Duas falhas ou mais já passam para uma pessoa; uma, não."
+      }
+     ],
+     "en": [
+      {
+       "teste": "next_step({\"day\": \"x\", \"hours\": None, \"people\": None}) == (\"ask\", \"hours\")",
+       "fb": "Both the time **and** the number of people are missing. Ask only for the first on the list."
+      },
+      {
+       "teste": "next_step({\"day\": \"x\", \"hours\": \"y\", \"people\": 0})[0] == \"answer\"",
+       "fb": "Zero is a given value. Only `None` is missing."
+      },
+      {
+       "teste": "next_step(empty, failures=2)[0] == \"hand_over\" and next_step(empty, failures=3)[0] == \"hand_over\" and next_step(empty, failures=1)[0] == \"ask\"",
+       "fb": "Two failures or more go to a person; one does not."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se faltam três dados, quantas perguntas a pessoa recebe agora?",
+      "en": "If three details are missing, how many questions does the person get now?"
+     },
+     {
+      "pt": "`>= 2` inclui o dois. O primeiro da lista é `faltam[0]`.",
+      "en": "`>= 2` includes two. The first on the list is `[0]`."
+     },
+     {
+      "pt": "Médico pergunta “onde dói?” antes de “desde quando?”.",
+      "en": "A doctor asks “where does it hurt?” before “since when?”."
+     }
+    ],
+    "certo": {
+     "pt": "Repare: quem decide o próximo passo é código comum, que dá para testar com dez linhas. O modelo entende a fala e redige a pergunta.",
+     "en": "Notice: the next step is decided by ordinary code you can test in ten lines. The model understands the message and drafts the question."
+    },
+    "pecas": {
+     "pt": [
+      ">=",
+      ">",
+      "valor is None",
+      "not valor",
+      "faltam[0]",
+      "faltam"
+     ],
+     "en": [
+      ">=",
+      ">",
+      "value is None",
+      "not value",
+      "missing_fields[0]",
+      "missing_fields"
+     ]
+    },
+    "id": "m04-5.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O assistente vai passar o caso para a Dona Ocre. Qual mensagem ajuda mais?",
+     "en": "The assistant is handing the case to Dona Ocre. Which message helps most?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "“Lia, 2207. Quer renovar; já renovou 2 vezes. Pede exceção até dia 20.”",
+       "en": "“Lia, 2207. Wants to renew; already renewed twice. Asks for an exception until the 20th.”"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Quem, o quê, por que travou e o que se espera: dá para agir em dez segundos.",
+       "en": "Yes. Who, what, why it is stuck and what is expected: enough to act in ten seconds."
+      }
+     },
+     {
+      "texto": {
+       "pt": "“Cliente com problema de renovação. Aguardando contato humano urgente.”",
+       "en": "“Customer with a renewal problem. Awaiting urgent contact from a human.”"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quem? Qual problema? Urgente por quê? Ela vai ter de perguntar tudo.",
+       "en": "Who? What problem? Why urgent? They will have to ask everything again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A transcrição completa das 34 mensagens, para não se perder nenhum detalhe",
+       "en": "The full transcript of the 34 messages, so that not one detail is lost"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O essencial está lá, escondido. Mande como anexo, não como resumo.",
+       "en": "The essentials are in there, hidden. Send it as an attachment, not as the summary."
+      }
+     },
+     {
+      "texto": {
+       "pt": "“Neguei a renovação conforme a regra. A cliente não aceitou e quer falar com alguém.”",
+       "en": "“I refused the renewal under the rule. The customer did not accept it and wants to talk.”"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Falta quem é, o que ela pede e até quando. E já chega em tom de briga.",
+       "en": "It lacks who, what the person wants and by when. And it arrives sounding like a fight."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que você precisaria saber para resolver sem perguntar nada?",
+      "en": "What would you need to know to solve it without asking anything?"
+     },
+     {
+      "pt": "Quem, pedido, obstáculo, próximo passo.",
+      "en": "Who, request, obstacle, next step."
+     },
+     {
+      "pt": "Troca de turno no hospital: leito, quadro, o que foi feito, o que falta.",
+      "en": "A hospital shift change: bed, condition, what was done, what remains."
+     }
+    ],
+    "explicacao": {
+     "pt": "E diga a verdade à pessoa: quem vai atender e quando. “Em instantes” às onze da noite é mentira.",
+     "en": "And tell the person the truth: who will reply and when. “In a moment” at eleven at night is a lie."
+    },
+    "id": "m04-5.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O assistente passa 45% das conversas para pessoas, e o gestor manda baixar para 10% “endurecendo” a regra. Qual é o risco?",
+     "en": "The assistant hands 45% of chats to people, and the manager orders it down to 10% by “tightening” the rule. What is the risk?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "O custo de tokens subir mais do que o salário economizado",
+       "en": "Token costs rising more than the wages that were saved"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Pode subir, mas é pequeno perto do dano de travar um caso grave.",
+       "en": "They may rise, but that is small beside the harm of blocking a serious case."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O modelo desaprender a responder às perguntas mais fáceis",
+       "en": "The model unlearning how to answer the easiest questions"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A regra não treina o modelo; ele segue igual.",
+       "en": "The rule does not train the model; it stays the same."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As pessoas pararem de usar o chat por ele responder demais",
+       "en": "People abandoning the chat because it answers too much"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Se responde bem, usam. O problema é não deixar sair quem precisa.",
+       "en": "If it answers well, they use it. The problem is not letting out those who need it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Gente com caso sério ficar presa num laço com o robô",
+       "en": "People with serious cases getting stuck in a loop with the bot"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O número melhora no painel e piora na vida. Ataque a causa das passagens.",
+       "en": "Yes. The number improves on the dashboard and worsens in real life. Tackle the cause of the handovers."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que o número deixa de contar?",
+      "en": "What does the number leave out?"
+     },
+     {
+      "pt": "Pergunte **por que** 45% são passados: falta documento? pergunta mal entendida?",
+      "en": "Ask **why** 45% are handed over: a missing document? misunderstood questions?"
+     },
+     {
+      "pt": "Esconder a porta de saída não faz ninguém gostar mais da loja.",
+      "en": "Hiding the exit does not make anyone like the shop more."
+     }
+    ],
+    "explicacao": {
+     "pt": "Meça **resolvido**, não “contido”. Conte os motivos das passagens: consertar o mais comum vale mais que apertar a regra.",
+     "en": "Measure **resolved**, not “contained”. Count the reasons for handovers: fixing the most common one is worth more than tightening the rule."
+    },
+    "id": "m04-5.3"
+   }
+  ],
+  "diario": {
+   "pt": "Pergunte **uma** coisa, responda o que sabe, e passe adiante por risco, pedido ou duas falhas. A passagem leva quem, o quê, o obstáculo e o próximo passo.",
+   "en": "Ask **one** thing, answer what you know, and hand over on risk, request or two failures. The handover carries who, what, the obstacle and the next step."
+  }
+ },
+ {
+  "id": "m04-missao",
+  "mundo": "04",
+  "tipo": "desafio",
+  "titulo": {
+   "pt": "O atendente da biblioteca",
+   "en": "The library attendant"
+  },
+  "minutos": 14,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Quinze minutos de conversa",
+     "en": "Fifteen minutes of conversation"
+    },
+    "texto": [
+     {
+      "pt": "A Biblioteca Baobá quer reservar salas de estudo pelo chat. A conversa real é bagunçada: a pessoa muda de ideia, conta a vida e manda o telefone no meio.",
+      "en": "The Baobab Library wants to book study rooms by chat. Real conversation is messy: people change their minds, tell their life story and drop a phone number in the middle."
+     },
+     {
+      "pt": "Junte as peças: máscara, ficha de estado, corte por turno e a regra de decisão. O modelo já está roteirizado; o que vai ser testado é o **seu** código.",
+      "en": "Put the parts together: masking, state record, trimming by turn and the decision rule. The model is scripted; what gets tested is **your** code."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete o atendente. O modelo devolve um JSON com os fatos da última fala; o código cuida do resto. Nenhum telefone pode chegar ao modelo, e o contexto não pode levar mais que os 2 últimos turnos.",
+     "en": "Complete the attendant. The model returns a JSON with the facts from the last message; code handles the rest. No phone number may reach the model, and the context may not carry more than the last 2 turns."
+    },
+    "base": {
+     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. A ficha atual vem junto da fala.\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef com_ficha(ms):  # a ficha muda a cada turno: vai no fim, para não quebrar o cache da instrução\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<ficha>{json.dumps(estado)}</ficha>\\n{ms[-1]['content']}\"}]\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": ___})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA, messages=com_ficha(historico[___:]))\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and ___:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
+     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. The current record comes with the message.\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef with_record(ms):  # the record changes every turn: it goes last, so as not to break the instruction's cache\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<record>{json.dumps(state)}</record>\\n{ms[-1]['content']}\"}]\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": ___})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM, messages=with_record(history[___:]))\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and ___:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
+    },
+    "solucao": {
+     "pt": "import json, re\nfrom meerkat import Client, log\n\nSISTEMA = \"Extraia dia, horas e pessoas da última fala, em JSON. Use null para o que não foi dito. A ficha atual vem junto da fala.\"\nestado = {\"dia\": None, \"horas\": None, \"pessoas\": None}\nhistorico = []\n\ndef com_ficha(ms):  # a ficha muda a cada turno: vai no fim, para não quebrar o cache da instrução\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<ficha>{json.dumps(estado)}</ficha>\\n{ms[-1]['content']}\"}]\n\ndef atender(texto):\n    seguro = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[FONE]\", texto)\n    historico.append({\"role\": \"user\", \"content\": seguro})\n    r = cliente.create(model=\"mini\", max_tokens=80, system=SISTEMA, messages=com_ficha(historico[-3:]))\n    historico.append(r.message)\n    for campo, valor in json.loads(r.text).items():\n        if campo in estado and valor is not None:\n            estado[campo] = valor\n    faltam = [c for c, v in estado.items() if v is None]\n    log(json.dumps(estado, ensure_ascii=False))\n    return (\"perguntar\", faltam[0]) if faltam else (\"reservar\", dict(estado))\n\nfor fala in falas:\n    print(atender(fala))",
+     "en": "import json, re\nfrom meerkat import Client, log\n\nSYSTEM = \"Extract day, hours and people from the last message, as JSON. Use null for anything not said. The current record comes with the message.\"\nstate = {\"day\": None, \"hours\": None, \"people\": None}\nhistory = []\n\ndef with_record(ms):  # the record changes every turn: it goes last, so as not to break the instruction's cache\n    return [*ms[:-1], {**ms[-1], \"content\": f\"<record>{json.dumps(state)}</record>\\n{ms[-1]['content']}\"}]\n\ndef attend(text):\n    safe_text = re.sub(r\"\\(?\\d{2}\\)?\\s?\\d{4,5}-\\d{4}\", \"[PHONE]\", text)\n    history.append({\"role\": \"user\", \"content\": safe_text})\n    r = client.create(model=\"mini\", max_tokens=80, system=SYSTEM, messages=with_record(history[-3:]))\n    history.append(r.message)\n    for field, value in json.loads(r.text).items():\n        if field in state and value is not None:\n            state[field] = value\n    missing_fields = [c for c, v in state.items() if v is None]\n    log(json.dumps(state, ensure_ascii=False))\n    return (\"ask\", missing_fields[0]) if missing_fields else (\"book\", dict(state))\n\nfor utterance in utterances:\n    print(attend(utterance))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "not any(re.search(r\"\\d{4,5}-\\d{4}\", m[\"content\"]) for c in cliente.calls for m in c[\"messages\"])",
+       "fb": "Um telefone chegou ao modelo. Guarde no histórico o texto **mascarado**."
+      },
+      {
+       "teste": "all(1 <= len(c[\"messages\"]) <= 3 and c[\"messages\"][0][\"role\"] == \"user\" for c in cliente.calls)",
+       "fb": "Dois turnos: a fala anterior, a resposta e a fala atual. São as 3 últimas mensagens: `historico[-3:]`."
+      },
+      {
+       "teste": "estado[\"dia\"] == \"quinta\" and estado[\"horas\"] == \"15:00\"",
+       "fb": "A ficha perdeu dados: `null` quer dizer “não falou agora” e não pode apagar."
+      },
+      {
+       "teste": "estado[\"pessoas\"] == 6 and \"reservar\" in _saida",
+       "fb": "No fim são 6 pessoas, e a reserva deveria sair."
+      }
+     ],
+     "en": [
+      {
+       "teste": "not any(re.search(r\"\\d{4,5}-\\d{4}\", m[\"content\"]) for c in client.calls for m in c[\"messages\"])",
+       "fb": "A phone number reached the model. Store the **masked** text in the history."
+      },
+      {
+       "teste": "all(1 <= len(c[\"messages\"]) <= 3 and c[\"messages\"][0][\"role\"] == \"user\" for c in client.calls)",
+       "fb": "Two turns: the previous message, the reply and the current message. That is the last 3 messages: `history[-3:]`."
+      },
+      {
+       "teste": "state[\"day\"] == \"Thursday\" and state[\"hours\"] == \"15:00\"",
+       "fb": "The record lost data: `null` means “didn't say it now” and must not erase."
+      },
+      {
+       "teste": "state[\"people\"] == 6 and \"book\" in _saida",
+       "fb": "In the end there are 6 people, and the booking should go through."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que sobra no contexto quando a primeira fala sai da janela? Quem guarda o dia?",
+      "en": "What is left in the context when the first message leaves the window? What holds the day?"
+     },
+     {
+      "pt": "Duas falas da pessoa com uma resposta no meio dá 3 mensagens. Só troque valores que não são `None`.",
+      "en": "Two messages from the person with one reply between makes 3 messages. Only replace values that are not `None`."
+     },
+     {
+      "pt": "`lista[-5:]` pega as cinco últimas.",
+      "en": "`list[-5:]` takes the last five."
+     }
+    ],
+    "certo": {
+     "pt": "Com só 3 mensagens no contexto, a ficha segurou o dia dito lá no começo, a correção de 4 para 6 entrou e nenhum telefone saiu do servidor.",
+     "en": "With only 3 messages in context, the record held the day given at the start, the correction from 4 to 6 went in and no phone number left the server."
+    },
+    "pecas": {
+     "pt": [
+      "seguro",
+      "texto",
+      "-3",
+      "-1",
+      "valor is not None"
+     ],
+     "en": [
+      "safe_text",
+      "text",
+      "-3",
+      "-1",
+      "value is not None"
+     ]
+    },
+    "antes": {
+     "pt": "from meerkat import Client\nfalas = [\"Oi! Queria uma sala na quinta.\",\n         \"Somos 4. Meu telefone é (11) 98888-1234, minha filha tem prova e está nervosa.\",\n         \"Ela estuda melhor à tarde. Às 15h dá?\",\n         \"Ah, vêm mais dois colegas. Então somos 6.\"]\ncliente = Client(script=['{\"dia\": \"quinta\", \"horas\": null, \"pessoas\": null}', '{\"dia\": null, \"horas\": null, \"pessoas\": 4}',\n                         '{\"dia\": null, \"horas\": \"15:00\", \"pessoas\": null}', '{\"dia\": null, \"horas\": null, \"pessoas\": 6}'])",
+     "en": "from meerkat import Client\nutterances = [\"Hi! I'd like a room on Thursday.\",\n         \"There are 4 of us. My phone is (11) 98888-1234, my daughter has an exam and is nervous.\",\n         \"She studies better in the afternoon. Is 3pm OK?\",\n         \"Oh, two more classmates are coming. So we're 6.\"]\nclient = Client(script=['{\"day\": \"Thursday\", \"hours\": null, \"people\": null}', '{\"day\": null, \"hours\": null, \"people\": 4}',\n                         '{\"day\": null, \"hours\": \"15:00\", \"people\": null}', '{\"day\": null, \"hours\": null, \"people\": 6}'])"
+    },
+    "id": "m04-missao.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O código acima **reservou** assim que a ficha ficou completa, e quando ela disse “somos 6” reservou de novo. Qual é o melhor conserto?",
+     "en": "The code above **booked** as soon as the record was complete, and when the person said “we're 6” it booked again. What is the best fix?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Bloquear mudanças na ficha depois que ela fica completa",
+       "en": "Lock the record against changes once it becomes complete"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Aí a sala sai para 4 e aparecem 6.",
+       "en": "Then the room is booked for 4 and 6 turn up."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Esperar 5 minutos antes de reservar, para dar tempo de corrigir",
+       "en": "Wait 5 minutes before booking, to leave time for corrections"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quem corrige no sexto minuto continua com duas salas.",
+       "en": "Whoever corrects in the sixth minute still ends up with two rooms."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Repetir os dados e só reservar depois de um “sim” para eles",
+       "en": "Read the details back and book only after a “yes” to them"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Ação com efeito pede confirmação do que vai ser feito, com os valores à vista.",
+       "en": "Yes. An action with an effect needs confirmation of what will be done, with the values in view."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir ao modelo que perceba sozinho se a pessoa já terminou",
+       "en": "Ask the model to notice on its own whether the person is done"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele vai acertar quase sempre. O “quase” reserva sala dobrada.",
+       "en": "It will be right almost always. The “almost” books rooms twice."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Como um bom balconista fecha um pedido?",
+      "en": "How does a good shop assistant close an order?"
+     },
+     {
+      "pt": "Ficha completa não é o mesmo que ficha **confirmada**.",
+      "en": "A complete record is not the same as a **confirmed** one."
+     },
+     {
+      "pt": "“Então são duas passagens para Recife, dia 12. Posso emitir?”",
+      "en": "“So that's two tickets to Recife on the 12th. Shall I issue them?”"
+     }
+    ],
+    "explicacao": {
+     "pt": "Confirmação com os valores exatos volta no mundo dos agentes. Lá, ela vale dinheiro.",
+     "en": "Confirmation with the exact values returns in the agents world. There, it is worth money."
+    },
+    "id": "m04-missao.2"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Sem cache: antes, cada conversa de 20 turnos reenviava tudo: 63.000 tokens. Agora cada chamada leva 400 de instrução e ficha mais 600 de janela. Qual a redução, em **%**?",
+     "en": "Without cache: before, each 20-turn conversation resent everything: 63,000 tokens. Now each call carries 400 of instruction and record plus 600 of window. What is the reduction, in **%**?"
+    },
+    "valor": 68.3,
+    "tol": 0.6,
+    "erros": [
+     {
+      "valor": 31.7,
+      "fb": {
+       "pt": "Esse é o que sobrou. A redução é o que saiu.",
+       "en": "That is what is left. The reduction is what went away."
+      },
+      "tol": 0.6
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto gastam os 20 turnos no novo formato?",
+      "en": "How much do the 20 turns use in the new format?"
+     },
+     {
+      "pt": "Novo total = 20 × 1.000. Redução = 1 − novo ÷ antigo.",
+      "en": "New total = 20 × 1,000. Reduction = 1 − new ÷ old."
+     },
+     {
+      "pt": "De 80 para 20: 1 − 20 ÷ 80 = 75%.",
+      "en": "From 80 to 20: 1 − 20 ÷ 80 = 75%."
+     }
+    ],
+    "explicacao": {
+     "pt": "20.000 no lugar de 63.000: 68% a menos. E, com 40 turnos, o antigo quadruplicaria enquanto o novo só dobraria. Com cache a conta muda: reenviar tudo, só acrescentando no fim, sairia por uns 11.700 tokens equivalentes (6.000 novos + 57.000 a um décimo), menos que a janela, que mexe no começo e perde o cache. Meça os dois.",
+     "en": "20,000 instead of 63,000: 68% less. And with 40 turns the old one would quadruple while the new one would only double. With caching the sum changes: resending everything, only adding at the end, would cost about 11,700 equivalent tokens (6,000 new + 57,000 at a tenth), less than the window, which changes the beginning and loses the cache. Measure both."
+    },
+    "unidade": {
+     "pt": "%",
+     "en": "%"
+    },
+    "id": "m04-missao.3"
+   }
+  ],
+  "diario": {
+   "pt": "Máscara, ficha, janela por turnos e decisão no código. O modelo **entende e redige**; quem lembra, protege e decide é o seu programa.",
+   "en": "Masking, record, window by turns and decisions in code. The model **understands and drafts**; your program remembers, protects and decides."
+  },
+  "entrega": {
+   "pt": "Entregue: um atendente que lembra o que importa, não expõe telefone e sabe o que falta perguntar.",
+   "en": "Delivered: an attendant that remembers what matters, exposes no phone numbers and knows what is left to ask."
+  }
+ }
+]

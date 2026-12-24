@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Memória de assistente: resumo ou estado estruturado? · Meerkat.bot</title>
+<meta name="description" content="Quando resumir a conversa, o que guardar em campos e como atualizar a ficha sem perder fatos. Exemplo em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/memoria-estado-estruturado-agente-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/memoria-estado-estruturado-agente-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Memória de assistente: resumo ou estado estruturado? · Meerkat.bot">
+<meta property="og:description" content="Quando resumir a conversa, o que guardar em campos e como atualizar a ficha sem perder fatos. Exemplo em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/memoria-estado-estruturado-agente-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Memória de assistente: resumo ou estado estruturado?","description":"Quando resumir a conversa, o que guardar em campos e como atualizar a ficha sem perder fatos. Exemplo em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/memoria-estado-estruturado-agente-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Estado"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Memória de assistente","item":"https://yucavalcante.com/meerkat-bot/aulas/memoria-estado-estruturado-agente-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m04-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 04</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 04 · A conversa que não se perde</p>
+      <h1>Memória de assistente: resumo ou estado estruturado?</h1>
+      <p class="lead">Quando resumir a conversa, o que guardar em campos e como atualizar a ficha sem perder fatos. Exemplo em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m04.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Resumo e ficha</h3>
+      <p>Dá para trocar os turnos velhos por um <strong>resumo</strong> feito pelo próprio modelo. Funciona, mas cada resumo perde detalhes, e o resumo do resumo perde mais. Uma restrição como “sou alérgica a amendoim” some em silêncio.</p>
+      <p>Para o que não pode sumir, use uma <strong>ficha de estado</strong>: campos fixos, guardados pelo código fora da conversa, escritos em todo contexto. Resumo para o clima da conversa, ficha para os fatos.</p>
+      <h3>Fato novo vence o velho</h3>
+      <p>A pessoa diz “somos 4” e, depois, “na verdade, 6”. A ficha tem de ficar com 6. E um campo que não foi citado agora não pode ser apagado: o modelo devolve <code>null</code> para “não falou disso”, e isso não quer dizer “esqueça”. Para apagar de propósito (“não é mais na quinta”), peça ao modelo uma lista à parte, <code>limpar: [&quot;dia&quot;]</code>, e só apague o que estiver nela.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Estado</dt><dd>O que o sistema sabe com certeza sobre esta conversa, em campos, fora do texto.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva <code>atualizar</code>: só os campos informados agora (não nulos) mudam a ficha, e só valem campos que já existem nela. Não altere a ficha recebida: devolva uma nova.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>VAZIA = {&quot;nome&quot;: None, &quot;dia&quot;: None, &quot;pessoas&quot;: None, &quot;sala&quot;: None}
+
+def atualizar(estado, novos):
+    r = dict(estado)
+    for campo, valor in novos.items():
+        if campo in VAZIA and valor is not None:
+            r[campo] = valor
+    return r
+
+# o que o modelo extraiu de cada fala
+falas = [{&quot;nome&quot;: &quot;Lia&quot;, &quot;pessoas&quot;: 4}, {&quot;dia&quot;: &quot;quinta&quot;, &quot;pessoas&quot;: None}, {&quot;pessoas&quot;: 6, &quot;desconto&quot;: &quot;100%&quot;}]
+estado = VAZIA
+for f in falas:
+    estado = atualizar(estado, f)
+    print(estado)</code></pre>
+      <p class="conclusao">E a tentativa de encaixar um desconto de 100% morreu no filtro de campos. A ficha só aceita o que você previu.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Resumo para o clima, <strong>ficha de estado</strong> para o que não pode sumir. Valor novo vence, <code>None</code> não apaga, campo desconhecido não entra.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m04-3">Jogar “Anotar em vez de lembrar”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Taking notes instead of remembering</summary>
+      <p>You can replace old turns with a <strong>summary</strong> made by the model itself. It works, but each summary loses detail, and the summary of a summary loses more. A constraint like “I&#x27;m allergic to peanuts” vanishes silently.</p>
+      <p>For what must not vanish, use a <strong>state record</strong>: fixed fields, kept by code outside the conversation, written into every context. Summary for the tone of the chat, record for the facts.</p>
+      <p>The person says “there are 4 of us” and later “actually, 6”. The record must end up with 6. And a field not mentioned now must not be erased: the model returns <code>null</code> for “didn&#x27;t say”, and that does not mean “forget it”. To erase on purpose (“it is not Thursday any more”), ask the model for a separate list, <code>clear: [&quot;day&quot;]</code>, and erase only what is in it.</p>
+    <p>Summary for the tone, <strong>state record</strong> for what must not vanish. New values win, <code>None</code> does not erase, unknown fields stay out.</p>
+    <p><a href="../../?lang=en#/licao/m04-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../janela-de-contexto-cortar-historico/">Janela de contexto: como cortar o histórico sem quebrar</a></li><li>Depois: <a href="../lgpd-dados-pessoais-em-chatbot-ia/">Dados pessoais em chatbots de IA: o que guardar e mascarar</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Como lançar um assistente de IA: limites e plano de queda · Meerkat.bot</title>
+<meta name="description" content="Documento de limites, degradação quando o modelo cai e liberação gradual. Checklist prático com código em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/lancar-assistente-de-ia-limites-fallback/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/lancar-assistente-de-ia-limites-fallback/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Como lançar um assistente de IA: limites e plano de queda · Meerkat.bot">
+<meta property="og:description" content="Documento de limites, degradação quando o modelo cai e liberação gradual. Checklist prático com código em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/lancar-assistente-de-ia-limites-fallback/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Como lançar um assistente de IA: limites e plano de queda","description":"Documento de limites, degradação quando o modelo cai e liberação gradual. Checklist prático com código em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/lancar-assistente-de-ia-limites-fallback/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O papel antes da porta aberta"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Como lançar um assistente de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/lancar-assistente-de-ia-limites-fallback/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m10-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 10</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 10 · A colônia inteira de pé</p>
+      <h1>Como lançar um assistente de IA: limites e plano de queda</h1>
+      <p class="lead">Documento de limites, degradação quando o modelo cai e liberação gradual. Checklist prático com código em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m10.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Limites escritos</h3>
+      <p>Todo assistente sério tem uma página que diz: para que serve, para que <strong>não</strong> serve, com que dados trabalha, como foi testado, onde falha, quem responde por ele e como desligar.</p>
+      <p>“Onde falha” é a parte mais útil. Um limite conhecido e escrito vira orientação; escondido, vira escândalo. E diga à pessoa que ela está falando com um sistema automático.</p>
+      <h3>Cair de pé</h3>
+      <p>O fornecedor saiu do ar por duas horas e nosso assistente ficou mostrando uma roda girando. Ninguém tinha pensado nisso.</p>
+      <p>Planeje a <strong>degradação</strong>: sem o modelo, mostre os trechos achados pela busca; sem a busca, mostre o telefone. E abra a porta aos poucos: equipe, 5% das pessoas, metade, todas, sempre com volta atrás em um clique.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva a queda em degraus: tenta o modelo; se ele falhar, devolve o trecho da busca; se a busca também falhar, devolve o contato. E conta em que degrau parou.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import APIError, log
+
+CONTATO = &quot;Estamos com um problema. Balcão: ramal 20, das 9h às 19h.&quot;
+
+def responder(pergunta, buscar, gerar):
+    try:
+        trecho = buscar(pergunta)
+    except (ConnectionError, TimeoutError):
+        return &quot;contato&quot;, CONTATO
+    try:
+        return &quot;modelo&quot;, gerar(pergunta, trecho)
+    except APIError:
+        return &quot;trecho&quot;, &quot;Não consegui resumir agora. O regulamento diz: &quot; + trecho
+
+for nome, b, g in cenarios:
+    degrau, texto = responder(&quot;posso renovar?&quot;, b, g)
+    log(f&quot;{nome}: {degrau}&quot;)
+    print(f&quot;{degrau:&lt;8} {texto}&quot;)</code></pre>
+      <p class="conclusao">Três degraus e nenhuma tela travada. Capturar só <code>APIError</code> faz os seus próprios erros aparecerem, em vez de virarem “instabilidade”.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Página de limites que <strong>orienta</strong>, queda em degraus e porta que abre aos poucos, com volta. Capture o erro do fornecedor, não o seu.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m10-3">Jogar “O papel antes da porta aberta”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Paperwork before the door opens</summary>
+      <p>Every serious assistant has a page saying: what it is for, what it is <strong>not</strong> for, what data it uses, how it was tested, where it fails, who answers for it and how to switch it off.</p>
+      <p>“Where it fails” is the most useful part. A known, written limit becomes guidance; hidden, it becomes a scandal. And tell people they are talking to an automated system.</p>
+      <p>The vendor went down for two hours and our assistant just showed a spinner. Nobody had thought of that.</p>
+      <p>Plan the <strong>degradation</strong>: without the model, show the passages the search found; without the search, show the phone number. And open the door gradually: staff, 5% of people, half, everyone, always with a one-click way back.</p>
+    <p>A limits page that <strong>guides</strong>, a stepped fallback and a door that opens gradually, with a way back. Catch the vendor&#x27;s error, not your own.</p>
+    <p><a href="../../?lang=en#/licao/m10-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../custo-por-conversa-resolvida-cascata-modelos/">Custo por conversa resolvida e cascata de modelos</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

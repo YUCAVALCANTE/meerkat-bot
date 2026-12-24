@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Aprovação humana em agentes de IA que funciona · Meerkat.bot</title>
+<meta name="description" content="Como amarrar a aprovação à ação exata com hash, prazo e uso único, e onde pedir confirmação sem cansar as pessoas.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/human-in-the-loop-aprovacao-agente/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/human-in-the-loop-aprovacao-agente/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Aprovação humana em agentes de IA que funciona · Meerkat.bot">
+<meta property="og:description" content="Como amarrar a aprovação à ação exata com hash, prazo e uso único, e onde pedir confirmação sem cansar as pessoas.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/human-in-the-loop-aprovacao-agente/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Aprovação humana em agentes de IA que funciona","description":"Como amarrar a aprovação à ação exata com hash, prazo e uso único, e onde pedir confirmação sem cansar as pessoas.","url":"https://yucavalcante.com/meerkat-bot/aulas/human-in-the-loop-aprovacao-agente/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O sim amarrado"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Aprovação humana em agentes de IA que funciona","item":"https://yucavalcante.com/meerkat-bot/aulas/human-in-the-loop-aprovacao-agente/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m08-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Aprovação humana em agentes de IA que funciona</h1>
+      <p class="lead">Como amarrar a aprovação à ação exata com hash, prazo e uso único, e onde pedir confirmação sem cansar as pessoas.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Aprovar o quê, exatamente?</h3>
+      <p>A pessoa aprova “reservar o hostel por 180”. Entre o sim e a execução, o agente reconsidera e reserva outro, por 460. Ela aprovou? Não. Aprovação vale para <strong>aquela</strong> ação, com <strong>aqueles</strong> valores.</p>
+      <p>O jeito de garantir: calcule uma <strong>assinatura</strong> dos dados mostrados. Na hora de executar, calcule de novo. Mudou um centavo? A aprovação não serve.</p>
+      <h3>Onde pôr a pessoa</h3>
+      <p>Peça aprovação onde o efeito é <strong>irreversível, caro ou para fora</strong>: pagar, apagar, enviar, publicar. O resto segue, com registro e jeito de desfazer.</p>
+      <p>E mostre a <strong>consequência</strong>, não o código: “Pagar R$ 180 ao Hostel do Alto, sem reembolso”. Quem lê <code>executar(tool_3)</code> clica sim por cansaço.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Amarre a aprovação: ela vale para a ação <strong>exata</strong>, até o prazo, e <strong>uma vez só</strong>.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import hashlib, json
+
+aprovacoes = {}
+
+def resumo_da_acao(acao):
+    return hashlib.sha256(json.dumps(acao, sort_keys=True).encode()).hexdigest()
+
+def aprovar(acao, agora, minutos=10):
+    aprovacoes[resumo_da_acao(acao)] = agora + minutos
+
+def executar(acao, agora):
+    validade = aprovacoes.pop(resumo_da_acao(acao), None)  # pop: usou, gastou
+    if validade is None:
+        return &quot;recusada: ninguém aprovou esta ação&quot;
+    if agora &gt; validade:
+        return &quot;recusada: aprovação vencida&quot;
+    return f&quot;pago: {acao[&#x27;valor&#x27;]}&quot;
+
+mostrada = {&quot;nome&quot;: &quot;pagar&quot;, &quot;para&quot;: &quot;Hostel do Alto&quot;, &quot;valor&quot;: 180}
+aprovar(mostrada, agora=100)
+print(executar({**mostrada, &quot;valor&quot;: 460}, agora=101))
+print(executar(mostrada, agora=102))
+print(executar(mostrada, agora=103))</code></pre>
+      <p class="conclusao">Trocaram o valor: recusada. Repetiram: recusada. Repare que nada disso depende de o modelo ser bonzinho.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>O sim vale para a ação <strong>exata</strong>, com prazo e uma vez só. Peça no irreversível, caro ou para fora, mostrando a <strong>consequência</strong>.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m08-4">Jogar “O sim amarrado”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The yes that is tied down</summary>
+      <p>The person approves “book the hostel for 180”. Between the yes and the execution the agent reconsiders and books another, for 460. Did they approve it? No. An approval covers <strong>that</strong> action with <strong>those</strong> values.</p>
+      <p>How to guarantee it: compute a <strong>fingerprint</strong> of the data shown. When executing, compute it again. One cent changed? The approval does not count.</p>
+      <p>Ask for approval where the effect is <strong>irreversible, costly or outward-facing</strong>: pay, delete, send, publish. The rest goes ahead, with a log and a way to undo.</p>
+      <p>And show the <strong>consequence</strong>, not the code: “Pay 180 to Hostel do Alto, non-refundable”. Someone reading <code>execute(tool_3)</code> clicks yes out of tiredness.</p>
+    <p>A yes covers the <strong>exact</strong> action, with a deadline and only once. Ask for the irreversible, costly or outward-facing, showing the <strong>consequence</strong>.</p>
+    <p><a href="../../?lang=en#/licao/m08-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../erro-composto-em-agentes-de-ia/">Por que agentes de IA falham: o erro composto</a></li><li>Depois: <a href="../multiagentes-checkpoint-rastro/">Vários agentes de IA, retomada e rastro de execução</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

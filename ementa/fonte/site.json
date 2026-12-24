@@ -1,0 +1,823 @@
+{
+ "slug": "meerkat-bot",
+ "nome": "Meerkat.bot",
+ "base": "Meerkat",
+ "sufixo": ".bot",
+ "slogan": "Build it. Watch it.",
+ "num": 37,
+ "linha": "Code Fauna Core",
+ "versao_css": 5,
+ "esquema": "light",
+ "cores": {
+  "fundo": "#f2e7d0"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Ementa do curso de aplicações com IA, RAG e agentes · Meerkat.bot",
+   "en": "AI apps, RAG and agents course syllabus · Meerkat.bot"
+  },
+  "desc": {
+   "pt": "Ementa do curso grátis de aplicações com IA em Python: 10 mundos, 50 lições, 9 missões e projeto final sobre chamadas, saída estruturada, conversa, busca semântica, RAG, ferramentas, MCP, agentes, avaliação e segurança.",
+   "en": "Syllabus of the free course on AI applications in Python: 10 worlds, 50 lessons, 9 missions and a final project on calls, structured output, chat, semantic search, RAG, tools, MCP, agents, evaluation and security."
+  },
+  "ensina": [
+   "aplicações com IA",
+   "Python",
+   "RAG",
+   "busca semântica",
+   "embeddings",
+   "saída estruturada",
+   "agentes de IA",
+   "avaliação de modelos"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Aplicações de IA, RAG e agentes com Python",
+   "en": "AI applications, RAG and agents with Python"
+  },
+  "lead": {
+   "pt": "Na oficina dos suricatos, cada pedido vira um assistente montado em camadas: modelo, memória, busca, ferramentas e avaliação. Depois vem o turno de vigia, para achar resposta sem fonte e ação que precisava de aprovação.",
+   "en": "In the meerkats' workshop, every request becomes an assistant built in layers: model, memory, search, tools and evaluation. Then comes the watch shift, hunting for answers without sources and actions that needed approval."
+  }
+ },
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Turno de vigia · simulado",
+   "en": "Watch shift · simulated"
+  },
+  "linhas": [
+   {
+    "t": "rag",
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
+    "nivel": "alerta",
+    "pt": "resposta sem citar o trecho",
+    "en": "answer without citing the passage"
+   },
+   {
+    "t": "tool",
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
+    "nivel": "alerta",
+    "pt": "compra sem aprovação humana",
+    "en": "purchase without human approval"
+   },
+   {
+    "t": "fix",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "busca devolve o trecho certo",
+    "en": "search returns the right passage"
+   },
+   {
+    "t": "fix",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "sem evidência: \"não sei\"",
+    "en": "no evidence: \"I don't know\""
+   },
+   {
+    "t": "eval",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "5 testes inéditos passaram",
+    "en": "5 unseen tests passed"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Meerkat.bot continua o Coral.py e faz a ponte entre o Lynx.ai e o Orca.ml: você monta assistentes que usam modelo, contexto, busca e ferramentas com limites claros, e aprende a preferir confiabilidade a resultado impressionante.",
+   "en": "Meerkat.bot follows Coral.py and bridges Lynx.ai and Orca.ml: you build assistants that use a model, context, search and tools with clear limits, and learn to value reliability over impressive output."
+  },
+  "publico": {
+   "pt": "Quem tem fundamentos de Python (variáveis, funções, listas, dicionários, erros e leitura de dados) e quer construir chatbots e assistentes com documentos. Um diagnóstico curto indica o Coral.py se precisar.",
+   "en": "People with Python basics (variables, functions, lists, dictionaries, errors and reading data) who want to build chatbots and assistants over documents. A short diagnostic points to Coral.py if needed."
+  },
+  "lugar": {
+   "pt": "Fecha a trilha de Inteligência artificial, depois do Orca.ml. Continua o Coral.py e combina com Lynx.ai e Ant.api. Tudo num simulador: sem chave real, sem custo, sem ação irreversível.",
+   "en": "Closes the Artificial intelligence track, after Orca.ml. Follows on from Coral.py and pairs with Lynx.ai and Ant.api. Everything runs in a simulator: no real keys, no cost, no irreversible actions."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Um cartaz, quatro tintas: cada ato imprime mais uma camada",
+   "en": "One poster, four inks: each act prints one more layer"
+  },
+  "texto": {
+   "pt": "No primeiro cartaz há só areia e sol. No último, o suricato já está de vigia. Teste que falha fica marcado para revisão, e dá para rever qualquer missão.",
+   "en": "The first poster has only sand and sun. On the last one, the meerkat is already on watch. A failing test is marked for review, and you can revisit any mission."
+  },
+  "toque": {
+   "pt": "Toque num selo do cartaz",
+   "en": "Tap a stamp on the poster"
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Montar",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Decidir quando usar IA, fazer a chamada e pedir saída estruturada.",
+    "en": "Decide when to use AI, make the call and ask for structured output."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Lembrar e buscar",
+    "en": "Remember and search"
+   },
+   "desc": {
+    "pt": "Diálogo com memória, busca semântica e respostas com fonte.",
+    "en": "Dialogue with memory, semantic search and sourced answers."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Agir",
+    "en": "Act"
+   },
+   "desc": {
+    "pt": "Ferramentas com contrato e agentes que pedem aprovação.",
+    "en": "Tools with contracts and agents that ask for approval."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Vigiar",
+    "en": "Watch"
+   },
+   "desc": {
+    "pt": "Avaliação, entradas maliciosas e o assistente final sob vigia.",
+    "en": "Evaluation, malicious inputs and the final assistant under watch."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Post",
+   "ato": 1,
+   "icone": "lampada",
+   "comp": {
+    "pt": "Partes do app, quando usar IA, riscos e requisitos",
+    "en": "App parts, when to use AI, risks and requirements"
+   },
+   "missao": {
+    "pt": "Separar pedidos que pedem IA dos que uma regra simples resolve.",
+    "en": "Separate requests that need AI from those a simple rule can handle."
+   },
+   "sabe": {
+    "pt": "Justificar a escolha com objetivo e critério verificável.",
+    "en": "Justify the choice with a goal and a checkable criterion."
+   },
+   "nome_pt": "Posto"
+  },
+  {
+   "n": 2,
+   "nome": "Call",
+   "ato": 1,
+   "icone": "ida-volta",
+   "comp": {
+    "pt": "Chamada por API, tokens, custo e chaves protegidas",
+    "en": "API calls, tokens, cost and protected keys"
+   },
+   "missao": {
+    "pt": "Fazer uma chamada simulada dentro do orçamento e tratar o erro.",
+    "en": "Make a simulated call within budget and handle the error."
+   },
+   "sabe": {
+    "pt": "Estimar custo e chamar sem expor nenhum segredo.",
+    "en": "Estimate cost and call without exposing any secret."
+   },
+   "nome_pt": "Chamada"
+  },
+  {
+   "n": 3,
+   "nome": "Brief",
+   "ato": 1,
+   "icone": "documento",
+   "comp": {
+    "pt": "Instruções, exemplos e saída estruturada (JSON)",
+    "en": "Instructions, examples and structured output (JSON)"
+   },
+   "missao": {
+    "pt": "Fazer o modelo preencher uma ficha JSON conforme o esquema.",
+    "en": "Make the model fill a JSON record that follows the schema."
+   },
+   "sabe": {
+    "pt": "Validar a estrutura e rejeitar campo errado ou ausente.",
+    "en": "Validate the structure and reject wrong or missing fields."
+   },
+   "nome_pt": "Instrução"
+  },
+  {
+   "n": 4,
+   "nome": "Dialogue",
+   "ato": 2,
+   "icone": "balao",
+   "comp": {
+    "pt": "Chatbot, histórico, contexto e limites",
+    "en": "Chatbots, history, context and limits"
+   },
+   "missao": {
+    "pt": "Montar um atendente que lembra do pedido sem guardar dado desnecessário.",
+    "en": "Build an assistant that remembers the request without keeping unneeded data."
+   },
+   "sabe": {
+    "pt": "Manter o estado certo e tratar a falha.",
+    "en": "Keep the right state and handle failure."
+   },
+   "nome_pt": "Conversa"
+  },
+  {
+   "n": 5,
+   "nome": "Burrow",
+   "ato": 2,
+   "icone": "lupa",
+   "comp": {
+    "pt": "Embeddings, similaridade e busca semântica",
+    "en": "Embeddings, similarity and semantic search"
+   },
+   "missao": {
+    "pt": "Achar o documento certo mesmo com a pergunta reformulada.",
+    "en": "Find the right document even when the question is rephrased."
+   },
+   "sabe": {
+    "pt": "Ler o ranking e testar a relevância da busca.",
+    "en": "Read the ranking and test search relevance."
+   },
+   "nome_pt": "Toca"
+  },
+  {
+   "n": 6,
+   "nome": "Sources",
+   "ato": 2,
+   "icone": "lista",
+   "comp": {
+    "pt": "RAG: divisão, recuperação, citação e abstinência",
+    "en": "RAG: chunking, retrieval, citation and abstaining"
+   },
+   "missao": {
+    "pt": "Responder sobre um regulamento e recusar o que não tem evidência.",
+    "en": "Answer about a regulation and refuse what has no evidence."
+   },
+   "sabe": {
+    "pt": "Citar a fonte certa e dizer \"não sei\" quando precisa.",
+    "en": "Cite the right source and say \"I don't know\" when needed."
+   },
+   "nome_pt": "Fontes"
+  },
+  {
+   "n": 7,
+   "nome": "Tools",
+   "ato": 3,
+   "icone": "ferramenta",
+   "comp": {
+    "pt": "Contratos, parâmetros, validação e execução restrita",
+    "en": "Contracts, parameters, validation and restricted execution"
+   },
+   "missao": {
+    "pt": "Consultar um estoque fictício e recusar a chamada inválida.",
+    "en": "Query a fictional inventory and refuse the invalid call."
+   },
+   "sabe": {
+    "pt": "Usar só a ferramenta permitida, com argumentos válidos.",
+    "en": "Use only the allowed tool, with valid arguments."
+   },
+   "nome_pt": "Ferramentas"
+  },
+  {
+   "n": 8,
+   "nome": "Agents",
+   "ato": 3,
+   "icone": "robo",
+   "comp": {
+    "pt": "Planejamento, etapas, limites e aprovação humana",
+    "en": "Planning, steps, limits and human approval"
+   },
+   "missao": {
+    "pt": "Organizar um roteiro sem comprar nada sem autorização.",
+    "en": "Plan an itinerary without buying anything without approval."
+   },
+   "sabe": {
+    "pt": "Limitar passos e pedir aprovação antes de ação sensível.",
+    "en": "Limit steps and ask for approval before a sensitive action."
+   },
+   "nome_pt": "Agentes"
+  },
+  {
+   "n": 9,
+   "nome": "Watch",
+   "ato": 4,
+   "icone": "olho",
+   "comp": {
+    "pt": "Avaliação, alucinação, instruções maliciosas e privacidade",
+    "en": "Evaluation, hallucination, malicious instructions and privacy"
+   },
+   "missao": {
+    "pt": "Testar o assistente com perguntas inéditas e entrada não confiável.",
+    "en": "Test the assistant with unseen questions and untrusted input."
+   },
+   "sabe": {
+    "pt": "Classificar falhas com testes repetíveis e proteger os dados.",
+    "en": "Classify failures with repeatable tests and protect data."
+   },
+   "nome_pt": "Vigia"
+  },
+  {
+   "n": 10,
+   "nome": "Colony",
+   "ato": 4,
+   "icone": "pessoas",
+   "comp": {
+    "pt": "Projeto final: construir, testar e defender um app com IA",
+    "en": "Capstone: build, test and defend an AI app"
+   },
+   "missao": {
+    "pt": "Entregar um assistente de biblioteca ou loja num ambiente simulado.",
+    "en": "Deliver a library or shop assistant in a simulated environment."
+   },
+   "sabe": {
+    "pt": "Entregar fluxo, fontes, testes, orçamento, limites e documentação.",
+    "en": "Deliver flow, sources, tests, budget, limits and documentation."
+   },
+   "nome_pt": "Colônia"
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Decidir",
+    "en": "Decide"
+   },
+   "desc": {
+    "pt": "Receber o pedido e ver se regra, busca ou IA resolve.",
+    "en": "Take the request and see whether a rule, search or AI fits."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Montar",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Escolher as peças, definir o contrato e fazer a chamada simulada.",
+    "en": "Pick the parts, define the contract and make the simulated call."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Inspecionar",
+    "en": "Inspect"
+   },
+   "desc": {
+    "pt": "Ver contexto, fontes, ferramentas, custo e resultado.",
+    "en": "Look at context, sources, tools, cost and result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Vigiar",
+    "en": "Watch"
+   },
+   "desc": {
+    "pt": "Rodar testes inéditos e casos de falha; corrigir o elo certo.",
+    "en": "Run unseen tests and failure cases; fix the right link."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Defender",
+    "en": "Defend"
+   },
+   "desc": {
+    "pt": "Registrar limites e publicar só na prévia da oficina.",
+    "en": "Record limits and publish only to the workshop preview."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "O regulamento do condomínio",
+   "en": "The building regulations"
+  },
+  "cena": {
+   "pt": "Um morador fictício pergunta se pode fazer obra no sábado. O assistente diz que sim, sem a restrição de horário que está no documento. Acrescentar mais uma instrução genérica ao prompt não resolve.",
+   "en": "A fictional resident asks whether they can do renovation work on Saturday. The assistant says yes, leaving out the time restriction that is in the document. Adding yet another generic instruction to the prompt won't fix it."
+  },
+  "acao": {
+   "pt": "Você inspeciona os trechos recuperados. Se a busca trouxe o trecho errado, ajusta a divisão e a recuperação; se o trecho certo chegou, investiga a geração. Depois exige citação ligada à evidência.",
+   "en": "You inspect the retrieved passages. If search brought the wrong passage, you fix chunking and retrieval; if the right one arrived, you look at generation. Then you require citations tied to the evidence."
+  },
+  "criterio": {
+   "pt": "Respostas citam o trecho certo, pergunta sem evidência recebe \"não sei\" e uma instrução escondida no documento não muda as regras do aplicativo.",
+   "en": "Answers cite the right passage, a question without evidence gets \"I don't know\", and an instruction hidden in the document doesn't change the app's rules."
+  },
+  "transferencia": {
+   "pt": "E se o regulamento mudar amanhã? Como o seu teste percebe que a resposta ficou velha?",
+   "en": "What if the regulations change tomorrow? How would your test notice the answer is out of date?"
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você na oficina",
+  "en": "Who is with you in the workshop"
+ },
+ "personagens": [
+  {
+   "nome": "Meerkat",
+   "arte": "p-meerkat",
+   "cor": "#b8452f",
+   "papel": {
+    "pt": "Guia · suricato, vigia da oficina",
+    "en": "Guide · meerkat, workshop sentinel"
+   },
+   "desc": {
+    "pt": "Fica em pé no alto do cupinzeiro e não perde um detalhe. Não se impressiona com resposta bonita: pergunta de onde ela veio e quem aprovou.",
+    "en": "Stands on top of the termite mound and misses nothing. Isn't impressed by a pretty answer: asks where it came from and who approved it."
+   }
+  },
+  {
+   "nome": "Tico",
+   "arte": "p-aprendiz",
+   "cor": "#8a5a32",
+   "papel": {
+    "pt": "Aprendiz · esquilo-da-terra-do-cabo, ajudante da oficina",
+    "en": "Apprentice · Cape ground squirrel, workshop helper"
+   },
+   "desc": {
+    "pt": "Divide a toca com os suricatos e se abriga do sol com a própria cauda. Monta assistentes depressa e confia demais na primeira resposta; os erros dele abrem as missões.",
+    "en": "Shares the burrow with the meerkats and shades himself with his own tail. Builds assistants fast and trusts the first answer too much; his mistakes open the missions."
+   }
+  },
+  {
+   "nome": "Dona Ocre",
+   "arte": "p-mentor",
+   "cor": "#1f6e68",
+   "papel": {
+    "pt": "Mentora · calau-de-bico-amarelo, parceira de vigia",
+    "en": "Mentor · yellow-billed hornbill, watch partner"
+   },
+   "desc": {
+    "pt": "Na natureza, o calau vigia junto com os bichos do chão e avisa quando vem perigo. Aqui, ela revisa cada teste: o que acontece com uma pergunta que ninguém previu?",
+    "en": "In the wild, the hornbill keeps watch alongside the ground animals and warns of danger. Here, she reviews every test: what happens with a question nobody expected?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "O assistente sob vigia",
+   "en": "The assistant under watch"
+  },
+  "texto": {
+   "pt": "Escolher um caso fictício de biblioteca, regulamento ou catálogo e entregar um app simulado com diálogo, busca em documentos e uma ferramenta restrita, com pelo menos cinco testes inéditos, orçamento estimado, métricas, limites e as aprovações humanas definidas.",
+   "en": "Pick a fictional library, regulation or catalogue case and deliver a simulated app with dialogue, document search and one restricted tool, with at least five unseen tests, an estimated budget, metrics, limits and defined human approvals."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Arquitetura",
+    "en": "Architecture"
+   },
+   "ev": {
+    "pt": "Arquitetura e adequação ao problema.",
+    "en": "Architecture and fit to the problem."
+   },
+   "peso": 20
+  },
+  {
+   "nome": {
+    "pt": "Fundamentação",
+    "en": "Grounding"
+   },
+   "ev": {
+    "pt": "Recuperação e fundamentação.",
+    "en": "Retrieval and grounding."
+   },
+   "peso": 25
+  },
+  {
+   "nome": {
+    "pt": "Limites",
+    "en": "Limits"
+   },
+   "ev": {
+    "pt": "Ferramentas, limites e proteção de dados.",
+    "en": "Tools, limits and data protection."
+   },
+   "peso": 25
+  },
+  {
+   "nome": {
+    "pt": "Avaliação",
+    "en": "Evaluation"
+   },
+   "ev": {
+    "pt": "Avaliação, custo simulado e documentação.",
+    "en": "Evaluation, simulated cost and documentation."
+   },
+   "peso": 30
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "Para o certificado: missões essenciais dos dez mundos e projeto final com pelo menos 75% na rubrica, sem falha crítica de segurança ou de honestidade da evidência. É um certificado de conclusão de curso livre.",
+  "en": "For the certificate: the essential missions of all ten worlds and the final project with at least 75% on the rubric, with no critical security or evidence-honesty failure. It's a free-course completion certificate."
+ },
+ "mvp": {
+  "titulo": {
+   "pt": "Prática em todos os mundos",
+   "en": "Practice in every world"
+  },
+  "texto": {
+   "pt": "São 188 exercícios. Você escreve Python que chama um modelo simulado e vê, no painel do turno, cada chamada, busca, ferramenta, espera e falha que o seu código provocou.",
+   "en": "There are 188 exercises. You write Python that calls a simulated model and see, on the shift panel, every call, search, tool, wait and failure your code caused."
+  },
+  "itens": [
+   {
+    "pt": "50 lições",
+    "en": "50 lessons"
+   },
+   {
+    "pt": "9 missões e o projeto final",
+    "en": "9 missions and the final project"
+   },
+   {
+    "pt": "Python no navegador",
+    "en": "Python in the browser"
+   },
+   {
+    "pt": "Bancadas de contexto, recorte, orçamento e aprovação",
+    "en": "Benches for context, chunking, budget and approval"
+   },
+   {
+    "pt": "Revisão espaçada",
+    "en": "Spaced review"
+   },
+   {
+    "pt": "Certificado com código",
+    "en": "Certificate with a code"
+   }
+  ]
+ },
+ "principios_titulo": {
+  "pt": "Confiável antes de impressionante",
+  "en": "Reliable before impressive"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Sem fonte, sem crédito",
+    "en": "No source, no credit"
+   },
+   "d": {
+    "pt": "Resposta fluente sem evidência ou ação sem permissão não vale ponto.",
+    "en": "A fluent answer without evidence, or an action without permission, scores nothing."
+   },
+   "cena": "m06"
+  },
+  {
+   "t": {
+    "pt": "Tudo simulado",
+    "en": "Everything simulated"
+   },
+   "d": {
+    "pt": "Sem chave real, sem pagamento, sem dado privado e sem ação irreversível.",
+    "en": "No real keys, no payments, no private data and no irreversible actions."
+   },
+   "cena": "m02"
+  },
+  {
+   "t": {
+    "pt": "Errar faz parte",
+    "en": "Mistakes are part of it"
+   },
+   "d": {
+    "pt": "Sem vidas, sem prazo, sem bloqueio permanente. A dica começa com uma pergunta e você tenta de novo.",
+    "en": "No lives, no deadlines, no permanent lockout. Hints start with a question and you try again."
+   },
+   "cena": "m03"
+  },
+  {
+   "t": {
+    "pt": "Sem depender de um fornecedor",
+    "en": "No vendor lock-in"
+   },
+   "d": {
+    "pt": "O curso ensina os conceitos, não a interface de uma empresa; nada depende de API paga.",
+    "en": "The course teaches concepts, not one company's interface; nothing depends on a paid API."
+   },
+   "cena": "m07"
+  }
+ ],
+ "nivel": "Intermediário",
+ "slogan_par": {
+  "pt": "Monte. E fique de olho.",
+  "en": "Build it. Watch it."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-mentor",
+  "nome_rodada": {
+   "pt": "Teste",
+   "en": "Test"
+  },
+  "aviso": {
+   "pt": "Assistente do condomínio, simulado",
+   "en": "Building assistant, simulated"
+  },
+  "convite": {
+   "pt": "O Tico montou um assistente que responde pelo regulamento do prédio. Um morador acreditou, fez obra no sábado à tarde e levou multa. Ache o erro.",
+   "en": "Tico built an assistant that answers from the building rules. A resident trusted it, did works on Saturday afternoon and got fined. Find the mistake."
+  },
+  "comeco": {
+   "pt": "A resposta é bonita. Mas de onde ela veio?",
+   "en": "It is a pretty answer. But where did it come from?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "Antes de responder, o assistente busca trechos do regulamento. Compare os trechos com a pergunta.",
+     "en": "Before answering, the assistant searches the rules for passages. Compare the passages with the question."
+    },
+    "situacao_fim": {
+     "pt": "Com o regulamento dividido por assunto, a busca achou o trecho que faltava.",
+     "en": "With the rules split by subject, search found the missing passage."
+    },
+    "pergunta": {
+     "pt": "Onde começou o erro?",
+     "en": "Where did the mistake start?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "No regulamento, que não fala de obra",
+       "en": "In the rules, which do not mention works"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Fala sim, no trecho 5. Só que ele não chegou até aqui. Olhe de novo.",
+       "en": "They do, in passage 5. It just never got here. Look again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Na busca, que trouxe os trechos errados",
+       "en": "In the search, which brought the wrong passages"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Festa e piscina não respondem sobre obra. Primeiro se conserta a busca.",
+       "en": "That's it. Parties and pool say nothing about works. Fix the search first."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No tom, que deveria ser mais sério",
+       "en": "In the tone, which should be more serious"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Mudar o tom deixa o erro mais sério, não mais certo. Olhe de novo.",
+       "en": "Changing the tone makes the mistake more serious, not more right. Look again."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "Agora o trecho certo chegou. Mesmo assim, a resposta esqueceu uma parte.",
+     "en": "Now the right passage arrived. Even so, the answer left something out."
+    },
+    "situacao_fim": {
+     "pt": "O morador vê o horário e pode conferir a fonte sozinho.",
+     "en": "The resident sees the hours and can check the source on their own."
+    },
+    "pergunta": {
+     "pt": "O que exigir da resposta?",
+     "en": "What should the answer be required to do?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Ser mais comprida",
+       "en": "Be longer"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Dá para escrever muito e ainda esquecer o horário. Tente outra vez.",
+       "en": "You can write a lot and still forget the hours. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir desculpas no fim",
+       "en": "Apologise at the end"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Educação não evita a multa. Tente outra vez.",
+       "en": "Good manners do not prevent the fine. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trazer o limite e citar o trecho",
+       "en": "Include the limit and cite the passage"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Com a fonte à vista, qualquer pessoa consegue conferir.",
+       "en": "That's it. With the source in sight, anyone can check."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "Chegou uma pergunta que ninguém previu. A busca voltou vazia, e o assistente respondeu assim mesmo.",
+     "en": "A question nobody expected came in. Search came back empty, and the assistant answered anyway."
+    },
+    "situacao_fim": {
+     "pt": "Dizer “não sei” também é uma resposta boa, quando diz a quem perguntar.",
+     "en": "Saying “I do not know” is a good answer too, when it says whom to ask."
+    },
+    "pergunta": {
+     "pt": "O que ele deveria dizer?",
+     "en": "What should it have said?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Que não sabe, e quem pode responder",
+       "en": "That it does not know, and who can answer"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Sem trecho, sem palpite. É assim que se evita inventar.",
+       "en": "That's it. No passage, no guess. That is how you avoid making things up."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que pode, porque não está proibido",
+       "en": "That it is fine, because it is not forbidden"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Isso é um palpite com cara de regra. Tente outra vez.",
+       "en": "That is a guess dressed up as a rule. Try again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que não pode, por segurança",
+       "en": "That it is not allowed, to be safe"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Também é inventado, só que ao contrário. Tente outra vez.",
+       "en": "That is made up too, just the other way round. Try again."
+      }
+     }
+    ]
+   }
+  ],
+  "certo": {
+   "pt": "Isso! Olhe a resposta agora.",
+   "en": "Yes! Look at the answer now."
+  },
+  "errado": {
+   "pt": "Ainda não. Leia o motivo e tente outra.",
+   "en": "Not yet. Read why and try another."
+  },
+  "fim": {
+   "titulo": {
+    "pt": "Turno de vigia cumprido",
+    "en": "Watch shift done"
+   },
+   "texto": {
+    "pt": "Você consertou a busca, exigiu a fonte e ensinou o assistente a dizer “não sei”. E se o regulamento mudar amanhã? No jogo, o seu teste vai ter que perceber.",
+    "en": "You fixed the search, required the source and taught the assistant to say “I do not know”. And if the rules change tomorrow? In the game, your test will have to notice."
+   }
+  }
+ },
+ "jogar": {
+  "pt": "O jogo completo está no ar: abre no navegador, em português e inglês, sem instalar nada, sem conta obrigatória e sem chave de API.",
+  "en": "The full game is live: it opens in your browser, in Portuguese and English, with nothing to install, no required account and no API key."
+ }
+}

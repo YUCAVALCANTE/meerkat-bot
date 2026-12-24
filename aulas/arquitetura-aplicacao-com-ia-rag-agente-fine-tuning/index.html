@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>RAG, agente ou fine-tuning? Como escolher a arquitetura · Meerkat.bot</title>
+<meta name="description" content="Escolha a arquitetura de uma aplicação com IA por exigências e números, e registre a decisão. Aula prática grátis.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="RAG, agente ou fine-tuning? Como escolher a arquitetura · Meerkat.bot">
+<meta property="og:description" content="Escolha a arquitetura de uma aplicação com IA por exigências e números, e registre a decisão. Aula prática grátis.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"RAG, agente ou fine-tuning? Como escolher a arquitetura","description":"Escolha a arquitetura de uma aplicação com IA por exigências e números, e registre a decisão. Aula prática grátis.","url":"https://yucavalcante.com/meerkat-bot/aulas/arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["A escolha que se defende"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"RAG, agente ou fine-tuning? Como escolher a arquitetura","item":"https://yucavalcante.com/meerkat-bot/aulas/arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m10-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 10</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 10 · A colônia inteira de pé</p>
+      <h1>RAG, agente ou fine-tuning? Como escolher a arquitetura</h1>
+      <p class="lead">Escolha a arquitetura de uma aplicação com IA por exigências e números, e registre a decisão. Aula prática grátis.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m10.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Exigência primeiro, desejo depois</h3>
+      <p>Uma arquitetura não é “boa”. Ela <strong>cumpre ou não</strong> as exigências: qualidade mínima, espera máxima, custo máximo, dado que não pode sair. Primeiro corte as que não cumprem. Depois, entre as que sobram, fique com a <strong>mais simples</strong>.</p>
+      <p>Somar tudo numa nota única engana: um 10 em custo não compensa um 3 em segurança.</p>
+      <h3>Registre o porquê</h3>
+      <p>Seis meses depois ninguém lembra por que não usamos agente. Aí alguém troca, e a gente descobre o porquê de novo.</p>
+      <p>Escreva um <strong>registro de decisão</strong>: o contexto, as opções com números, a escolha, e o que faria você mudar de ideia. Uma página basta.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva a escolha: filtre as opções que cumprem <strong>todas</strong> as exigências e, entre elas, pegue a de menos peças. Se nenhuma cumpre, devolva <code>None</code>.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>opcoes = [
+    {&quot;nome&quot;: &quot;uma chamada&quot;, &quot;qualidade&quot;: 0.71, &quot;espera&quot;: 1.4, &quot;custo&quot;: 40, &quot;pecas&quot;: 1},
+    {&quot;nome&quot;: &quot;RAG&quot;, &quot;qualidade&quot;: 0.90, &quot;espera&quot;: 2.1, &quot;custo&quot;: 95, &quot;pecas&quot;: 3},
+    {&quot;nome&quot;: &quot;RAG + reordenador&quot;, &quot;qualidade&quot;: 0.92, &quot;espera&quot;: 2.9, &quot;custo&quot;: 130, &quot;pecas&quot;: 4},
+    {&quot;nome&quot;: &quot;agente&quot;, &quot;qualidade&quot;: 0.93, &quot;espera&quot;: 11.0, &quot;custo&quot;: 610, &quot;pecas&quot;: 6},
+]
+
+def escolher(opcoes, qualidade, espera, custo):
+    servem = [o for o in opcoes if o[&quot;qualidade&quot;] &gt;= qualidade and o[&quot;espera&quot;] &lt;= espera and o[&quot;custo&quot;] &lt;= custo]
+    if not servem:
+        return None
+    return min(servem, key=lambda o: o[&quot;pecas&quot;])[&quot;nome&quot;]
+
+print(escolher(opcoes, qualidade=0.88, espera=4, custo=200))
+print(escolher(opcoes, qualidade=0.91, espera=4, custo=200))
+print(escolher(opcoes, qualidade=0.97, espera=4, custo=200))</code></pre>
+      <p class="conclusao">“Nenhuma serve” é uma resposta valiosa: mostra qual exigência negociar <strong>antes</strong> de gastar três meses.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p><strong>Exigência corta, simplicidade desempata.</strong> Registre opções com números, a escolha e o que faria mudar de ideia.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m10-1">Jogar “A escolha que se defende”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The choice you can defend</summary>
+      <p>An architecture is not “good”. It <strong>meets or fails</strong> the requirements: minimum quality, maximum wait, maximum cost, data that may not leave. First drop those that fail. Then, among the rest, take the <strong>simplest</strong>.</p>
+      <p>Adding it all into a single score misleads: a 10 in cost does not make up for a 3 in safety.</p>
+      <p>Six months later nobody remembers why we did not use an agent. Then someone switches, and we find out why all over again.</p>
+      <p>Write a <strong>decision record</strong>: the context, the options with numbers, the choice, and what would change your mind. One page is enough.</p>
+    <p><strong>Requirements cut, simplicity breaks the tie.</strong> Record options with numbers, the choice and what would change your mind.</p>
+    <p><a href="../../?lang=en#/licao/m10-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../significancia-estatistica-evals-bootstrap/">Sua IA melhorou mesmo? Bootstrap para comparar versões</a></li><li>Depois: <a href="../custo-por-conversa-resolvida-cascata-modelos/">Custo por conversa resolvida e cascata de modelos</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

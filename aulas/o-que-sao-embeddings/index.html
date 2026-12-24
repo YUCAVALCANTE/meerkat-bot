@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>O que são embeddings e para que servem · Meerkat.bot</title>
+<meta name="description" content="Busca por sentido explicada com Python: como textos viram vetores e por que sempre existe um resultado mais próximo.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-sao-embeddings/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-sao-embeddings/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="O que são embeddings e para que servem · Meerkat.bot">
+<meta property="og:description" content="Busca por sentido explicada com Python: como textos viram vetores e por que sempre existe um resultado mais próximo.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/o-que-sao-embeddings/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"O que são embeddings e para que servem","description":"Busca por sentido explicada com Python: como textos viram vetores e por que sempre existe um resultado mais próximo.","url":"https://yucavalcante.com/meerkat-bot/aulas/o-que-sao-embeddings/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Embedding"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"O que são embeddings e para que servem","item":"https://yucavalcante.com/meerkat-bot/aulas/o-que-sao-embeddings/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m05-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 05 · A toca dos sentidos parecidos</p>
+      <h1>O que são embeddings e para que servem</h1>
+      <p class="lead">Busca por sentido explicada com Python: como textos viram vetores e por que sempre existe um resultado mais próximo.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m05.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Um endereço para cada texto</h3>
+      <p>Um modelo de <strong>embedding</strong> transforma um texto em uma lista de números, um <strong>vetor</strong>. Textos de sentido parecido ganham vetores que apontam para o mesmo lado, mesmo sem palavras em comum.</p>
+      <p>Os números sozinhos não dizem nada. Só servem para <strong>comparar</strong>. E só com vetores do <strong>mesmo modelo</strong>: misturar dois modelos é comparar um CEP com um telefone.</p>
+      <h3>Aqui dá para espiar dentro</h3>
+      <p>Nos modelos reais são centenas ou milhares de dimensões, e nenhuma tem nome. Na nossa oficina, cada dimensão é um assunto (barulho, piscina, animal...), para você entender a mecânica. A conta é a mesma.</p>
+      <p>Parecido <strong>não</strong> quer dizer verdadeiro, nem atual, nem permitido. “Pode obra no sábado” e “não pode obra no sábado” são vizinhos de porta.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Embedding</dt><dd>Vetor que representa o sentido de um texto, aprendido por um modelo a partir de muitos textos.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Ache o documento mais próximo de cada pergunta. O índice guarda o vetor de cada documento; a pergunta passa pelo <strong>mesmo</strong> <code>embed</code>.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine
+
+indice = {id: embed(texto) for id, texto in docs.items()}
+
+def buscar(pergunta):
+    q = embed(pergunta)
+    return max(indice, key=lambda id: cosine(q, indice[id]))
+
+for p in [&quot;meu cachorro pode subir comigo?&quot;, &quot;dá para nadar à noite?&quot;, &quot;posso usar a furadeira no sábado?&quot;]:
+    print(buscar(p), &quot;&lt;-&quot;, p)</code></pre>
+      <p class="conclusao">“Cachorro” achou “animais de estimação”, e “nadar” achou “piscina”, sem nenhuma palavra igual. Uma busca por texto comum voltaria vazia.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Embedding é o endereço do sentido. Serve para <strong>comparar</strong>, só com vetores do mesmo modelo, e <strong>sempre</strong> existe um mais próximo, até quando nada serve.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m05-1">Jogar “Sentido em números”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Meaning in numbers</summary>
+      <p>An <strong>embedding</strong> model turns a text into a list of numbers, a <strong>vector</strong>. Texts with similar meaning get vectors that point the same way, even with no words in common.</p>
+      <p>The numbers alone say nothing. They are only good for <strong>comparing</strong>. And only with vectors from the <strong>same model</strong>: mixing two models is comparing a postcode with a phone number.</p>
+      <p>Real models have hundreds or thousands of dimensions, none with a name. In our workshop each dimension is a topic (noise, pool, pets...), so you can see the mechanics. The maths is the same.</p>
+      <p>Similar does <strong>not</strong> mean true, or current, or allowed. “Works allowed on Saturday” and “works not allowed on Saturday” are next-door neighbours.</p>
+    <p>An embedding is an address for meaning. It is for <strong>comparing</strong>, only with vectors from the same model, and there is <strong>always</strong> a closest one, even when nothing fits.</p>
+    <p><a href="../../?lang=en#/licao/m05-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../chatbot-quando-transferir-para-humano/">Quando o chatbot deve passar para um atendente humano</a></li><li>Depois: <a href="../similaridade-de-cosseno-python/">Similaridade de cosseno em Python, à mão</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

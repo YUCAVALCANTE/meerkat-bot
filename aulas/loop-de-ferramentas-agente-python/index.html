@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>O laço de ferramentas de um assistente de IA em Python · Meerkat.bot</title>
+<meta name="description" content="Chamadas em paralelo, ids, máximo de voltas e recuperação de erro no loop de tool use. Código completo para praticar.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/loop-de-ferramentas-agente-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/loop-de-ferramentas-agente-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="O laço de ferramentas de um assistente de IA em Python · Meerkat.bot">
+<meta property="og:description" content="Chamadas em paralelo, ids, máximo de voltas e recuperação de erro no loop de tool use. Código completo para praticar.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/loop-de-ferramentas-agente-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"O laço de ferramentas de um assistente de IA em Python","description":"Chamadas em paralelo, ids, máximo de voltas e recuperação de erro no loop de tool use. Código completo para praticar.","url":"https://yucavalcante.com/meerkat-bot/aulas/loop-de-ferramentas-agente-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O laço das ferramentas"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"O laço de ferramentas de um assistente de IA em Python","item":"https://yucavalcante.com/meerkat-bot/aulas/loop-de-ferramentas-agente-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m07-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>O laço de ferramentas de um assistente de IA em Python</h1>
+      <p class="lead">Chamadas em paralelo, ids, máximo de voltas e recuperação de erro no loop de tool use. Código completo para praticar.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Enquanto ele pedir</h3>
+      <p>Uma pergunta pode precisar de várias consultas. O laço é sempre o mesmo: chama o modelo; se ele pediu ferramentas, executa <strong>todas</strong>, devolve <strong>todos</strong> os resultados e chama de novo; se não pediu, acabou.</p>
+      <p>Com um <strong>número máximo de voltas</strong>. Sem ele, um modelo confuso consulta para sempre, na sua conta.</p>
+      <h3>Pedidos em paralelo</h3>
+      <p>O modelo pode pedir três consultas na mesma resposta. Se elas não dependem uma da outra, rode ao mesmo tempo. Mas cada resultado volta com o <strong>seu</strong> id, e nenhum pode faltar: um pedido sem resultado dá erro 400.</p>
+      <p>Falhou uma das três? Devolva o erro <strong>dela</strong> e o resultado das outras duas.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva o laço completo: execute todos os pedidos de cada volta, devolva cada resultado com seu id e pare quando não houver pedido ou quando acabarem as voltas.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import log_tool
+
+def assistente(cliente, pergunta, max_voltas=4):
+    mensagens = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: pergunta}]
+    for _ in range(max_voltas):
+        r = cliente.create(model=&quot;mini&quot;, max_tokens=200, tools=FERRAMENTAS, messages=mensagens)
+        if r.stop_reason not in (&quot;end_turn&quot;, &quot;tool_use&quot;):
+            break  # cortada ou recusada: não é resposta
+        if not r.tool_calls:
+            return r.text
+        mensagens.append(r.message)
+        for pedido in r.tool_calls:
+            resultado = executar(pedido.name, pedido.input)
+            log_tool(pedido.name, pedido.input, json.dumps(resultado, ensure_ascii=False), ok=&quot;erro&quot; not in resultado)
+            mensagens.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: pedido.id, &quot;content&quot;: json.dumps(resultado, ensure_ascii=False)})
+    return &quot;Não consegui concluir. Vou passar para uma pessoa.&quot;
+
+print(assistente(cliente, &quot;Qual sai mais barato, T-40 ou T-60, e tem os dois?&quot;))</code></pre>
+      <p class="conclusao">Repare no erro do T-60 na primeira volta: ele leu a mensagem, corrigiu para T-65 sozinho e concluiu. É o erro que ensina, funcionando.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Laço: pediu, executa <strong>todas</strong>, devolve <strong>todas</strong> com o id certo, chama de novo. Sempre com máximo de voltas e saída para uma pessoa.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-4">Jogar “O laço das ferramentas”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The tool loop</summary>
+      <p>One question may need several lookups. The loop is always the same: call the model; if it asked for tools, run them <strong>all</strong>, return <strong>all</strong> the results and call again; if not, you are done.</p>
+      <p>With a <strong>maximum number of rounds</strong>. Without it, a confused model looks things up for ever, on your bill.</p>
+      <p>The model may ask for three lookups in one response. If they do not depend on each other, run them at the same time. But each result goes back with <strong>its own</strong> id, and none may be missing: a request with no result gives error 400.</p>
+      <p>One of the three failed? Return <strong>its</strong> error and the other two results.</p>
+    <p>The loop: it asks, run them <strong>all</strong>, return <strong>all</strong> with the right id, call again. Always with a maximum of rounds and an exit to a person.</p>
+    <p><a href="../../?lang=en#/licao/m07-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../validar-argumentos-de-ferramentas-llm/">Como validar argumentos de ferramentas chamadas por IA</a></li><li>Depois: <a href="../seguranca-ferramentas-ia-menor-privilegio-mcp/">Permissões, idempotência e MCP em ferramentas de IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

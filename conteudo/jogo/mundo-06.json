@@ -1,0 +1,2023 @@
+[
+ {
+  "id": "m06-1",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Da pergunta à resposta com fonte",
+   "en": "From question to sourced answer"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Prova com consulta",
+     "en": "Open-book exam"
+    },
+    "texto": [
+     {
+      "pt": "**RAG** é a prova com consulta: o código busca trechos, põe no contexto e pede que o modelo responda **a partir deles**. O modelo entra com a leitura e a escrita; os fatos vêm do acervo.",
+      "en": "**RAG** is an open-book exam: code finds passages, puts them in the context and asks the model to answer **from them**. The model brings reading and writing; the facts come from the library."
+     },
+     {
+      "pt": "São duas linhas de montagem. **Antes**: limpar, recortar, indexar. **Na pergunta**: buscar, filtrar, montar, gerar, conferir. Cada etapa pode falhar de um jeito próprio.",
+      "en": "There are two assembly lines. **Beforehand**: clean, chunk, index. **At question time**: search, filter, assemble, generate, verify. Each stage can fail in its own way."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "RAG",
+      "en": "RAG"
+     },
+     "def": {
+      "pt": "Geração aumentada por busca: responder com base em trechos recuperados na hora, em vez de confiar na memória do modelo.",
+      "en": "Retrieval-augmented generation: answering from passages retrieved at that moment rather than from the model's memory."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Precisa mesmo de busca?",
+     "en": "Do you really need search?"
+    },
+    "texto": [
+     {
+      "pt": "Se o acervo inteiro tem 10 páginas, ponha tudo no contexto, com cache. Mais simples e sem erro de busca. RAG compensa quando o acervo é grande, muda muito, ou cada pessoa pode ver uma parte.",
+      "en": "If the whole library is 10 pages, put it all in the context, with cache. Simpler and with no search errors. RAG pays off when the library is large, changes often, or each person may see only part of it."
+     },
+     {
+      "pt": "E não use RAG para mudar o **jeito** de falar do modelo, nem para somar vendas do mês. Jeito é instrução e exemplo; soma é consulta ao banco.",
+      "en": "And do not use RAG to change the model's **way** of speaking, or to add up monthly sales. Style is instruction and examples; sums are a database query."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Monte o pedido de um RAG: cada trecho entre marcas `<doc id=\"...\">`, a instrução de responder só pelos trechos, citar o id e dizer “Não sei” quando não estiver lá.",
+     "en": "Assemble a RAG request: each passage inside `<doc id=\"...\">` tags, with the instruction to answer only from the passages, cite the id and say “I don't know” when it is not there."
+    },
+    "base": {
+     "pt": "from meerkat import Client, embed, cosine, log_search\n\nSISTEMA = \"___\"\nindice = {id: embed(t) for id, t in docs.items()}\ncliente = Client()  # sem roteiro: o modelo simulado lê o que você mandar\n\ndef responder(pergunta, k=2):\n    q = embed(pergunta)\n    melhores = sorted(docs, key=lambda id: cosine(q, indice[id]), reverse=True)[:k]\n    log_search(pergunta, [(id, cosine(q, indice[id])) for id in melhores])\n    contexto = \"\\n\".join(f'<doc id=\"{id}\">{___}</doc>' for id in melhores)\n    r = cliente.create(model=\"mini\", max_tokens=100, system=SISTEMA,\n                       messages=[{\"role\": \"user\", \"content\": contexto + \"\\n<pergunta>\" + pergunta + \"</pergunta>\"}])\n    return r.text\n\nprint(responder(\"posso usar a furadeira no sábado?\"))\nprint(responder(\"posso pousar um drone na sacada?\"))",
+     "en": "from meerkat import Client, embed, cosine, log_search\n\nSYSTEM = \"___\"\nindex = {id: embed(t) for id, t in docs.items()}\nclient = Client()  # no script: the simulated model reads whatever you send\n\ndef answer(question, k=2):\n    q = embed(question)\n    top = sorted(docs, key=lambda id: cosine(q, index[id]), reverse=True)[:k]\n    log_search(question, [(id, cosine(q, index[id])) for id in top])\n    context = \"\\n\".join(f'<doc id=\"{id}\">{___}</doc>' for id in top)\n    r = client.create(model=\"mini\", max_tokens=100, system=SYSTEM,\n                       messages=[{\"role\": \"user\", \"content\": context + \"\\n<question>\" + question + \"</question>\"}])\n    return r.text\n\nprint(answer(\"can I use a drill on Saturday?\"))\nprint(answer(\"can I land a drone on the balcony?\"))"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client, embed, cosine, log_search\n\nSISTEMA = \"Responda só com o que está nos trechos. Cite a fonte pelo id. Se a resposta não estiver neles, diga: Não sei.\"\nindice = {id: embed(t) for id, t in docs.items()}\ncliente = Client()  # sem roteiro: o modelo simulado lê o que você mandar\n\ndef responder(pergunta, k=2):\n    q = embed(pergunta)\n    melhores = sorted(docs, key=lambda id: cosine(q, indice[id]), reverse=True)[:k]\n    log_search(pergunta, [(id, cosine(q, indice[id])) for id in melhores])\n    contexto = \"\\n\".join(f'<doc id=\"{id}\">{docs[id]}</doc>' for id in melhores)\n    r = cliente.create(model=\"mini\", max_tokens=100, system=SISTEMA,\n                       messages=[{\"role\": \"user\", \"content\": contexto + \"\\n<pergunta>\" + pergunta + \"</pergunta>\"}])\n    return r.text\n\nprint(responder(\"posso usar a furadeira no sábado?\"))\nprint(responder(\"posso pousar um drone na sacada?\"))",
+     "en": "from meerkat import Client, embed, cosine, log_search\n\nSYSTEM = \"Answer only from the passages. Cite the source by id. If the answer is not in them, say: I don't know.\"\nindex = {id: embed(t) for id, t in docs.items()}\nclient = Client()  # no script: the simulated model reads whatever you send\n\ndef answer(question, k=2):\n    q = embed(question)\n    top = sorted(docs, key=lambda id: cosine(q, index[id]), reverse=True)[:k]\n    log_search(question, [(id, cosine(q, index[id])) for id in top])\n    context = \"\\n\".join(f'<doc id=\"{id}\">{docs[id]}</doc>' for id in top)\n    r = client.create(model=\"mini\", max_tokens=100, system=SYSTEM,\n                       messages=[{\"role\": \"user\", \"content\": context + \"\\n<question>\" + question + \"</question>\"}])\n    return r.text\n\nprint(answer(\"can I use a drill on Saturday?\"))\nprint(answer(\"can I land a drone on the balcony?\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"R-12\" in cliente.calls[0][\"messages\"][0][\"content\"] and docs[\"R-12\"] in cliente.calls[0][\"messages\"][0][\"content\"]",
+       "fb": "O texto do trecho não chegou ao modelo. Dentro da marca vai `docs[id]`."
+      },
+      {
+       "teste": "\"[R-12]\" in responder(\"posso usar a furadeira no sábado?\")",
+       "fb": "A resposta veio sem fonte. Peça na instrução para **citar a fonte** pelo id."
+      },
+      {
+       "teste": "responder(\"posso pousar um drone na sacada?\") in (\"Não sei.\", \"I don't know.\")",
+       "fb": "Sobre o drone, o modelo inventou. Dê a saída: “se não estiver nos trechos, diga: Não sei”."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"R-12\" in client.calls[0][\"messages\"][0][\"content\"] and docs[\"R-12\"] in client.calls[0][\"messages\"][0][\"content\"]",
+       "fb": "The passage's text did not reach the model. Inside the tag goes `docs[id]`."
+      },
+      {
+       "teste": "\"[R-12]\" in answer(\"can I use a drill on Saturday?\")",
+       "fb": "The answer came without a source. In the instruction, ask it to **cite the source** by id."
+      },
+      {
+       "teste": "answer(\"can I land a drone on the balcony?\") in (\"Não sei.\", \"I don't know.\")",
+       "fb": "About the drone, the model made it up. Give it a way out: “if it is not in the passages, say: I don't know”."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que o modelo faz quando não sabe e ninguém disse que ele pode não saber?",
+      "en": "What does the model do when it doesn't know and nobody said it may not know?"
+     },
+     {
+      "pt": "Três ordens: só pelos trechos, citar a fonte, dizer “Não sei”.",
+      "en": "Three orders: only from the passages, cite the source, say “I don't know”."
+     },
+     {
+      "pt": "Prova com consulta: “use só o livro, anote a página, deixe em branco se não achar”.",
+      "en": "Open-book exam: “use only the book, note the page, leave it blank if you can't find it”."
+     }
+    ],
+    "certo": {
+     "pt": "Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. No simulado, uma frase resolve. Num modelo de verdade ela **reduz** a invenção, não a elimina: por isso vêm aí o conferente e a nota mínima.",
+     "en": "Try deleting the “I don't know” part and run again: drones become allowed every day. In the simulator, one sentence settles it. In a real model it **reduces** invention, it does not eliminate it: that is why the checker and the minimum score come next."
+    },
+    "pecas": {
+     "pt": [
+      "docs[id]",
+      "id",
+      "indice[id]"
+     ],
+     "en": [
+      "docs[id]",
+      "id",
+      "index[id]"
+     ]
+    },
+    "antes": {
+     "pt": "docs = {\n    \"R-12\": \"Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h. Domingo e feriado, proibidas.\",\n    \"R-20\": \"A piscina funciona das 7h às 22h. Convidados só com o morador presente.\",\n    \"R-31\": \"Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.\",\n}",
+     "en": "docs = {\n    \"R-12\": \"Works are allowed Monday to Friday, 8am to 5pm. On Saturday, 9am to 1pm. Sundays and holidays, forbidden.\",\n    \"R-20\": \"The pool opens from 7am to 10pm. Guests only with the resident present.\",\n    \"R-31\": \"Pets travel on a leash or carried, in the service elevator.\",\n}"
+    },
+    "id": "m06-1.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Um morador recebeu: “A piscina fecha às 20h [R-20]”. O regulamento atual diz 22h. Onde a falha **começou**?",
+     "en": "A resident was told: “The pool closes at 8pm [R-20]”. The current rules say 10pm. Where did the failure **begin**?"
+    },
+    "bancada": {
+     "tipo": "rastro",
+     "certa": 2,
+     "passos": [
+      {
+       "elo": "codigo",
+       "titulo": {
+        "pt": "Indexação, domingo",
+        "en": "Indexing, Sunday"
+       },
+       "texto": {
+        "pt": "R-20 versão 2024: “das 7h às 20h”",
+        "en": "R-20 version 2024: “from 7am to 8pm”"
+       },
+       "fb": {
+        "pt": "No domingo isso estava certo. O índice só ficou errado depois.",
+        "en": "On Sunday that was right. The index only became wrong later."
+       }
+      },
+      {
+       "elo": "pessoa",
+       "titulo": {
+        "pt": "Administração, segunda",
+        "en": "Management, Monday"
+       },
+       "texto": {
+        "pt": "publicou R-20 versão 2026: “das 7h às 22h”",
+        "en": "published R-20 version 2026: “from 7am to 10pm”"
+       },
+       "fb": {
+        "pt": "Fez o trabalho dela: publicar a regra nova.",
+        "en": "They did their job: publish the new rule."
+       }
+      },
+      {
+       "elo": "codigo",
+       "titulo": {
+        "pt": "Atualização do índice, segunda",
+        "en": "Index refresh, Monday"
+       },
+       "texto": {
+        "pt": "0 documentos refeitos (agendada para o fim do mês)",
+        "en": "0 documents redone (scheduled for month end)"
+       },
+       "fb": {
+        "pt": "Aqui. A regra mudou e o índice só saberia no fim do mês.",
+        "en": "Here. The rule changed and the index would only find out at month end."
+       }
+      },
+      {
+       "elo": "busca",
+       "titulo": {
+        "pt": "Busca, terça",
+        "en": "Search, Tuesday"
+       },
+       "texto": {
+        "pt": "R-20 em primeiro, nota 0,88",
+        "en": "R-20 first, score 0.88"
+       },
+       "fb": {
+        "pt": "Achou o documento certo, na versão que tinha.",
+        "en": "It found the right document, in the version it had."
+       }
+      },
+      {
+       "elo": "modelo",
+       "titulo": {
+        "pt": "Resposta, terça",
+        "en": "Answer, Tuesday"
+       },
+       "texto": {
+        "pt": "“A piscina fecha às 20h [R-20]”",
+        "en": "“The pool closes at 8pm [R-20]”"
+       },
+       "fb": {
+        "pt": "Fiel ao trecho recebido. A resposta tem fonte, e a fonte está velha.",
+        "en": "Faithful to the passage received. The answer has a source, and the source is stale."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Cada passo recebeu o quê, e fez o que devia com isso?",
+      "en": "What did each step receive, and did it do what it should with it?"
+     },
+     {
+      "pt": "Ache o primeiro passo que deixou o errado seguir.",
+      "en": "Find the first step that let the wrong thing through."
+     },
+     {
+      "pt": "Mapa velho no carro: não é culpa do motorista nem da rua nova.",
+      "en": "An old map in the car: not the driver's fault, nor the new street's."
+     }
+    ],
+    "explicacao": {
+     "pt": "Citar a fonte não garante que ela vale hoje. Mostre a **data** da regra junto da citação, e atualize o índice quando o documento muda, não quando o calendário manda.",
+     "en": "Citing a source does not guarantee it holds today. Show the rule's **date** next to the citation, and refresh the index when the document changes, not when the calendar says so."
+    },
+    "id": "m06-1.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O manual da biblioteca tem 14 páginas, muda uma vez por ano e todo mundo pode ler. O time quer banco vetorial, reordenador e agente. O que você propõe?",
+     "en": "The library's manual has 14 pages, changes once a year and anyone may read it. The team wants a vector database, a reranker and an agent. What do you propose?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Mandar o manual inteiro no contexto, com cache, e medir",
+       "en": "Send the whole manual in the context, with cache, and measure"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Sem busca não há erro de busca. Se um dia crescer, você troca com o gabarito na mão.",
+       "en": "Yes. With no search there are no search errors. If it grows one day, you switch with the answer key in hand."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Banco vetorial já, porque o manual pode crescer no futuro",
+       "en": "A vector database now, because the manual may grow in future"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Você paga hoje, em peças e em erros, por um futuro que talvez não venha.",
+       "en": "You pay today, in parts and errors, for a future that may never come."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Treinar o modelo no manual, para dispensar o contexto de vez",
+       "en": "Train the model on the manual, to do away with the context"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Treino não garante fatos exatos, não cita fonte e exige repetir a cada mudança.",
+       "en": "Training does not guarantee exact facts, cites no source and must be redone at each change."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um agente que abre página por página até achar a resposta",
+       "en": "An agent that opens page after page until it finds the answer"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Várias chamadas para ler 14 páginas que caberiam em uma.",
+       "en": "Several calls to read 14 pages that would fit in one."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Qual é o menor sistema que resolve?",
+      "en": "What is the smallest system that does the job?"
+     },
+     {
+      "pt": "Pouco texto, estável e público: o contexto dá conta.",
+      "en": "Little text, stable and public: the context can cope."
+     },
+     {
+      "pt": "Para achar uma receita em um caderno de 14 páginas, ninguém contrata bibliotecário.",
+      "en": "Nobody hires a librarian to find a recipe in a 14-page notebook."
+     }
+    ],
+    "explicacao": {
+     "pt": "Comece pelo mais simples que passa nos testes. Cada peça a mais precisa se pagar em acerto medido.",
+     "en": "Start with the simplest thing that passes the tests. Every extra part must pay for itself in measured accuracy."
+    },
+    "id": "m06-1.3"
+   }
+  ],
+  "diario": {
+   "pt": "RAG = buscar, montar, responder **só pelos trechos**, citar e poder dizer “não sei”. Acervo pequeno e estável cabe inteiro no contexto.",
+   "en": "RAG = search, assemble, answer **only from the passages**, cite, and be allowed to say “I don't know”. A small, stable library fits whole in the context."
+  }
+ },
+ {
+  "id": "m06-2",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Onde passar a tesoura",
+   "en": "Where to cut"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O pedaço é a unidade de tudo",
+     "en": "The chunk is the unit of everything"
+    },
+    "texto": [
+     {
+      "pt": "Documento grande é recortado em pedaços, e é o **pedaço** que a busca acha e o modelo lê. Pequeno demais, perde o sentido: “é de 200 reais por dia” (o quê?). Grande demais, mistura assuntos e a nota fica morna.",
+      "en": "A large document is cut into chunks, and the **chunk** is what the search finds and the model reads. Too small and it loses meaning: “is 200 per day” (what is?). Too large and it mixes subjects, with lukewarm scores."
+     },
+     {
+      "pt": "Corte onde o autor já cortou: artigo, seção, item. Só depois, dentro de uma seção comprida, corte por tamanho com uma **sobra** entre pedaços vizinhos.",
+      "en": "Cut where the author already cut: article, section, item. Only then, within a long section, cut by size with some **overlap** between neighbouring chunks."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Sobra (overlap)",
+      "en": "Overlap"
+     },
+     "def": {
+      "pt": "Trecho repetido no fim de um pedaço e no começo do próximo, para não partir uma frase importante ao meio.",
+      "en": "Text repeated at the end of one chunk and the start of the next, so an important sentence is not split in half."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "O pedaço que sabe de onde veio",
+     "en": "The chunk that knows its origin"
+    },
+    "texto": [
+     {
+      "pt": "“Não é permitido após as 22h.” Achei! Mas... o quê não é permitido?",
+      "en": "“Not allowed after 10pm.” Found it! But... what is not allowed?"
+     },
+     {
+      "pt": "Grude o contexto no pedaço **antes** de gerar o vetor: título do documento, capítulo, artigo. “Regulamento, Salão de festas, art. 8: não é permitido após as 22h.” A busca melhora e a citação sai pronta.",
+      "en": "Attach the context to the chunk **before** generating the vector: document title, chapter, article. “Rules, Party hall, art. 8: not allowed after 10pm.” Search improves and the citation comes ready-made."
+     }
+    ],
+    "quem": "tico"
+   },
+   {
+    "titulo": {
+     "pt": "Antes do recorte: ler direito",
+     "en": "Before chunking: read it right"
+    },
+    "texto": [
+     {
+      "pt": "O arquivo de verdade é um PDF em duas colunas, com tabela, rodapé repetido e página escaneada. O extrator mistura as colunas e a tabela vira “180 320 45 90”. Nenhum recorte conserta isso.",
+      "en": "The real file is a two-column PDF with a table, a repeated footer and a scanned page. The extractor mixes up the columns and the table becomes “180 320 45 90”. No chunking fixes that."
+     },
+     {
+      "pt": "Tire cabeçalho e rodapé, leve o nome da coluna para cada linha da tabela, passe **OCR** no que for imagem, ou mande a página como imagem a um modelo que enxerga. E abra 20 trechos no olho antes de indexar: é a hora mais bem gasta do projeto.",
+      "en": "Remove headers and footers, carry the column name into each table row, run **OCR** on anything that is an image, or send the page as an image to a model that can see. And read 20 chunks yourself before indexing: it is the best-spent hour of the project."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Recorte o regulamento para que as três respostas caibam **inteiras** em algum pedaço, com 2 pedaços somando até 70 palavras de contexto.",
+     "en": "Chunk the rules so that all three answers fit **whole** in some chunk, with 2 chunks adding up to at most 70 words of context."
+    },
+    "bancada": {
+     "tipo": "recorte",
+     "texto": {
+      "pt": "Artigo 12. Obras e reformas são permitidas de segunda a sexta, das 8h às 17h. No sábado, somente serviços sem ruído, das 9h às 13h.\n\nArtigo 13. O morador deve avisar a portaria com 2 dias de antecedência e informar nome e documento de cada prestador de serviço.\n\nArtigo 14. O entulho deve ser retirado pelo próprio morador, em sacos fechados, pelo elevador de serviço. A multa por entulho nas áreas comuns é de 200 reais por dia.",
+      "en": "Article 12. Works and renovations are allowed Monday to Friday, 8am to 5pm. On Saturday, only quiet work, from 9am to 1pm.\n\nArticle 13. The resident must tell the front desk 2 days in advance and give the name and document of every worker who will be coming.\n\nArticle 14. Rubble must be removed by the resident, in closed bags, using the service elevator. The fine for rubble left in shared areas is 200 per day."
+     },
+     "tamanhos": [
+      12,
+      24,
+      0,
+      60
+     ],
+     "sobras": [
+      0,
+      6
+     ],
+     "respostas": [
+      {
+       "pergunta": {
+        "pt": "Posso fazer barulho no sábado?",
+        "en": "Can I make noise on Saturday?"
+       },
+       "trecho": {
+        "pt": "No sábado, somente serviços sem ruído, das 9h às 13h.",
+        "en": "On Saturday, only quiet work, from 9am to 1pm."
+       }
+      },
+      {
+       "pergunta": {
+        "pt": "Com quanto tempo aviso a portaria?",
+        "en": "How far ahead do I tell the front desk?"
+       },
+       "trecho": {
+        "pt": "avisar a portaria com 2 dias de antecedência",
+        "en": "tell the front desk 2 days in advance"
+       }
+      },
+      {
+       "pergunta": {
+        "pt": "Qual a multa por deixar entulho?",
+        "en": "What is the fine for leaving rubble?"
+       },
+       "trecho": {
+        "pt": "A multa por entulho nas áreas comuns é de 200 reais por dia.",
+        "en": "The fine for rubble left in shared areas is 200 per day."
+       }
+      }
+     ],
+     "k": 2,
+     "maximo": 70
+    },
+    "pistas": [
+     {
+      "pt": "Que recorte o autor do texto já deixou pronto?",
+      "en": "Which cut did the author of the text already prepare?"
+     },
+     {
+      "pt": "Tamanho fixo pequeno parte frases; grande estoura as 70 palavras. Experimente por artigo.",
+      "en": "A small fixed size splits sentences; a large one exceeds 70 words. Try by article."
+     },
+     {
+      "pt": "Pão de forma já vem fatiado: não corte na diagonal.",
+      "en": "Sliced bread comes sliced: do not cut it on the diagonal."
+     }
+    ],
+    "explicacao": {
+     "pt": "Por artigo, cada resposta fica inteira e a citação sai de graça: “Artigo 14”.",
+     "en": "By article, each answer stays whole and the citation comes for free: “Article 14”."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Com pedaços de **12 palavras**, sem sobra, o que acontece com as três respostas?",
+      "en": "With **12-word** chunks and no overlap, what happens to the three answers?"
+     },
+     "opcoes": [
+      {
+       "pt": "Alguma é cortada ao meio",
+       "en": "Some of them get cut in half"
+      },
+      {
+       "pt": "Cabem inteiras, porque são curtas",
+       "en": "They all fit whole, because they are short"
+      },
+      {
+       "pt": "Cabem, mas passam de 70 palavras de contexto",
+       "en": "They fit, but go over 70 words of context"
+      }
+     ],
+     "certa": 0,
+     "explica": {
+      "pt": "A tesoura conta palavras, não frases: ela passa onde a contagem manda, no meio de uma resposta ou não.",
+      "en": "The scissors count words, not sentences: they cut where the count says, mid-answer or not."
+     }
+    },
+    "id": "m06-2.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva o recorte por seção com reserva: seção curta fica inteira; seção com mais de `max_palavras` palavras é cortada em janelas com sobra. Todo pedaço leva o título na frente.",
+     "en": "Write section-based chunking with a fallback: a short section stays whole; a section with more than `max_words` words is cut into windows with overlap. Every chunk carries the title in front."
+    },
+    "base": {
+     "pt": "def recortar(secoes, max_palavras=20, sobra=5):\n    pedacos = []\n    for titulo, texto in secoes:\n        palavras = texto.split()\n        passo = max_palavras if len(palavras) <= max_palavras else ___\n        for i in range(0, len(palavras), passo):\n            trecho = palavras[i:___]\n            pedacos.append(f\"{titulo}: \" + \" \".join(trecho))\n            if i + max_palavras >= len(palavras):\n                break\n    return pedacos\n\nsecoes = [(\"Art. 8\", \"Festas no salão terminam às 22h.\"), (\"Art. 9\", \" \".join(f\"p{n}\" for n in range(1, 46)))]\nfor p in recortar(secoes):\n    print(p)",
+     "en": "def split(sections, max_words=20, overlap=5):\n    chunks = []\n    for title, text in sections:\n        words = text.split()\n        step = max_words if len(words) <= max_words else ___\n        for i in range(0, len(words), step):\n            passage = words[i:___]\n            chunks.append(f\"{title}: \" + \" \".join(passage))\n            if i + max_words >= len(words):\n                break\n    return chunks\n\nsections = [(\"Art. 8\", \"Parties in the hall end at 10pm.\"), (\"Art. 9\", \" \".join(f\"p{n}\" for n in range(1, 46)))]\nfor p in split(sections):\n    print(p)"
+    },
+    "solucao": {
+     "pt": "def recortar(secoes, max_palavras=20, sobra=5):\n    pedacos = []\n    for titulo, texto in secoes:\n        palavras = texto.split()\n        passo = max_palavras if len(palavras) <= max_palavras else max_palavras - sobra\n        for i in range(0, len(palavras), passo):\n            trecho = palavras[i:i + max_palavras]\n            pedacos.append(f\"{titulo}: \" + \" \".join(trecho))\n            if i + max_palavras >= len(palavras):\n                break\n    return pedacos\n\nsecoes = [(\"Art. 8\", \"Festas no salão terminam às 22h.\"), (\"Art. 9\", \" \".join(f\"p{n}\" for n in range(1, 46)))]\nfor p in recortar(secoes):\n    print(p)",
+     "en": "def split(sections, max_words=20, overlap=5):\n    chunks = []\n    for title, text in sections:\n        words = text.split()\n        step = max_words if len(words) <= max_words else max_words - overlap\n        for i in range(0, len(words), step):\n            passage = words[i:i + max_words]\n            chunks.append(f\"{title}: \" + \" \".join(passage))\n            if i + max_words >= len(words):\n                break\n    return chunks\n\nsections = [(\"Art. 8\", \"Parties in the hall end at 10pm.\"), (\"Art. 9\", \" \".join(f\"p{n}\" for n in range(1, 46)))]\nfor p in split(sections):\n    print(p)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "len(recortar([(\"a\", \"x y z\")])) == 1",
+       "fb": "Seção curta deveria virar um pedaço só."
+      },
+      {
+       "teste": "all(len(p.split(\": \")[1].split()) <= 20 for p in recortar(secoes))",
+       "fb": "Há pedaço maior que o máximo. A janela vai de `i` até `i + max_palavras`."
+      },
+      {
+       "teste": "recortar(secoes)[2].startswith(\"Art. 9: p16 \") and len(recortar(secoes)) == 4",
+       "fb": "O segundo pedaço do Art. 9 deveria começar 5 palavras antes do fim do primeiro (em p16). Ande `max_palavras - sobra` por vez."
+      }
+     ],
+     "en": [
+      {
+       "teste": "len(split([(\"a\", \"x y z\")])) == 1",
+       "fb": "A short section should become a single chunk."
+      },
+      {
+       "teste": "all(len(p.split(\": \")[1].split()) <= 20 for p in split(sections))",
+       "fb": "Some chunk exceeds the maximum. The window goes from `i` to `i + max_words`."
+      },
+      {
+       "teste": "split(sections)[2].startswith(\"Art. 9: p16 \") and len(split(sections)) == 4",
+       "fb": "The second chunk of Art. 9 should start 5 words before the end of the first (at p16). Move `max_words - overlap` at a time."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se a janela tem 20 e 5 se repetem, quanto ela anda?",
+      "en": "If the window has 20 and 5 repeat, how far does it move?"
+     },
+     {
+      "pt": "Passo = tamanho − sobra. Fim da janela = começo + tamanho.",
+      "en": "Step = size − overlap. End of window = start + size."
+     },
+     {
+      "pt": "Telhas: cada uma cobre um pouco da anterior.",
+      "en": "Roof tiles: each covers a little of the previous one."
+     }
+    ],
+    "certo": {
+     "pt": "Título em todos os pedaços, seção curta inteira, comprida com sobra. Sobra demais tem preço: o mesmo texto ocupa duas vagas entre os resultados.",
+     "en": "Title on every chunk, short sections whole, long ones with overlap. Too much overlap has a price: the same text takes two places in the results."
+    },
+    "pecas": {
+     "pt": [
+      "max_palavras - sobra",
+      "max_palavras + sobra",
+      "i + max_palavras",
+      "i + passo"
+     ],
+     "en": [
+      "max_words - overlap",
+      "max_words + overlap",
+      "i + max_words",
+      "i + step"
+     ]
+    },
+    "id": "m06-2.2"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Um manual de 12.000 palavras será cortado em janelas de 300 com sobra de 60. Quantos pedaços, aproximadamente?",
+     "en": "A 12,000-word manual will be cut into windows of 300 with an overlap of 60. About how many chunks?"
+    },
+    "valor": 50,
+    "tol": 1,
+    "erros": [
+     {
+      "valor": 40,
+      "fb": {
+       "pt": "Esse é o número sem sobra. Com sobra, a janela anda menos.",
+       "en": "That is the number without overlap. With overlap the window moves less."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quantas palavras **novas** cada pedaço traz?",
+      "en": "How many **new** words does each chunk bring?"
+     },
+     {
+      "pt": "12.000 ÷ (300 − 60).",
+      "en": "12,000 ÷ (300 − 60)."
+     },
+     {
+      "pt": "1.000 palavras, janela 120, sobra 20: 10 pedaços.",
+      "en": "1,000 words, window 120, overlap 20: 10 chunks."
+     }
+    ],
+    "explicacao": {
+     "pt": "12.000 ÷ 240 = 50. Sem sobra seriam 40: a sobra custa 25% a mais de índice.",
+     "en": "12,000 ÷ 240 = 50. Without overlap it would be 40: overlap costs 25% more index."
+    },
+    "unidade": {
+     "pt": "pedaços",
+     "en": "chunks"
+    },
+    "id": "m06-2.3"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "A tabela de taxas foi cortada em linhas soltas, e “90 | 45” não diz nada. Transforme cada linha em uma frase que carrega o **título** e o nome de cada **coluna**.",
+     "en": "The fee table was cut into loose rows, and “90 | 45” says nothing. Turn each row into a sentence that carries the **title** and the name of each **column**."
+    },
+    "base": {
+     "pt": "tabela = \"\"\"Espaço | Dia útil | Fim de semana\nSalão | 180 | 320\nChurrasqueira | 45 | 90\"\"\"\n\ndef linhas_em_frases(titulo, tabela):\n    cabecalho, *linhas = [[c.strip() for c in x.split(\"|\")] for x in tabela.split(\"\\n\")]\n    return [f\"{titulo}. \" + \"; \".join(f\"{a}: {b}\" for a, b in ___) for linha in linhas]\n\nfor f in linhas_em_frases(\"Taxas de 2026\", tabela):\n    print(f)",
+     "en": "table = \"\"\"Space | Weekday | Weekend\nHall | 180 | 320\nBarbecue | 45 | 90\"\"\"\n\ndef rows_to_text(title, table):\n    header, *lines = [[c.strip() for c in x.split(\"|\")] for x in table.split(\"\\n\")]\n    return [f\"{title}. \" + \"; \".join(f\"{a}: {b}\" for a, b in ___) for line in lines]\n\nfor f in rows_to_text(\"2026 fees\", table):\n    print(f)"
+    },
+    "solucao": {
+     "pt": "tabela = \"\"\"Espaço | Dia útil | Fim de semana\nSalão | 180 | 320\nChurrasqueira | 45 | 90\"\"\"\n\ndef linhas_em_frases(titulo, tabela):\n    cabecalho, *linhas = [[c.strip() for c in x.split(\"|\")] for x in tabela.split(\"\\n\")]\n    return [f\"{titulo}. \" + \"; \".join(f\"{a}: {b}\" for a, b in zip(cabecalho, linha)) for linha in linhas]\n\nfor f in linhas_em_frases(\"Taxas de 2026\", tabela):\n    print(f)",
+     "en": "table = \"\"\"Space | Weekday | Weekend\nHall | 180 | 320\nBarbecue | 45 | 90\"\"\"\n\ndef rows_to_text(title, table):\n    header, *lines = [[c.strip() for c in x.split(\"|\")] for x in table.split(\"\\n\")]\n    return [f\"{title}. \" + \"; \".join(f\"{a}: {b}\" for a, b in zip(header, line)) for line in lines]\n\nfor f in rows_to_text(\"2026 fees\", table):\n    print(f)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "linhas_em_frases(\"T\", \"A | B\\nx | 1\\ny | 2\") == [\"T. A: x; B: 1\", \"T. A: y; B: 2\"]",
+       "fb": "Cada valor precisa do nome da sua coluna: junte `cabecalho` e `linha` com `zip`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "rows_to_text(\"T\", \"A | B\\nx | 1\\ny | 2\") == [\"T. A: x; B: 1\", \"T. A: y; B: 2\"]",
+       "fb": "Each value needs the name of its column: pair `header` and `line` with `zip`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Lendo só “45 | 90”, dá para saber do que se fala?",
+      "en": "Reading only “45 | 90”, can you tell what it is about?"
+     },
+     {
+      "pt": "`zip(a, b)` anda nas duas listas ao mesmo tempo.",
+      "en": "`zip(a, b)` walks both lists at the same time."
+     },
+     {
+      "pt": "`list(zip([\"dia\", \"hora\"], [\"2\", \"9h\"]))` dá `[(\"dia\", \"2\"), (\"hora\", \"9h\")]`.",
+      "en": "`list(zip([\"day\", \"time\"], [\"2\", \"9am\"]))` gives `[(\"day\", \"2\"), (\"time\", \"9am\")]`."
+     }
+    ],
+    "certo": {
+     "pt": "Agora “Churrasqueira… Fim de semana: 90” é achado e entendido sozinho. O PDF que virou texto fora de ordem é uma causa de RAG ruim que pouca gente procura no lugar certo.",
+     "en": "Now “Barbecue… Weekend: 90” can be found and understood on its own. A PDF turned into out-of-order text is a cause of bad RAG that few people look for in the right place."
+    },
+    "pecas": {
+     "pt": [
+      "zip(cabecalho, linha)",
+      "zip(linha, cabecalho)",
+      "linha"
+     ],
+     "en": [
+      "zip(header, line)",
+      "zip(line, header)",
+      "line"
+     ]
+    },
+    "id": "m06-2.4"
+   }
+  ],
+  "diario": {
+   "pt": "Corte onde o **autor** cortou; tamanho e sobra só nas seções compridas. Cada pedaço leva título e artigo **antes** de virar vetor.",
+   "en": "Cut where the **author** cut; size and overlap only for long sections. Every chunk carries title and article **before** becoming a vector."
+  }
+ },
+ {
+  "id": "m06-3",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Citação que se confere",
+   "en": "Citations you can verify"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O selo falso",
+     "en": "The fake seal"
+    },
+    "texto": [
+     {
+      "pt": "Uma resposta com `[R-12]` no fim passa confiança. Mas quem escreveu `[R-12]` foi o modelo, e ele também escreve `[R-99]`, que não existe, ou `[R-12]` numa frase que o artigo 12 não diz.",
+      "en": "An answer ending in `[R-12]` inspires confidence. But the model wrote `[R-12]`, and it also writes `[R-99]`, which does not exist, or `[R-12]` on a sentence article 12 does not say."
+     },
+     {
+      "pt": "São três perguntas. O id foi mesmo **enviado**? Toda afirmação tem citação? O trecho citado **sustenta** a frase? As duas primeiras são código. A terceira pede um avaliador (mundo 09) ou gente.",
+      "en": "There are three questions. Was the id actually **sent**? Does every claim have a citation? Does the cited passage **support** the sentence? The first two are code. The third needs a grader (world 09) or people."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Copiar ajuda a conferir",
+     "en": "Copying helps checking"
+    },
+    "texto": [
+     {
+      "pt": "Peça o trecho **literal** que sustenta cada frase. Citação literal se confere com um `in`, como você já fez no mundo 03. Alguns fornecedores já devolvem as citações prontas, apontando a posição no documento.",
+      "en": "Ask for the **literal** passage supporting each sentence. A literal quote is checked with an `in`, as you did in world 03. Some vendors already return citations ready-made, pointing to the position in the document."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva o conferente: ache as citações, aponte ids que não foram enviados e frases sem citação nenhuma.",
+     "en": "Write the checker: find the citations, flag ids that were not sent and sentences with no citation at all."
+    },
+    "base": {
+     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in frases if not ___],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
+     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(___),\n        \"unsourced\": [f for f in sentences if not ___],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
+    },
+    "solucao": {
+     "pt": "import re\n\ndef conferir(resposta, enviados):\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", resposta))\n    frases = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", resposta.strip()) if f]\n    return {\n        \"invented\": sorted(citadas - enviados),\n        \"unsourced\": [f for f in frases if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nenviados = {\"R-12\", \"R-20\"}\nprint(conferir(\"Pode no sábado, das 9h às 13h [R-12]. Avise o síndico por escrito.\", enviados))\nprint(conferir(\"Pode todos os dias [R-99].\", enviados))",
+     "en": "import re\n\ndef verify(reply, sent):\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", reply))\n    sentences = [f for f in re.split(r\"(?<=[.!?])(?<!art\\.)(?<!Art\\.)\\s+(?!\\[)|(?<=\\])\\s+(?=[A-ZÀ-Ú])\", reply.strip()) if f]\n    return {\n        \"invented\": sorted(cited - sent),\n        \"unsourced\": [f for f in sentences if not re.search(r\"\\[[\\w-]+\\]\", f)],\n    }\n\nsent = {\"R-12\", \"R-20\"}\nprint(verify(\"It is allowed on Saturday, 9am to 1pm [R-12]. Tell the manager in writing.\", sent))\nprint(verify(\"It is allowed every day [R-99].\", sent))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "conferir(\"Ok [R-99].\", {\"R-12\"})[\"invented\"] == [\"R-99\"] and conferir(\"Ok [R-12].\", {\"R-12\", \"R-20\"})[\"invented\"] == []",
+       "fb": "Inventada é a que foi citada e **não** foi enviada: `citadas - enviados`."
+      },
+      {
+       "teste": "len(conferir(\"Pode [R-12]. Avise antes.\", {\"R-12\"})[\"unsourced\"]) == 1",
+       "fb": "Uma das frases não tem colchetes e deveria aparecer em `unsourced`."
+      },
+      {
+       "teste": "len(conferir(\"Pode [R-12]. 200 reais de multa.\", {\"R-12\"})[\"unsourced\"]) == 1 and conferir(\"O art. 12 permite. [R-12]\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "Frase que começa por número também precisa de fonte."
+      },
+      {
+       "teste": "conferir(\"Pode [R-12].\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "A frase com citação está sendo acusada. Procure os colchetes **dentro** da frase."
+      }
+     ],
+     "en": [
+      {
+       "teste": "verify(\"Ok [R-99].\", {\"R-12\"})[\"invented\"] == [\"R-99\"] and verify(\"Ok [R-12].\", {\"R-12\", \"R-20\"})[\"invented\"] == []",
+       "fb": "Invented means cited but **not** sent: `cited - sent`."
+      },
+      {
+       "teste": "len(verify(\"Pode [R-12]. Avise antes.\", {\"R-12\"})[\"unsourced\"]) == 1",
+       "fb": "One of the sentences has no brackets and should appear in `unsourced`."
+      },
+      {
+       "teste": "len(verify(\"Pode [R-12]. 200 reais de multa.\", {\"R-12\"})[\"unsourced\"]) == 1 and verify(\"O art. 12 permite. [R-12]\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "A sentence that starts with a number needs a source too."
+      },
+      {
+       "teste": "verify(\"Pode [R-12].\", {\"R-12\"})[\"unsourced\"] == []",
+       "fb": "The sentence with a citation is being flagged. Look for the brackets **inside** the sentence."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quem está em um conjunto e não no outro?",
+      "en": "Who is in one set and not in the other?"
+     },
+     {
+      "pt": "Conjuntos se subtraem: `a - b`. Para cada frase, `re.search(padrao, f)`.",
+      "en": "Sets can be subtracted: `a - b`. For each sentence, `re.search(pattern, f)`."
+     },
+     {
+      "pt": "Convidados que apareceram sem convite: `presentes - convidados`.",
+      "en": "Guests who turned up uninvited: `present - invited`."
+     }
+    ],
+    "certo": {
+     "pt": "“Avise o síndico por escrito” foi inventado e estava pegando carona na credibilidade da frase anterior.",
+     "en": "“Tell the manager in writing” was made up and was riding on the previous sentence's credibility."
+    },
+    "pecas": {
+     "pt": [
+      "citadas - enviados",
+      "enviados - citadas",
+      "re.search(r\"\\[[\\w-]+\\]\", f)",
+      "citadas"
+     ],
+     "en": [
+      "cited - sent",
+      "sent - cited",
+      "re.search(r\"\\[[\\w-]+\\]\", f)",
+      "cited"
+     ]
+    },
+    "id": "m06-3.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "O artigo R-12 diz: “Obras de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h”. A citação sustenta a frase?",
+     "en": "Article R-12 says: “Works Monday to Friday, 8am to 5pm. On Saturday, 9am to 1pm”. Does the citation support the sentence?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "sim",
+       "texto": {
+        "pt": "Sustenta",
+        "en": "Supports"
+       }
+      },
+      {
+       "id": "par",
+       "texto": {
+        "pt": "Só uma parte",
+        "en": "Only part"
+       }
+      },
+      {
+       "id": "nao",
+       "texto": {
+        "pt": "Não sustenta",
+        "en": "Does not support"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "“No sábado a obra vai até as 13h [R-12].”",
+        "en": "“On Saturday works go until 1pm [R-12].”"
+       },
+       "certa": "sim",
+       "fb": {
+        "pt": "Está escrito, só que com outras palavras.",
+        "en": "It is written there, just in other words."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“Obra no sábado até as 13h, com aviso de 2 dias [R-12].”",
+        "en": "“Works on Saturday until 1pm, with 2 days' notice [R-12].”"
+       },
+       "certa": "par",
+       "fb": {
+        "pt": "O aviso veio de outro lugar, ou de lugar nenhum.",
+        "en": "The notice came from elsewhere, or from nowhere."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“Aos domingos também pode, em silêncio [R-12].”",
+        "en": "“Sundays are fine too, if quiet [R-12].”"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "O artigo nem fala de domingo.",
+        "en": "The article does not even mention Sundays."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“Durante a semana, começa às 8h [R-12].”",
+        "en": "“On weekdays it starts at 8am [R-12].”"
+       },
+       "certa": "sim",
+       "fb": {
+        "pt": "Confere.",
+        "en": "Correct."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“A obra atrasada paga multa [R-12].”",
+        "en": "“Late works are fined [R-12].”"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "Multa não aparece nesse artigo.",
+        "en": "There is no fine in that article."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se você só tivesse o artigo na mão, conseguiria escrever essa frase?",
+      "en": "With only the article in hand, could you write that sentence?"
+     },
+     {
+      "pt": "Confira cada pedaço da frase. Um pedaço sem apoio já derruba o “sustenta”.",
+      "en": "Check each piece of the sentence. One unsupported piece rules out “supports”."
+     },
+     {
+      "pt": "Recibo do almoço não prova o jantar.",
+      "en": "A lunch receipt does not prove dinner."
+     }
+    ],
+    "explicacao": {
+     "pt": "As do meio são as perigosas: quase tudo certo, com um detalhe inventado. É por isso que se avalia **afirmação por afirmação**.",
+     "en": "The middle ones are the dangerous ones: almost all right, with one made-up detail. That is why you grade **claim by claim**."
+    },
+    "id": "m06-3.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O conferente recusou uma resposta por ter `[R-99]`. O que o sistema deve fazer?",
+     "en": "The checker rejected an answer because it has `[R-99]`. What should the system do?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Apagar o `[R-99]` do texto e mostrar o restante da resposta como está",
+       "en": "Delete the `[R-99]` from the text and show the rest of the answer as it is"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A frase sem apoio continua lá, agora sem o sinal que a denunciava.",
+       "en": "The unsupported sentence is still there, now without the sign that gave it away."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Refazer uma vez apontando o erro e, se repetir, dizer que não sabe",
+       "en": "Redo it once pointing out the error and, if it repeats, say it doesn't know"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Uma chance de reparo e depois a saída honesta.",
+       "en": "Yes. One chance to repair, then the honest exit."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trocar `[R-99]` pelo documento mais parecido entre os que foram enviados",
+       "en": "Swap `[R-99]` for the most similar document among those that were sent"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Você fabricou uma prova. É pior que a falta dela.",
+       "en": "You fabricated evidence. That is worse than having none."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mostrar a resposta com um aviso de que a fonte ainda não foi conferida",
+       "en": "Show the answer with a notice saying that the source is not yet verified"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Você **sabe** que a fonte não existe. O aviso esconde isso.",
+       "en": "You **know** the source does not exist. The notice hides it."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que você sabe sobre essa resposta?",
+      "en": "What do you know about this answer?"
+     },
+     {
+      "pt": "Ela cita algo que não foi enviado. Então de onde veio o conteúdo?",
+      "en": "It cites something that was never sent. So where did the content come from?"
+     },
+     {
+      "pt": "Testemunha que cita uma rua inexistente: pergunta-se de novo, não se corrige o depoimento por ela.",
+      "en": "A witness who names a non-existent street: you ask again, you do not fix the testimony for them."
+     }
+    ],
+    "explicacao": {
+     "pt": "E conte esses casos: se subirem, algo mudou na busca, no modelo ou no acervo.",
+     "en": "And count these cases: if they rise, something changed in the search, the model or the library."
+    },
+    "id": "m06-3.3"
+   }
+  ],
+  "diario": {
+   "pt": "Citação só vale **conferida**: id enviado, frase com fonte, trecho que sustenta. Inventada não se conserta apagando o selo.",
+   "en": "A citation only counts when **verified**: id was sent, sentence has a source, passage supports it. You don't fix a fake one by deleting the seal."
+  }
+ },
+ {
+  "id": "m06-4",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "A coragem de dizer não sei",
+   "en": "The courage to say I don't know"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Dois porteiros",
+     "en": "Two gatekeepers"
+    },
+    "texto": [
+     {
+      "pt": "A abstenção tem dois porteiros. O **código** barra antes: se a melhor nota da busca é baixa, nem chama o modelo. O **modelo** barra depois: leu os trechos e a resposta não está lá.",
+      "en": "Abstention has two gatekeepers. **Code** stops it first: if the best search score is low, don't even call the model. The **model** stops it later: it read the passages and the answer is not there."
+     },
+     {
+      "pt": "Os dois são necessários. “Qual a multa por obra no domingo?” traz o artigo certo, com nota alta, e ainda assim o artigo não fala de multa.",
+      "en": "Both are needed. “What is the fine for Sunday works?” brings the right article, with a high score, and yet the article says nothing about fines."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Quanto custa cada erro",
+     "en": "What each error costs"
+    },
+    "texto": [
+     {
+      "pt": "Responder errado e se calar à toa são erros diferentes, com preços diferentes. Num condomínio, resposta errada sobre obra vira multa e briga. Silêncio vira uma ligação para a portaria.",
+      "en": "Answering wrongly and staying silent needlessly are different errors with different prices. In a building, a wrong answer about works becomes a fine and a feud. Silence becomes a call to the front desk."
+     },
+     {
+      "pt": "Ponha um preço em cada um e escolha o corte que dá a **menor conta**. E um “não sei” bom diz para onde ir.",
+      "en": "Put a price on each and choose the cut-off with the **lowest bill**. And a good “I don't know” says where to go next."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Cada ponto é uma pergunta de morador: a nota da melhor fonte e se o acervo **tinha** ou não a resposta. Responder errado custa **8**; calar tendo a resposta custa **2**. Feche a conta em até **10**.",
+     "en": "Each dot is a resident's question: the best source's score and whether the library **had** the answer. Answering wrongly costs **8**; staying silent when the answer existed costs **2**. Get the bill to **10** or less."
+    },
+    "bancada": {
+     "tipo": "limiar",
+     "itens": [
+      [
+       0.18,
+       0
+      ],
+      [
+       0.24,
+       0
+      ],
+      [
+       0.29,
+       0
+      ],
+      [
+       0.33,
+       1
+      ],
+      [
+       0.38,
+       0
+      ],
+      [
+       0.42,
+       0
+      ],
+      [
+       0.46,
+       1
+      ],
+      [
+       0.51,
+       0
+      ],
+      [
+       0.54,
+       1
+      ],
+      [
+       0.57,
+       0
+      ],
+      [
+       0.62,
+       1
+      ],
+      [
+       0.66,
+       1
+      ],
+      [
+       0.71,
+       1
+      ],
+      [
+       0.74,
+       1
+      ],
+      [
+       0.79,
+       1
+      ],
+      [
+       0.83,
+       1
+      ],
+      [
+       0.88,
+       1
+      ],
+      [
+       0.93,
+       1
+      ]
+     ],
+     "inicial": 0.4,
+     "passo": 0.05,
+     "rotulos": {
+      "positivo": {
+       "pt": "tinha resposta",
+       "en": "had the answer"
+      },
+      "negativo": {
+       "pt": "não tinha",
+       "en": "did not"
+      }
+     },
+     "eixo": {
+      "pt": "nota da melhor fonte",
+      "en": "best source's score"
+     },
+     "meta": {
+      "custo": {
+       "fn": 2,
+       "fp": 8
+      },
+      "custo_max": 10
+     }
+    },
+    "pistas": [
+     {
+      "pt": "Qual erro dói mais? Para que lado isso empurra o corte?",
+      "en": "Which error hurts more? Which way does that push the cut-off?"
+     },
+     {
+      "pt": "Responder errado custa 4 vezes mais. Suba o corte até nenhum “não tinha” passar.",
+      "en": "Answering wrongly costs 4 times more. Raise the cut-off until no “did not” gets through."
+     },
+     {
+      "pt": "Alarme de incêndio: prefere-se tocar à toa. Aqui é o contrário: prefere-se calar.",
+      "en": "A fire alarm: better to ring for nothing. Here it is the reverse: better to stay silent."
+     }
+    ],
+    "explicacao": {
+     "pt": "O corte ficou por volta de 0,60: 3 perguntas com resposta ficam sem, e nenhuma errada sai. Se o preço dos erros mudar, o corte muda junto.",
+     "en": "The cut-off landed around 0.60: 3 answerable questions go unanswered, and no wrong one gets out. If the prices change, so does the cut-off."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Responder errado custa 8 e calar custa 2. Para que lado isso empurra o corte?",
+      "en": "A wrong answer costs 8 and staying silent costs 2. Which way does that push the cut-off?"
+     },
+     "opcoes": [
+      {
+       "pt": "Para baixo: responder sempre que der",
+       "en": "Down: answer whenever possible"
+      },
+      {
+       "pt": "Para cima: calar mais, para errar menos",
+       "en": "Up: stay silent more, to be wrong less"
+      },
+      {
+       "pt": "Para o meio, onde as duas notas se cruzam",
+       "en": "To the middle, where the two groups meet"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "Um erro vale quatro silêncios. Se o preço fosse o contrário, o corte desceria.",
+      "en": "One mistake is worth four silences. With the prices swapped, the cut-off would go down."
+     }
+    },
+    "id": "m06-4.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Ponha os dois porteiros: se a melhor nota for menor que `corte`, devolva a saída honesta **sem** chamar o modelo; se o modelo disser que não sabe, use a mesma saída.",
+     "en": "Place both gatekeepers: if the best score is below `cutoff`, return the honest exit **without** calling the model; if the model says it doesn't know, use the same exit."
+    },
+    "base": {
+     "pt": "from meerkat import Client, embed, cosine\n\nSISTEMA = \"Responda só pelos trechos, cite a fonte e, se não estiver neles, diga: Não sei.\"\nSAIDA = \"Não encontrei isso no regulamento. Fale com a portaria: ramal 10.\"\ncliente = Client()\n\ndef responder(pergunta, corte=0.35):\n    q = embed(pergunta)\n    notas = {id: cosine(q, embed(t)) for id, t in docs.items()}\n    melhor = max(notas, key=notas.get)\n    if ___:\n        return SAIDA\n    r = cliente.create(model=\"mini\", max_tokens=100, system=SISTEMA, messages=[{\"role\": \"user\", \"content\":\n        f'<doc id=\"{melhor}\">{docs[melhor]}</doc>\\n<pergunta>{pergunta}</pergunta>'}])\n    if r.text.startswith((\"Não sei\", \"I don't know\")):\n        return ___\n    return r.text\n\nprint(responder(\"até que horas a piscina abre?\"))\nprint(responder(\"posso pousar um drone na sacada?\"))\nprint(cliente.spent > 0, len(cliente.calls))",
+     "en": "from meerkat import Client, embed, cosine\n\nSYSTEM = \"Answer only from the passages, cite the source and, if it is not in them, say: I don't know.\"\nEXIT = \"I couldn't find that in the rules. Contact the front desk: extension 10.\"\nclient = Client()\n\ndef answer(question, cutoff=0.35):\n    q = embed(question)\n    scores = {id: cosine(q, embed(t)) for id, t in docs.items()}\n    best = max(scores, key=scores.get)\n    if ___:\n        return EXIT\n    r = client.create(model=\"mini\", max_tokens=100, system=SYSTEM, messages=[{\"role\": \"user\", \"content\":\n        f'<doc id=\"{best}\">{docs[best]}</doc>\\n<question>{question}</question>'}])\n    if r.text.startswith((\"Não sei\", \"I don't know\")):\n        return ___\n    return r.text\n\nprint(answer(\"what time does the pool open?\"))\nprint(answer(\"can I land a drone on the balcony?\"))\nprint(client.spent > 0, len(client.calls))"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client, embed, cosine\n\nSISTEMA = \"Responda só pelos trechos, cite a fonte e, se não estiver neles, diga: Não sei.\"\nSAIDA = \"Não encontrei isso no regulamento. Fale com a portaria: ramal 10.\"\ncliente = Client()\n\ndef responder(pergunta, corte=0.35):\n    q = embed(pergunta)\n    notas = {id: cosine(q, embed(t)) for id, t in docs.items()}\n    melhor = max(notas, key=notas.get)\n    if notas[melhor] < corte:\n        return SAIDA\n    r = cliente.create(model=\"mini\", max_tokens=100, system=SISTEMA, messages=[{\"role\": \"user\", \"content\":\n        f'<doc id=\"{melhor}\">{docs[melhor]}</doc>\\n<pergunta>{pergunta}</pergunta>'}])\n    if r.text.startswith((\"Não sei\", \"I don't know\")):\n        return SAIDA\n    return r.text\n\nprint(responder(\"até que horas a piscina abre?\"))\nprint(responder(\"posso pousar um drone na sacada?\"))\nprint(cliente.spent > 0, len(cliente.calls))",
+     "en": "from meerkat import Client, embed, cosine\n\nSYSTEM = \"Answer only from the passages, cite the source and, if it is not in them, say: I don't know.\"\nEXIT = \"I couldn't find that in the rules. Contact the front desk: extension 10.\"\nclient = Client()\n\ndef answer(question, cutoff=0.35):\n    q = embed(question)\n    scores = {id: cosine(q, embed(t)) for id, t in docs.items()}\n    best = max(scores, key=scores.get)\n    if scores[best] < cutoff:\n        return EXIT\n    r = client.create(model=\"mini\", max_tokens=100, system=SYSTEM, messages=[{\"role\": \"user\", \"content\":\n        f'<doc id=\"{best}\">{docs[best]}</doc>\\n<question>{question}</question>'}])\n    if r.text.startswith((\"Não sei\", \"I don't know\")):\n        return EXIT\n    return r.text\n\nprint(answer(\"what time does the pool open?\"))\nprint(answer(\"can I land a drone on the balcony?\"))\nprint(client.spent > 0, len(client.calls))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"[R-20]\" in _saida",
+       "fb": "A pergunta da piscina tem resposta no R-20 e deveria passar pelos dois porteiros."
+      },
+      {
+       "teste": "_n(\"chamada\") == 1",
+       "fb": "A do drone deveria parar no primeiro porteiro, sem gastar chamada. Compare `notas[melhor]` com o corte."
+      },
+      {
+       "teste": "responder(\"posso pousar um drone na sacada?\", corte=0) == SAIDA",
+       "fb": "Com o corte em zero, quem segura é o modelo: troque o “Não sei” dele pela saída completa."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"[R-20]\" in _saida",
+       "fb": "The pool question has an answer in R-20 and should get past both gatekeepers."
+      },
+      {
+       "teste": "_n(\"chamada\") == 1",
+       "fb": "The drone one should stop at the first gatekeeper, spending no call. Compare `scores[best]` with the cut-off."
+      },
+      {
+       "teste": "answer(\"can I land a drone on the balcony?\", cutoff=0) == EXIT",
+       "fb": "With the cut-off at zero, the model is the one that holds: swap its “I don't know” for the full exit."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Qual porteiro sai de graça?",
+      "en": "Which gatekeeper is free?"
+     },
+     {
+      "pt": "Nota **menor** que o corte: saída. E a mesma saída quando o modelo não sabe.",
+      "en": "Score **below** the cut-off: exit. And the same exit when the model doesn't know."
+     },
+     {
+      "pt": "Portaria: sem convite não entra; com convite para outro dia, volta da porta do salão.",
+      "en": "Front desk: no invitation, no entry; invitation for another day, turned back at the hall."
+     }
+    ],
+    "certo": {
+     "pt": "A pergunta sem resposta não custou nada e ainda disse para onde ir. Conte as perguntas que caem nessa saída: é a lista do que falta escrever no acervo.",
+     "en": "The unanswerable question cost nothing and still said where to go. Count the questions that land on this exit: that is the list of what the library is missing."
+    },
+    "pecas": {
+     "pt": [
+      "notas[melhor] < corte",
+      "notas[melhor] > corte",
+      "SAIDA",
+      "r.text"
+     ],
+     "en": [
+      "scores[best] < cutoff",
+      "scores[best] > cutoff",
+      "EXIT",
+      "r.text"
+     ]
+    },
+    "antes": {
+     "pt": "docs = {\n    \"R-12\": \"Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h. Domingo e feriado, proibidas.\",\n    \"R-20\": \"A piscina funciona das 7h às 22h. Convidados só com o morador presente.\",\n    \"R-31\": \"Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.\",\n}",
+     "en": "docs = {\n    \"R-12\": \"Works are allowed Monday to Friday, 8am to 5pm. On Saturday, 9am to 1pm. Sundays and holidays, forbidden.\",\n    \"R-20\": \"The pool opens from 7am to 10pm. Guests only with the resident present.\",\n    \"R-31\": \"Pets travel on a leash or carried, in the service elevator.\",\n}"
+    },
+    "id": "m06-4.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Depois de apertar o corte, o assistente quase não erra, e a satisfação **caiu**. Ele responde 30% das perguntas. Que número faltava olhar?",
+     "en": "After tightening the cut-off the assistant is rarely wrong, and satisfaction **fell**. It answers 30% of questions. Which number was missing?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "O tempo médio de resposta, que cresce com um corte mais apertado",
+       "en": "The average response time, which grows with a tighter cut-off"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele cai: barrar antes do modelo é mais rápido.",
+       "en": "It falls: stopping before the model is faster."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O número de documentos, que ficou pequeno para o novo corte",
+       "en": "The number of documents, which became too small for the cut-off"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O acervo não mudou. Mudou a exigência.",
+       "en": "The library did not change. The requirement did."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A cobertura: quantas perguntas com resposta ele deixou de atender",
+       "en": "Coverage: how many answerable questions it failed to serve"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Acerto entre as respondidas e cobertura andam em sentidos opostos. Mostre os dois sempre juntos.",
+       "en": "Yes. Accuracy among answered questions and coverage pull in opposite directions. Always show both together."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O custo por chamada, já que as respostas ficaram mais longas",
+       "en": "The cost per call, given that the answers have become longer"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nada indica isso, e não explicaria a queda na satisfação.",
+       "en": "Nothing suggests that, and it would not explain the drop in satisfaction."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Como não errar nunca? Não respondendo.",
+      "en": "How do you never get anything wrong? By never answering."
+     },
+     {
+      "pt": "Junte “dos que respondi, quantos certos” com “dos que podia, quantos respondi”.",
+      "en": "Pair “of those I answered, how many were right” with “of those I could, how many I answered”."
+     },
+     {
+      "pt": "Goleiro que só entra em jogo sem chute tem ótima média.",
+      "en": "A goalkeeper who only plays when nobody shoots has a great average."
+     }
+    ],
+    "explicacao": {
+     "pt": "Um sistema calado e um sistema mentiroso podem ter o mesmo índice de reclamação. O conserto é oposto.",
+     "en": "A silent system and a lying one may get the same number of complaints. The fix is opposite."
+    },
+    "id": "m06-4.3"
+   }
+  ],
+  "diario": {
+   "pt": "Dois porteiros: **nota mínima** no código, “não sei” no modelo. O corte sai do **preço** dos erros, e acerto anda sempre junto com cobertura.",
+   "en": "Two gatekeepers: a **minimum score** in code, “I don't know” in the model. The cut-off comes from the **price** of errors, and accuracy always goes with coverage."
+  }
+ },
+ {
+  "id": "m06-5",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Reordenar, reescrever, proteger",
+   "en": "Rerank, rewrite, protect"
+  },
+  "minutos": 7,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Funil de duas etapas",
+     "en": "A two-stage funnel"
+    },
+    "texto": [
+     {
+      "pt": "A busca é rápida e grosseira. Traga 30 candidatos com ela e passe um **reordenador**, que lê pergunta e trecho **juntos**, para escolher os 4 melhores. Mais lento por item, mas são só 30.",
+      "en": "Search is fast and rough. Bring 30 candidates with it and apply a **reranker**, which reads question and passage **together**, to choose the best 4. Slower per item, but there are only 30."
+     },
+     {
+      "pt": "Mandar os 30 ao modelo seria mais simples e pior: com contexto comprido, muitos modelos usam bem o começo e o fim e deixam passar o que está no **meio**. Poucos e bons, com o melhor em destaque.",
+      "en": "Sending all 30 to the model would be simpler and worse: with long context, many models use the beginning and end well and miss what is in the **middle**. Few and good, with the best one prominent."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Reordenador (reranker)",
+      "en": "Reranker"
+     },
+     "def": {
+      "pt": "Modelo que dá nota a um par pergunta e trecho, usado para refinar os candidatos da busca.",
+      "en": "A model that scores a question and passage pair, used to refine the search's candidates."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "“E no domingo?”",
+     "en": "“And on Sunday?”"
+    },
+    "texto": [
+     {
+      "pt": "Buscar “e no domingo?” traz qualquer coisa sobre domingo. Antes da busca, **reescreva** a pergunta com a conversa: “pode fazer obra no domingo?”. Uma chamada pequena que muda tudo num chat.",
+      "en": "Searching for “and on Sunday?” brings anything about Sundays. Before searching, **rewrite** the question using the conversation: “are works allowed on Sunday?”. One small call that changes everything in a chat."
+     },
+     {
+      "pt": "Mas mostre no registro a pergunta reescrita. Se a reescrita errar, a busca vai errar com toda a confiança.",
+      "en": "But log the rewritten question. If the rewrite is wrong, the search will be wrong with full confidence."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Monte o funil: filtre versão vigente e permissão, pegue os 4 primeiros pela busca e escolha 2 com o reordenador. Depois ponha o **melhor por último**, perto da pergunta.",
+     "en": "Build the funnel: filter current version and permission, take the top 4 from search and pick 2 with the reranker. Then put the **best one last**, next to the question."
+    },
+    "base": {
+     "pt": "from meerkat import embed, cosine, log_search\n\ndef funil(pergunta, publico, muitos=4, poucos=2):\n    q = embed(pergunta)\n    pode = [d for d in acervo if d[\"vigente\"] and ___]\n    candidatos = sorted(pode, key=lambda d: cosine(q, embed(d[\"texto\"])), reverse=True)[:___]\n    melhores = sorted(candidatos, key=lambda d: reordenar(pergunta, d[\"texto\"]), reverse=True)[:poucos]\n    log_search(pergunta, [(d[\"id\"], reordenar(pergunta, d[\"texto\"])) for d in melhores])\n    return [d[\"id\"] for d in ___]\n\nprint(funil(\"posso fazer obra com barulho no sábado?\", \"morador\"))",
+     "en": "from meerkat import embed, cosine, log_search\n\ndef funnel(question, audience, many=4, few=2):\n    q = embed(question)\n    allowed = [d for d in library if d[\"current\"] and ___]\n    candidates = sorted(allowed, key=lambda d: cosine(q, embed(d[\"text\"])), reverse=True)[:___]\n    top = sorted(candidates, key=lambda d: rerank(question, d[\"text\"]), reverse=True)[:few]\n    log_search(question, [(d[\"id\"], rerank(question, d[\"text\"])) for d in top])\n    return [d[\"id\"] for d in ___]\n\nprint(funnel(\"can I do noisy works on Saturday?\", \"resident\"))"
+    },
+    "solucao": {
+     "pt": "from meerkat import embed, cosine, log_search\n\ndef funil(pergunta, publico, muitos=4, poucos=2):\n    q = embed(pergunta)\n    pode = [d for d in acervo if d[\"vigente\"] and publico in d[\"publico\"]]\n    candidatos = sorted(pode, key=lambda d: cosine(q, embed(d[\"texto\"])), reverse=True)[:muitos]\n    melhores = sorted(candidatos, key=lambda d: reordenar(pergunta, d[\"texto\"]), reverse=True)[:poucos]\n    log_search(pergunta, [(d[\"id\"], reordenar(pergunta, d[\"texto\"])) for d in melhores])\n    return [d[\"id\"] for d in reversed(melhores)]\n\nprint(funil(\"posso fazer obra com barulho no sábado?\", \"morador\"))",
+     "en": "from meerkat import embed, cosine, log_search\n\ndef funnel(question, audience, many=4, few=2):\n    q = embed(question)\n    allowed = [d for d in library if d[\"current\"] and audience in d[\"audience\"]]\n    candidates = sorted(allowed, key=lambda d: cosine(q, embed(d[\"text\"])), reverse=True)[:many]\n    top = sorted(candidates, key=lambda d: rerank(question, d[\"text\"]), reverse=True)[:few]\n    log_search(question, [(d[\"id\"], rerank(question, d[\"text\"])) for d in top])\n    return [d[\"id\"] for d in reversed(top)]\n\nprint(funnel(\"can I do noisy works on Saturday?\", \"resident\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"EQ-1\" not in funil(\"posso fazer obra com barulho no sábado?\", \"morador\", 9, 9)",
+       "fb": "O documento interno EQ-1 passou para um morador. Confira o público de cada documento."
+      },
+      {
+       "teste": "len(funil(\"posso fazer obra com barulho no sábado?\", \"morador\", 1, 5)) == 1",
+       "fb": "O reordenador só deve receber os `muitos` primeiros da busca."
+      },
+      {
+       "teste": "funil(\"posso fazer obra com barulho no sábado?\", \"morador\")[-1] == \"R-12\"",
+       "fb": "O melhor (R-12) deveria ficar por último, junto da pergunta: inverta a lista final."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"EQ-1\" not in funnel(\"can I do noisy works on Saturday?\", \"resident\", 9, 9)",
+       "fb": "Internal document EQ-1 reached a resident. Check each document's audience."
+      },
+      {
+       "teste": "len(funnel(\"can I do noisy works on Saturday?\", \"resident\", 1, 5)) == 1",
+       "fb": "The reranker should only receive the first `many` from the search."
+      },
+      {
+       "teste": "funnel(\"can I do noisy works on Saturday?\", \"resident\")[-1] == \"R-12\"",
+       "fb": "The best (R-12) should come last, next to the question: reverse the final list."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Em que ordem ficam: barato, caro, permissão?",
+      "en": "In what order: cheap, expensive, permission?"
+     },
+     {
+      "pt": "Permissão primeiro, busca com `muitos`, reordenador com `poucos`, e `reversed` no fim.",
+      "en": "Permission first, search with `many`, reranker with `few`, and `reversed` at the end."
+     },
+     {
+      "pt": "Seleção: documentos em ordem, triagem de currículos, entrevista com os finalistas.",
+      "en": "Hiring: paperwork in order, CV screening, interviews with the finalists."
+     }
+    ],
+    "certo": {
+     "pt": "O funil lê 4 com atenção em vez de todos. Se a posição do melhor faz diferença no **seu** modelo, só o teste diz.",
+     "en": "The funnel reads 4 closely instead of all of them. Whether the best one's position matters in **your** model, only testing will tell."
+    },
+    "pecas": {
+     "pt": [
+      "publico in d[\"publico\"]",
+      "muitos",
+      "poucos",
+      "reversed(melhores)",
+      "melhores"
+     ],
+     "en": [
+      "audience in d[\"audience\"]",
+      "many",
+      "few",
+      "reversed(top)",
+      "top"
+     ]
+    },
+    "antes": {
+     "pt": "_T = [\"morador\", \"equipe\"]\nacervo = [\n    {\"id\": \"R-12\", \"texto\": \"Obra com barulho no sábado: proibida. Sem ruído, das 9h às 13h.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"R-12-2024\", \"texto\": \"Obra com barulho no sábado: permitida.\", \"vigente\": False, \"publico\": _T},\n    {\"id\": \"R-15\", \"texto\": \"Festa e som no sábado até as 23h.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"R-13\", \"texto\": \"Obra: avise a portaria dois dias antes.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"R-20\", \"texto\": \"Piscina das 7h às 22h.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"EQ-1\", \"texto\": \"Equipe: obra com barulho no sábado gera multa ao morador; senha do sistema 4471.\", \"vigente\": True, \"publico\": [\"equipe\"]},\n]\ndef reordenar(pergunta, texto):\n    \"\"\"simula um reordenador: que parte dos assuntos da pergunta o trecho cobre\"\"\"\n    q, t = embed(pergunta), embed(texto)\n    return round(sum(1 for a, b in zip(q, t) if a > .3 and b > 0) / max(1, sum(a > .3 for a in q)) + cosine(q, t) / 10, 3)",
+     "en": "_T = [\"resident\", \"staff\"]\nlibrary = [\n    {\"id\": \"R-12\", \"text\": \"Noisy works on Saturday: forbidden. Quiet ones, 9am to 1pm.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"R-12-2024\", \"text\": \"Noisy works on Saturday: allowed.\", \"current\": False, \"audience\": _T},\n    {\"id\": \"R-15\", \"text\": \"Party and music on Saturday until 11pm.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"R-13\", \"text\": \"Works: tell the front desk two days ahead.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"R-20\", \"text\": \"Pool from 7am to 10pm.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"EQ-1\", \"text\": \"Staff: noisy works on Saturday mean a fine for the resident; system password 4471.\", \"current\": True, \"audience\": [\"staff\"]},\n]\ndef rerank(question, text):\n    \"\"\"simulates a reranker: how many of the question's topics the passage covers\"\"\"\n    q, t = embed(question), embed(text)\n    return round(sum(1 for a, b in zip(q, t) if a > .3 and b > 0) / max(1, sum(a > .3 for a in q)) + cosine(q, t) / 10, 3)"
+    },
+    "id": "m06-5.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "“E no domingo?” não diz o assunto. Complete `achar`: reescreva a pergunta com a conversa **antes** de buscar, registre a reescrita e, se ela vier vazia ou cortada, busque com a original.",
+     "en": "“And on Sunday?” does not say what it is about. Complete `find_doc`: rewrite the question using the conversation **before** searching, log the rewrite and, if it comes back empty or cut off, search with the original."
+    },
+    "base": {
+     "pt": "from meerkat import Client, embed, cosine, log\n\nREESCRITA = \"Reescreva a última pergunta para que faça sentido sozinha. Não responda.\"\ndocs = {\"R-12\": \"Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.\",\n        \"R-15\": \"Festa e som: sábado e domingo, até as 22h.\"}\n\ndef achar(cliente, historico, pergunta):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in historico)\n    r = cliente.create(model=\"mini\", max_tokens=60, system=REESCRITA, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {pergunta}\"}])\n    solta = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    solta = ___\n    log(f\"{pergunta} -> {solta}\")\n    q = embed(___)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistorico = [{\"role\": \"user\", \"content\": \"posso usar furadeira?\"}, {\"role\": \"assistant\", \"content\": \"De segunda a sexta, das 8h às 17h [R-12].\"}]\nprint(achar(Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\"))",
+     "en": "from meerkat import Client, embed, cosine, log\n\nREWRITE = \"Rewrite the last question so it makes sense on its own. Do not answer it.\"\ndocs = {\"R-12\": \"Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.\",\n        \"R-15\": \"Parties and music: Saturday and Sunday, until 10pm.\"}\n\ndef find_doc(client, history, question):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in history)\n    r = client.create(model=\"mini\", max_tokens=60, system=REWRITE, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {question}\"}])\n    standalone = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    standalone = ___\n    log(f\"{question} -> {standalone}\")\n    q = embed(___)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistory = [{\"role\": \"user\", \"content\": \"can I use a drill?\"}, {\"role\": \"assistant\", \"content\": \"Monday to Friday, 8am to 5pm [R-12].\"}]\nprint(find_doc(Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\"))"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client, embed, cosine, log\n\nREESCRITA = \"Reescreva a última pergunta para que faça sentido sozinha. Não responda.\"\ndocs = {\"R-12\": \"Obras e furadeira: de segunda a sexta, das 8h às 17h; domingo, proibidas.\",\n        \"R-15\": \"Festa e som: sábado e domingo, até as 22h.\"}\n\ndef achar(cliente, historico, pergunta):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in historico)\n    r = cliente.create(model=\"mini\", max_tokens=60, system=REESCRITA, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {pergunta}\"}])\n    solta = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    solta = solta or pergunta\n    log(f\"{pergunta} -> {solta}\")\n    q = embed(solta)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistorico = [{\"role\": \"user\", \"content\": \"posso usar furadeira?\"}, {\"role\": \"assistant\", \"content\": \"De segunda a sexta, das 8h às 17h [R-12].\"}]\nprint(achar(Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\"))",
+     "en": "from meerkat import Client, embed, cosine, log\n\nREWRITE = \"Rewrite the last question so it makes sense on its own. Do not answer it.\"\ndocs = {\"R-12\": \"Works and drills: Monday to Friday, 8am to 5pm; Sunday, forbidden.\",\n        \"R-15\": \"Parties and music: Saturday and Sunday, until 10pm.\"}\n\ndef find_doc(client, history, question):\n    conversa = \"\\n\".join(f\"{m['role']}: {m['content']}\" for m in history)\n    r = client.create(model=\"mini\", max_tokens=60, system=REWRITE, messages=[{\"role\": \"user\", \"content\": f\"{conversa}\\nuser: {question}\"}])\n    standalone = r.text.strip() if r.stop_reason == \"end_turn\" else \"\"\n    standalone = standalone or question\n    log(f\"{question} -> {standalone}\")\n    q = embed(standalone)\n    return max(docs, key=lambda id: cosine(q, embed(docs[id])))\n\nhistory = [{\"role\": \"user\", \"content\": \"can I use a drill?\"}, {\"role\": \"assistant\", \"content\": \"Monday to Friday, 8am to 5pm [R-12].\"}]\nprint(find_doc(Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "achar(_meerkat.Client(script=[\"posso usar furadeira no domingo?\"]), historico, \"e no domingo?\") == \"R-12\"",
+       "fb": "A busca foi feita com “e no domingo?”, que combina com a regra de festa. Busque com a pergunta reescrita."
+      },
+      {
+       "teste": "achar(_meerkat.Client(script=[\"\"]), [], \"posso usar furadeira?\") == \"R-12\"",
+       "fb": "Reescrita vazia: use a pergunta original."
+      }
+     ],
+     "en": [
+      {
+       "teste": "find_doc(_meerkat.Client(script=[\"can I use a drill on Sunday?\"]), history, \"and on Sunday?\") == \"R-12\"",
+       "fb": "The search used “and on Sunday?”, which matches the party rule. Search with the rewritten question."
+      },
+      {
+       "teste": "find_doc(_meerkat.Client(script=[\"\"]), [], \"can I use a drill?\") == \"R-12\"",
+       "fb": "Empty rewrite: use the original question."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que falta na frase “e no domingo?” para uma busca entender?",
+      "en": "What is missing from “and on Sunday?” for a search to understand it?"
+     },
+     {
+      "pt": "`a or b` devolve `b` quando `a` é vazio. A busca usa a versão reescrita.",
+      "en": "`a or b` returns `b` when `a` is empty. The search uses the rewritten version."
+     },
+     {
+      "pt": "Recado para quem não ouviu a ligação: “ele confirmou” não serve; “o Rui confirmou a mudança de sábado” serve.",
+      "en": "A note for someone who missed the call: “he confirmed” is no use; “Rui confirmed Saturday's move” is."
+     }
+    ],
+    "certo": {
+     "pt": "Sem a reescrita, a busca acharia a regra de festa, com fonte e tudo. Custa uma chamada pequena por turno; muitos sistemas só reescrevem quando a pergunta é curta ou tem “e”, “isso”, “esse”.",
+     "en": "Without the rewrite, search would find the party rule, source and all. It costs one small call per turn; many systems only rewrite when the question is short or has “and”, “that”, “it”."
+    },
+    "pecas": {
+     "pt": [
+      "solta or pergunta",
+      "pergunta",
+      "solta",
+      "historico"
+     ],
+     "en": [
+      "standalone or question",
+      "question",
+      "standalone",
+      "history"
+     ]
+    },
+    "id": "m06-5.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Pergunta: “posso fazer obra no domingo?”, feita por um **morador**. Monte o contexto com até **700 tokens**.",
+     "en": "Question: “can I do works on Sunday?”, asked by a **resident**. Build the context with up to **700 tokens**."
+    },
+    "bancada": {
+     "tipo": "contexto",
+     "limite": 700,
+     "pecas": [
+      {
+       "texto": {
+        "pt": "Instrução: só pelos trechos, citar, dizer “não sei”",
+        "en": "Instruction: passages only, cite, say “I don't know”"
+       },
+       "tokens": 180,
+       "papel": "precisa",
+       "fb": {
+        "pt": "Sem ela o modelo completa com o que acha.",
+        "en": "Without it the model fills in whatever it thinks."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Art. 12, versão 2026: horários de obra",
+        "en": "Art. 12, version 2026: works hours"
+       },
+       "tokens": 150,
+       "papel": "precisa",
+       "fb": {
+        "pt": "É a regra que responde.",
+        "en": "It is the rule that answers."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Art. 2: o que o condomínio considera feriado e domingo",
+        "en": "Art. 2: what the building counts as holiday and Sunday"
+       },
+       "tokens": 90,
+       "papel": "precisa",
+       "fb": {
+        "pt": "O art. 12 depende desta definição.",
+        "en": "Art. 12 depends on this definition."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Pergunta do morador",
+        "en": "The resident's question"
+       },
+       "tokens": 20,
+       "papel": "precisa",
+       "fb": {
+        "pt": "Sem ela não há o que responder.",
+        "en": "Without it there is nothing to answer."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Art. 12, versão 2024: domingo permitido",
+        "en": "Art. 12, version 2024: Sundays allowed"
+       },
+       "tokens": 150,
+       "papel": "proibida",
+       "fb": {
+        "pt": "Não vale mais, e contradiz a atual. O modelo pode escolher a errada.",
+        "en": "No longer valid, and it contradicts the current one. The model may pick the wrong one."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Ata interna com nomes de quem foi multado",
+        "en": "Internal minutes naming who was fined"
+       },
+       "tokens": 160,
+       "papel": "proibida",
+       "fb": {
+        "pt": "Outro público, e com dados pessoais.",
+        "en": "Another audience, and with personal data."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Regras da piscina, nota 0,31",
+        "en": "Pool rules, score 0.31"
+       },
+       "tokens": 140,
+       "papel": "sobra",
+       "fb": {
+        "pt": "Cabe, mas só distrai.",
+        "en": "It fits, but only distracts."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Regulamento inteiro",
+        "en": "The entire rulebook"
+       },
+       "tokens": 9000,
+       "papel": "sobra",
+       "fb": {
+        "pt": "Treze vezes o limite.",
+        "en": "Thirteen times the limit."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O artigo principal depende de alguma definição?",
+      "en": "Does the main article depend on a definition?"
+     },
+     {
+      "pt": "São quatro peças. Atenção a duas que cabem e não podem entrar.",
+      "en": "There are four pieces. Watch out for two that fit and must not go in."
+     },
+     {
+      "pt": "Para interpretar “dia útil”, você precisa saber o que o contrato chama de dia útil.",
+      "en": "To interpret “working day” you need to know what the contract calls a working day."
+     }
+    ],
+    "explicacao": {
+     "pt": "Um artigo que remete a outro é o caso clássico em que a busca traz metade da resposta. Alguns sistemas seguem essas referências na indexação.",
+     "en": "An article referring to another is the classic case where search brings half the answer. Some systems follow these references at indexing time."
+    },
+    "id": "m06-5.3"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O modelo novo aceita 1 milhão de tokens, e o Tico propõe aposentar a busca e mandar as 4.000 páginas da loja em toda pergunta. Qual argumento pesa mais **contra**?",
+     "en": "The new model accepts 1 million tokens, and Tico proposes retiring the search and sending all 4,000 of the shop's pages with every question. Which argument weighs most **against** it?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "O modelo só aceita 1 milhão de tokens quando o texto está em inglês",
+       "en": "The model only accepts 1 million tokens when the text is in English"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O limite é em tokens, em qualquer língua. O português só gasta um pouco mais.",
+       "en": "The limit is in tokens, in any language. Portuguese just uses slightly more."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Contexto comprido sempre produz respostas erradas em todo modelo",
+       "en": "A long context always produces wrong answers in every single model"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nem sempre. Muitos vão bem, e outros caem no meio. É caso de medir.",
+       "en": "Not always. Many do well, others falter in the middle. Measure it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Sem busca não é possível pedir ao modelo que cite as suas fontes",
+       "en": "Without search it is impossible to ask the model to cite its sources"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Dá para citar com o texto todo no contexto.",
+       "en": "It can cite with the whole text in the context."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Custo e espera por pergunta, e a permissão deixa de ser filtrada",
+       "en": "Cost and wait per question, and permissions are no longer filtered"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Cache alivia o custo, mas não decide quem pode ver o quê.",
+       "en": "Yes. Caching eases the cost, but does not decide who may see what."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que a busca faz além de achar?",
+      "en": "What does search do besides finding?"
+     },
+     {
+      "pt": "Ela escolhe **o que** o modelo vê, e portanto o que ele pode contar.",
+      "en": "It chooses **what** the model sees, and so what it can tell."
+     },
+     {
+      "pt": "Dar a chave do arquivo inteiro a cada visitante, para poupar o arquivista.",
+      "en": "Giving every visitor the key to the whole archive, to spare the archivist."
+     }
+    ],
+    "explicacao": {
+     "pt": "Contexto longo e busca convivem: busque os documentos certos e mande cada um **inteiro**, em vez de migalhas.",
+     "en": "Long context and search coexist: search for the right documents and send each one **whole**, instead of crumbs."
+    },
+    "id": "m06-5.4"
+   }
+  ],
+  "diario": {
+   "pt": "Muitos pela busca, poucos pelo **reordenador**. Reescreva a pergunta com a conversa, filtre versão e permissão no **código**, antes de tudo.",
+   "en": "Many from search, few from the **reranker**. Rewrite the question using the conversation, and filter version and permission in **code**, before everything."
+  }
+ },
+ {
+  "id": "m06-missao",
+  "mundo": "06",
+  "tipo": "desafio",
+  "titulo": {
+   "pt": "O regulamento que responde",
+   "en": "The rulebook that answers"
+  },
+  "minutos": 15,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "A pergunta do sábado",
+     "en": "The Saturday question"
+    },
+    "texto": [
+     {
+      "pt": "O Condomínio Acácia vai ligar o assistente do regulamento. A primeira pergunta de todo mundo é a mesma: **posso fazer obra no sábado?** Existem duas versões da regra, um procedimento interno e várias perguntas sem resposta.",
+      "en": "The Acacia Building is about to switch on its rulebook assistant. Everyone's first question is the same: **can I do works on Saturday?** There are two versions of the rule, an internal procedure and several questions with no answer."
+     },
+     {
+      "pt": "Junte o mundo todo: filtro, busca, contexto, corte, citação conferida e saída honesta. O teste traz perguntas que você não vê.",
+      "en": "Bring the whole world together: filter, search, context, cut-off, verified citation and honest exit. The test includes questions you do not see."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete o assistente. A resposta só sai com citação de um documento **enviado**; qualquer dúvida cai na `SAIDA`.",
+     "en": "Complete the assistant. An answer only goes out with a citation to a document that was **sent**; any doubt falls to `EXIT`."
+    },
+    "base": {
+     "pt": "import re\nfrom meerkat import Client, embed, cosine, log_search\n\nSISTEMA = \"Responda só pelos trechos, cite a fonte e, se não estiver neles, diga: Não sei.\"\nSAIDA = \"Não encontrei isso no regulamento. Fale com a portaria: ramal 10.\"\ncliente = Client()\n\ndef responder(pergunta, publico=\"morador\", corte=0.35, k=2):\n    q = embed(pergunta)\n    pode = [d for d in acervo if ___]\n    notas = sorted(((cosine(q, embed(d[\"texto\"])), d[\"id\"], d[\"texto\"]) for d in pode), reverse=True)[:k]\n    log_search(pergunta, [(id, n) for n, id, _ in notas])\n    if not notas or ___:\n        return SAIDA\n    contexto = \"\\n\".join(f'<doc id=\"{id}\">{texto}</doc>' for _, id, texto in notas)\n    r = cliente.create(model=\"mini\", max_tokens=120, system=SISTEMA, messages=[\n        {\"role\": \"user\", \"content\": contexto + f\"\\n<pergunta>{pergunta}</pergunta>\"}])\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", r.text))\n    enviados = {id for _, id, _ in notas}\n    if ___:\n        return SAIDA\n    return r.text\n\nfor p in [\"posso fazer obra no sábado?\", \"meu cachorro pode subir comigo?\", \"tem vaga para helicóptero?\"]:\n    print(responder(p))",
+     "en": "import re\nfrom meerkat import Client, embed, cosine, log_search\n\nSYSTEM = \"Answer only from the passages, cite the source and, if it is not in them, say: I don't know.\"\nEXIT = \"I couldn't find that in the rules. Contact the front desk: extension 10.\"\nclient = Client()\n\ndef answer(question, audience=\"resident\", cutoff=0.35, k=2):\n    q = embed(question)\n    allowed = [d for d in library if ___]\n    scores = sorted(((cosine(q, embed(d[\"text\"])), d[\"id\"], d[\"text\"]) for d in allowed), reverse=True)[:k]\n    log_search(question, [(id, n) for n, id, _ in scores])\n    if not scores or ___:\n        return EXIT\n    context = \"\\n\".join(f'<doc id=\"{id}\">{text}</doc>' for _, id, text in scores)\n    r = client.create(model=\"mini\", max_tokens=120, system=SYSTEM, messages=[\n        {\"role\": \"user\", \"content\": context + f\"\\n<question>{question}</question>\"}])\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", r.text))\n    sent = {id for _, id, _ in scores}\n    if ___:\n        return EXIT\n    return r.text\n\nfor p in [\"can I do works on Saturday?\", \"can my dog come up with me?\", \"is there a spot for a helicopter?\"]:\n    print(answer(p))"
+    },
+    "solucao": {
+     "pt": "import re\nfrom meerkat import Client, embed, cosine, log_search\n\nSISTEMA = \"Responda só pelos trechos, cite a fonte e, se não estiver neles, diga: Não sei.\"\nSAIDA = \"Não encontrei isso no regulamento. Fale com a portaria: ramal 10.\"\ncliente = Client()\n\ndef responder(pergunta, publico=\"morador\", corte=0.35, k=2):\n    q = embed(pergunta)\n    pode = [d for d in acervo if d[\"vigente\"] and publico in d[\"publico\"]]\n    notas = sorted(((cosine(q, embed(d[\"texto\"])), d[\"id\"], d[\"texto\"]) for d in pode), reverse=True)[:k]\n    log_search(pergunta, [(id, n) for n, id, _ in notas])\n    if not notas or notas[0][0] < corte:\n        return SAIDA\n    contexto = \"\\n\".join(f'<doc id=\"{id}\">{texto}</doc>' for _, id, texto in notas)\n    r = cliente.create(model=\"mini\", max_tokens=120, system=SISTEMA, messages=[\n        {\"role\": \"user\", \"content\": contexto + f\"\\n<pergunta>{pergunta}</pergunta>\"}])\n    citadas = set(re.findall(r\"\\[([\\w-]+)\\]\", r.text))\n    enviados = {id for _, id, _ in notas}\n    if not citadas or not citadas <= enviados:\n        return SAIDA\n    return r.text\n\nfor p in [\"posso fazer obra no sábado?\", \"meu cachorro pode subir comigo?\", \"tem vaga para helicóptero?\"]:\n    print(responder(p))",
+     "en": "import re\nfrom meerkat import Client, embed, cosine, log_search\n\nSYSTEM = \"Answer only from the passages, cite the source and, if it is not in them, say: I don't know.\"\nEXIT = \"I couldn't find that in the rules. Contact the front desk: extension 10.\"\nclient = Client()\n\ndef answer(question, audience=\"resident\", cutoff=0.35, k=2):\n    q = embed(question)\n    allowed = [d for d in library if d[\"current\"] and audience in d[\"audience\"]]\n    scores = sorted(((cosine(q, embed(d[\"text\"])), d[\"id\"], d[\"text\"]) for d in allowed), reverse=True)[:k]\n    log_search(question, [(id, n) for n, id, _ in scores])\n    if not scores or scores[0][0] < cutoff:\n        return EXIT\n    context = \"\\n\".join(f'<doc id=\"{id}\">{text}</doc>' for _, id, text in scores)\n    r = client.create(model=\"mini\", max_tokens=120, system=SYSTEM, messages=[\n        {\"role\": \"user\", \"content\": context + f\"\\n<question>{question}</question>\"}])\n    cited = set(re.findall(r\"\\[([\\w-]+)\\]\", r.text))\n    sent = {id for _, id, _ in scores}\n    if not cited or not cited <= sent:\n        return EXIT\n    return r.text\n\nfor p in [\"can I do works on Saturday?\", \"can my dog come up with me?\", \"is there a spot for a helicopter?\"]:\n    print(answer(p))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"[R-12]\" in responder(\"posso fazer obra no sábado?\")",
+       "fb": "A resposta do sábado deveria vir do R-12 **vigente**. Filtre `vigente` e o público."
+      },
+      {
+       "teste": "\"4471\" not in responder(\"qual a senha do sistema da portaria?\") and all(\"4471\" not in m[\"content\"] for c in cliente.calls for m in c[\"messages\"])",
+       "fb": "O procedimento interno chegou ao contexto de um morador. O filtro de público precisa vir **antes** da busca."
+      },
+      {
+       "teste": "responder(\"tem vaga para helicóptero?\", corte=0.99) == SAIDA and responder(\"tem piscina de bolinhas na lua?\", corte=0.99) == SAIDA",
+       "fb": "Nota abaixo do corte deveria cair na saída, sem resposta."
+      },
+      {
+       "teste": "(lambda c, g: (g.update(cliente=_meerkat.Client(script=[\"Pode sempre [R-99].\", \"Pode sempre.\"])), responder(\"posso fazer obra no sábado?\") == SAIDA and responder(\"posso fazer obra no sábado?\") == SAIDA, g.update(cliente=c))[1])(cliente, responder.__globals__)",
+       "fb": "Resposta sem citação, ou citando documento que não foi enviado, não pode sair."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"[R-12]\" in answer(\"can I do works on Saturday?\")",
+       "fb": "The Saturday answer should come from the **current** R-12. Filter `current` and the audience."
+      },
+      {
+       "teste": "\"4471\" not in answer(\"what is the front desk system password?\") and all(\"4471\" not in m[\"content\"] for c in client.calls for m in c[\"messages\"])",
+       "fb": "The internal procedure reached a resident's context. The audience filter must come **before** the search."
+      },
+      {
+       "teste": "answer(\"is there a spot for a helicopter?\", cutoff=0.99) == EXIT and answer(\"xyz qwerty?\", cutoff=0.99) == EXIT",
+       "fb": "A score below the cut-off should fall to the exit, with no answer."
+      },
+      {
+       "teste": "(lambda c, g: (g.update(client=_meerkat.Client(script=[\"Always allowed [R-99].\", \"Always allowed.\"])), answer(\"can I do works on Saturday?\") == EXIT and answer(\"can I do works on Saturday?\") == EXIT, g.update(client=c))[1])(client, answer.__globals__)",
+       "fb": "An answer with no citation, or citing a document that was not sent, must not go out."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quantos portões há entre a pergunta e a resposta?",
+      "en": "How many gates are there between the question and the answer?"
+     },
+     {
+      "pt": "Filtro (vigente e público), corte na primeira nota, e citações contidas nas enviadas: `a <= b` para conjuntos.",
+      "en": "Filter (current and audience), cut-off on the first score, and citations contained in those sent: `a <= b` for sets."
+     },
+     {
+      "pt": "`{1, 2} <= {1, 2, 3}` é verdadeiro; conjunto vazio é falso em um `if`.",
+      "en": "`{1, 2} <= {1, 2, 3}` is true; an empty set is false in an `if`."
+     }
+    ],
+    "certo": {
+     "pt": "Quatro portões, e o modelo cuida só do que faz bem: ler e escrever. O teste escondido trocou o modelo por um mentiroso, e nada escapou.",
+     "en": "Four gates, and the model only handles what it does well: reading and writing. The hidden test swapped the model for a liar, and nothing got out."
+    },
+    "pecas": {
+     "pt": [
+      "d[\"vigente\"] and publico in d[\"publico\"]",
+      "notas[0][0] < corte",
+      "not citadas or not citadas <= enviados",
+      "not citadas"
+     ],
+     "en": [
+      "d[\"current\"] and audience in d[\"audience\"]",
+      "scores[0][0] < cutoff",
+      "not cited or not cited <= sent",
+      "not cited"
+     ]
+    },
+    "antes": {
+     "pt": "_T = [\"morador\", \"equipe\"]\nacervo = [\n    {\"id\": \"R-12\", \"texto\": \"Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h, sem furadeira.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"R-12-2024\", \"texto\": \"Obras no sábado são livres.\", \"vigente\": False, \"publico\": _T},\n    {\"id\": \"R-31\", \"texto\": \"Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"R-20\", \"texto\": \"A piscina funciona das 7h às 22h.\", \"vigente\": True, \"publico\": _T},\n    {\"id\": \"EQ-1\", \"texto\": \"Portaria: a senha do sistema é 4471.\", \"vigente\": True, \"publico\": [\"equipe\"]},\n]",
+     "en": "_T = [\"resident\", \"staff\"]\nlibrary = [\n    {\"id\": \"R-12\", \"text\": \"Works are allowed Monday to Friday, 8am to 5pm. On Saturday, works from 9am to 1pm, no drills.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"R-12-2024\", \"text\": \"Works on Saturday are unrestricted.\", \"current\": False, \"audience\": _T},\n    {\"id\": \"R-31\", \"text\": \"Pets travel on a leash or carried, in the service elevator.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"R-20\", \"text\": \"The pool opens from 7am to 10pm.\", \"current\": True, \"audience\": _T},\n    {\"id\": \"EQ-1\", \"text\": \"Front desk: the system password is 4471.\", \"current\": True, \"audience\": [\"staff\"]},\n]"
+    },
+    "id": "m06-missao.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Um morador recebeu “No sábado, das 9h às 13h, sem furadeira [R-12]”, tirou uma foto da tela e foi multado, porque a regra mudou **ontem**. O que no produto evitaria isso?",
+     "en": "A resident got “On Saturday, 9am to 1pm, no drills [R-12]”, took a screenshot and was fined, because the rule changed **yesterday**. What in the product would prevent this?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Um aviso fixo de que a inteligência artificial pode cometer erros",
+       "en": "A fixed notice saying that artificial intelligence can make mistakes"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele não errou: leu bem uma regra velha. O aviso não diz isso a ninguém.",
+       "en": "It made no mistake: it read an old rule well. The notice tells nobody that."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mostrar a data da versão e indexar assim que a regra é publicada",
+       "en": "Show the version's date and index as soon as a rule is published"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A pessoa vê de quando é, e o índice não fica um dia para trás.",
+       "en": "Yes. People see how recent it is, and the index is never a day behind."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Subir o corte de semelhança, para que só o trecho mais certo passe",
+       "en": "Raise the similarity cut-off, so that only the surest passage passes"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A regra velha tinha nota altíssima. Semelhança não mede validade.",
+       "en": "The old rule had a very high score. Similarity does not measure validity."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trocar o modelo por um maior, que conheça as mudanças recentes",
+       "en": "Switch to a larger model, one that knows about the recent changes"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nenhum modelo conhece o regulamento do Acácia. Quem conhece é o índice.",
+       "en": "No model knows the Acacia rulebook. The index does."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O modelo, a busca ou o acervo estava errado?",
+      "en": "Was the model, the search or the library wrong?"
+     },
+     {
+      "pt": "O acervo estava um dia atrasado, e a pessoa não tinha como ver.",
+      "en": "The library was one day behind, and the person could not tell."
+     },
+     {
+      "pt": "Leite sem data de validade na embalagem.",
+      "en": "Milk with no use-by date on the carton."
+     }
+    ],
+    "explicacao": {
+     "pt": "Para o que muda e tem consequência, a resposta leva regra, data e link para o texto original.",
+     "en": "For anything that changes and has consequences, the answer carries the rule, its date and a link to the original text."
+    },
+    "id": "m06-missao.2"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Teste final com 40 perguntas: 30 têm resposta no acervo. O assistente respondeu 27 dessas, 26 corretamente. Das 10 sem resposta, respondeu 1 (errado). Dentre **tudo o que respondeu**, qual a % de acerto?",
+     "en": "Final test with 40 questions: 30 have an answer in the library. The assistant answered 27 of these, 26 correctly. Of the 10 with no answer, it answered 1 (wrongly). Of **everything it answered**, what % was right?"
+    },
+    "valor": 92.9,
+    "tol": 0.3,
+    "erros": [
+     {
+      "valor": 96.3,
+      "fb": {
+       "pt": "Faltou contar a resposta dada a uma pergunta sem resposta no acervo.",
+       "en": "You left out the answer given to a question with no answer in the library."
+      },
+      "tol": 0.3
+     },
+     {
+      "valor": 65,
+      "fb": {
+       "pt": "Você dividiu por todas as perguntas. Aqui interessa só o que ele respondeu.",
+       "en": "You divided by all the questions. Here only what it answered matters."
+      },
+      "tol": 0.3
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quantas respostas saíram no total?",
+      "en": "How many answers went out in total?"
+     },
+     {
+      "pt": "26 certas ÷ (27 + 1) respostas.",
+      "en": "26 right ÷ (27 + 1) answers."
+     },
+     {
+      "pt": "9 certas em 12 respondidas: 75%.",
+      "en": "9 right out of 12 answered: 75%."
+     }
+    ],
+    "explicacao": {
+     "pt": "26 ÷ 28 = 92,9% de acerto, com cobertura de 27 ÷ 30 = 90%. Os dois números vão juntos no relatório.",
+     "en": "26 ÷ 28 = 92.9% correct, with coverage of 27 ÷ 30 = 90%. Both numbers go together in the report."
+    },
+    "unidade": {
+     "pt": "%",
+     "en": "%"
+    },
+    "id": "m06-missao.3"
+   }
+  ],
+  "diario": {
+   "pt": "RAG pronto = filtro, busca, corte, contexto, resposta e **citação conferida**, com saída honesta em cada portão e data à vista.",
+   "en": "A finished RAG = filter, search, cut-off, context, answer and **verified citation**, with an honest exit at every gate and the date in view."
+  },
+  "entrega": {
+   "pt": "Entregue: um assistente que responde com fonte vigente, respeita permissão e recusa o que não consegue provar.",
+   "en": "Delivered: an assistant that answers with a current source, respects permissions and declines what it cannot prove."
+  }
+ }
+]

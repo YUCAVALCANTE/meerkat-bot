@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tool calling em Python: quem pede e quem executa · Meerkat.bot</title>
+<meta name="description" content="Entenda o ciclo de chamada de ferramentas (function calling) com LLMs: pedido, execução, id e resposta. Prática no navegador.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/tool-calling-function-calling-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/tool-calling-function-calling-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Tool calling em Python: quem pede e quem executa · Meerkat.bot">
+<meta property="og:description" content="Entenda o ciclo de chamada de ferramentas (function calling) com LLMs: pedido, execução, id e resposta. Prática no navegador.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/tool-calling-function-calling-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Tool calling em Python: quem pede e quem executa","description":"Entenda o ciclo de chamada de ferramentas (function calling) com LLMs: pedido, execução, id e resposta. Prática no navegador.","url":"https://yucavalcante.com/meerkat-bot/aulas/tool-calling-function-calling-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Chamada de ferramenta"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Tool calling em Python","item":"https://yucavalcante.com/meerkat-bot/aulas/tool-calling-function-calling-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m07-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>Tool calling em Python: quem pede e quem executa</h1>
+      <p class="lead">Entenda o ciclo de chamada de ferramentas (function calling) com LLMs: pedido, execução, id e resposta. Prática no navegador.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O modelo não aperta botão</h3>
+      <p>Você descreve as ferramentas: nome, para que serve, quais argumentos. O modelo, em vez de responder, pode devolver um <strong>pedido</strong>: “quero <code>consultar_estoque</code> com <code>sku=L-70</code>”. E para, com <code>stop_reason</code> igual a <code>tool_use</code>.</p>
+      <p>O <strong>seu código</strong> decide se executa, executa e devolve o resultado na conversa, com o mesmo <code>id</code> do pedido. Só então o modelo escreve a resposta.</p>
+      <h3>Sem consultar, ele inventa</h3>
+      <p>Perguntei quantas lanternas L-70 a loja tem. Ele disse 3. Não tem nenhuma. Ele nem sabia que existia um estoque!</p>
+      <p>Tudo o que <strong>muda</strong> (estoque, preço, pedido, hora) vem de ferramenta. Tudo o que é <strong>texto estável</strong> vem de busca. O modelo sozinho só sabe conversar.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Chamada de ferramenta</dt><dd>Pedido estruturado do modelo para que o seu código rode uma função. É sugestão, não execução.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Feche o ciclo: execute o pedido do modelo, devolva o resultado com o <code>id</code> certo e chame o modelo de novo.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import Client, log_tool
+
+def consultar_estoque(sku):
+    return {&quot;L-70&quot;: 0, &quot;T-40&quot;: 6}.get(sku)
+
+FERRAMENTAS = [{&quot;name&quot;: &quot;consultar_estoque&quot;, &quot;description&quot;: &quot;Unidades disponíveis agora de um produto, pelo código.&quot;,
+                &quot;input_schema&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;sku&quot;: {&quot;type&quot;: &quot;string&quot;}}, &quot;required&quot;: [&quot;sku&quot;]}}]
+cliente = Client(script=[{&quot;tool&quot;: &quot;consultar_estoque&quot;, &quot;input&quot;: {&quot;sku&quot;: &quot;L-70&quot;}}, &quot;A L-70 está esgotada no momento.&quot;])
+mensagens = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tem a lanterna L-70?&quot;}]
+
+r = cliente.create(model=&quot;mini&quot;, max_tokens=100, tools=FERRAMENTAS, messages=mensagens)
+if r.stop_reason == &quot;tool_use&quot;:
+    pedido = r.tool_calls[0]
+    resultado = consultar_estoque(pedido.input[&quot;sku&quot;])
+    log_tool(pedido.name, pedido.input, resultado)
+    mensagens += [r.message, {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: pedido.id, &quot;content&quot;: json.dumps({&quot;unidades&quot;: resultado})}]
+    r = cliente.create(model=&quot;mini&quot;, max_tokens=100, tools=FERRAMENTAS, messages=mensagens)
+print(r.text)</code></pre>
+      <p class="conclusao">O estoque é <strong>zero</strong>, e o assistente disse a verdade. Zero e “produto não existe” são respostas diferentes: cuidado com <code>if resultado:</code>.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>O modelo <strong>pede</strong>, o código valida, executa e devolve com o mesmo <code>id</code>. O que muda vem de ferramenta, nunca da memória do modelo.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-1">Jogar “O pedido e quem executa”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The request and who runs it</summary>
+      <p>You describe the tools: name, purpose, arguments. Instead of answering, the model may return a <strong>request</strong>: “I want <code>check_stock</code> with <code>sku=L-70</code>”. And it stops, with <code>stop_reason</code> equal to <code>tool_use</code>.</p>
+      <p><strong>Your code</strong> decides whether to run it, runs it and returns the result in the conversation, with the same <code>id</code> as the request. Only then does the model write the answer.</p>
+      <p>I asked how many L-70 torches the shop has. It said 3. There are none. It didn&#x27;t even know there was a stock system!</p>
+      <p>Anything that <strong>changes</strong> (stock, price, orders, time) comes from a tool. Anything that is <strong>stable text</strong> comes from search. The model alone only knows how to talk.</p>
+    <p>The model <strong>asks</strong>; code validates, runs and returns with the same <code>id</code>. What changes comes from a tool, never from the model&#x27;s memory.</p>
+    <p><a href="../../?lang=en#/licao/m07-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../reranker-e-reescrita-de-pergunta-rag/">Reranker, reescrita de pergunta e permissões em RAG</a></li><li>Depois: <a href="../como-descrever-ferramentas-para-ia/">Como descrever ferramentas para um modelo de IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

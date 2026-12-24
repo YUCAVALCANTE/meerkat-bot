@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Few-shot: como escolher exemplos para o prompt · Meerkat.bot</title>
+<meta name="description" content="Quantos e quais exemplos colocar no prompt, por que não usar casos do teste e como medir acerto por categoria em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/few-shot-prompting-exemplos/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/few-shot-prompting-exemplos/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Few-shot: como escolher exemplos para o prompt · Meerkat.bot">
+<meta property="og:description" content="Quantos e quais exemplos colocar no prompt, por que não usar casos do teste e como medir acerto por categoria em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/few-shot-prompting-exemplos/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Few-shot: como escolher exemplos para o prompt","description":"Quantos e quais exemplos colocar no prompt, por que não usar casos do teste e como medir acerto por categoria em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/few-shot-prompting-exemplos/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Few-shot"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Few-shot","item":"https://yucavalcante.com/meerkat-bot/aulas/few-shot-prompting-exemplos/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m03-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 03</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 03 · A instrução que vira contrato</p>
+      <h1>Few-shot: como escolher exemplos para o prompt</h1>
+      <p class="lead">Quantos e quais exemplos colocar no prompt, por que não usar casos do teste e como medir acerto por categoria em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m03.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Mostrar em vez de explicar</h3>
+      <p>Às vezes três exemplos valem mais que dez regras. Mostrar pares de entrada e saída dentro do pedido se chama <strong>few-shot</strong>. Funciona bem para tom, formato e fronteiras difíceis de descrever.</p>
+      <p>O modelo copia <strong>tudo</strong> o que os exemplos têm em comum, inclusive o que você não queria: o tamanho, o assunto, a ordem. Se os três são sobre vazamento, ele passa a ver vazamento em todo canto.</p>
+      <h3>Cola na prova</h3>
+      <p>Peguei os 8 casos que o assistente errava no teste, virei exemplos no prompt, e o acerto foi a 100%!</p>
+      <p>Você mostrou o gabarito para o aluno, Tico. Exemplo que entra no prompt <strong>sai do teste</strong>. Senão você mede memória, não habilidade.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Few-shot</dt><dd>Pôr alguns exemplos resolvidos no pedido. Sem nenhum, é zero-shot. O modelo não é treinado de novo: ele só imita o padrão naquela chamada.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O acerto geral do classificador é 80%. Parece bom. Calcule o acerto <strong>por categoria</strong> para ver quem está pagando a conta.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code># pares (categoria certa, categoria prevista)
+casos = ([(&quot;barulho&quot;, &quot;barulho&quot;)] * 60 + [(&quot;agua&quot;, &quot;agua&quot;)] * 18 + [(&quot;agua&quot;, &quot;outro&quot;)] * 2
+         + [(&quot;elevador&quot;, &quot;elevador&quot;)] * 2 + [(&quot;elevador&quot;, &quot;outro&quot;)] * 8 + [(&quot;outro&quot;, &quot;barulho&quot;)] * 10)
+
+def acerto_por_classe(casos):
+    r = {}
+    for classe in sorted({real for real, _ in casos}):
+        previstos = [previsto for real, previsto in casos if real == classe]
+        r[classe] = sum(previsto == classe for previsto in previstos) / len(previstos)
+    return r
+
+print(&quot;total:&quot;, sum(real == previsto for real, previsto in casos) / len(casos))
+for classe, v in acerto_por_classe(casos).items():
+    print(f&quot;{classe:&lt;10} {v:.0%}&quot;)</code></pre>
+      <p class="conclusao">O elevador acerta 20% e “outro” acerta zero. Recado de elevador parado se perdendo é gente presa. A média escondeu, porque barulho é 60% dos casos.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Exemplos ensinam fronteira e formato: <strong>variados, equilibrados e fora do teste</strong>. Meça por categoria; a média esconde a que falha.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m03-2">Jogar “Exemplos que ensinam”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Examples that teach</summary>
+      <p>Sometimes three examples are worth more than ten rules. Showing input and output pairs inside the request is called <strong>few-shot</strong>. It works well for tone, format and boundaries that are hard to describe.</p>
+      <p>The model copies <strong>everything</strong> the examples share, including what you did not intend: length, subject, order. If all three are about leaks, it starts seeing leaks everywhere.</p>
+      <p>I took the 8 cases the assistant got wrong in the test, turned them into examples in the prompt, and accuracy went to 100%!</p>
+      <p>You showed the student the answer key, Tico. An example that enters the prompt <strong>leaves the test</strong>. Otherwise you measure memory, not skill.</p>
+    <p>Examples teach boundaries and format: <strong>varied, balanced and out of the test set</strong>. Measure per category; the average hides the one that fails.</p>
+    <p><a href="../../?lang=en#/licao/m03-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../como-escrever-prompt-de-sistema/">Como escrever um prompt de sistema que dá para testar</a></li><li>Depois: <a href="../saida-estruturada-json-schema-llm/">Saída estruturada: JSON Schema com modelos de linguagem</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

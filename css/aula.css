@@ -1,0 +1,38 @@
+/* Meerkat.bot · aulas abertas: uma folha impressa, para ler sem JavaScript */
+@font-face { font-family: 'Archivo Black'; font-weight: 400; src: url(../fontes/archivo-black-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url(../fontes/work-sans-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Work Sans'; font-weight: 700; src: url(../fontes/work-sans-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url(../fontes/jetbrains-mono-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; src: url(../fontes/jetbrains-mono-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+:root { --papel: #f2e7d0; --branco: #faf3e3; --azul: #25284a; --areia: #e7b45a; --coral: #e0553c; --coral-e: #a3301b; --rosa: #f0a0a8; --verde-c: #9ccbbb; --creme: #f7dfb0; --suave: #4b4a5e; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--azul); font: 400 1.1rem/1.62 'Work Sans', 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle, #25284a30 1.6px, transparent 2px) 0 0 / 11px 11px, var(--areia); }
+h1, h2, h3 { font-family: 'Archivo Black', 'Arial Black', sans-serif; font-weight: 400; line-height: 1.1; letter-spacing: -.012em; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 2px; } code, pre { font-family: 'JetBrains Mono', Consolas, monospace; font-variant-ligatures: none; }
+:not(pre) > code { background: #25284a17; padding: .05em .3em; font-size: .9em; overflow-wrap: anywhere; }
+:focus-visible { outline: 4px solid var(--azul); outline-offset: 3px; box-shadow: 0 0 0 3px var(--branco); }
+.pular { position: absolute; left: 1rem; top: -5rem; background: var(--azul); color: var(--papel); padding: .6rem 1rem; z-index: 9; } .pular:focus { top: .5rem; }
+.topo { background: var(--papel); border-bottom: 3px solid var(--azul); }
+.topo-in { display: flex; align-items: center; gap: .6rem 1rem; min-height: 66px; width: min(1100px, 100% - 1.5rem); margin: auto; flex-wrap: wrap; }
+.voltar-cf, .marca { text-decoration: none; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; } .voltar-cf { min-width: 44px; white-space: pre; }
+.marca { font: 400 1.3rem 'Archivo Black', 'Arial Black', sans-serif; letter-spacing: -.02em; } .marca b { font-weight: 400; color: var(--coral-e); } .marca img { border-radius: 8px; } .topo .btn { margin-left: auto; }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: .5rem 1.2rem; background: var(--azul); color: var(--branco); font-weight: 700; text-decoration: none; border-radius: 5px 12px 4px 9px / 10px 4px 11px 5px; box-shadow: 5px 6px 0 var(--coral); } .btn:hover { background: #343963; }
+.folha { position: relative; width: min(940px, 100% - 1.8rem); margin: 2.4rem auto 3rem; padding: 1.6rem clamp(1.1rem, 5vw, 3.2rem) 2.6rem; background: var(--papel); box-shadow: 11px 12px 0 var(--azul); }
+.trilha { font: 700 .84rem 'JetBrains Mono', monospace; padding-bottom: .6rem; border-bottom: 3px solid var(--azul); margin-bottom: 1.4rem; } .trilha a { display: inline-block; min-height: 24px; }
+.abre { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.kicker, h2 small { font: 700 .84rem/1.4 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0; color: var(--coral-e); margin: 0; } h2 small { display: block; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); margin: .4rem 0 .8rem; text-shadow: .045em .05em 0 var(--rosa); } .lead { font-size: 1.16rem; } h2 { font-size: 1.65rem; margin: 2.4rem 0 .7rem; } h3 { font-size: 1.2rem; margin: 1.6rem 0 .4rem; }
+.cena { border: 9px solid var(--branco); box-shadow: 6px 7px 0 var(--azul); rotate: 1.2deg; } .cena img { display: block; width: 100%; height: auto; }
+pre.codigo { background: var(--azul); color: var(--papel); padding: 1rem 1.2rem; overflow-x: auto; font-size: .92rem; line-height: 1.6; box-shadow: 6px 7px 0 var(--coral); }
+.rolagem { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: .98rem; } th { text-align: left; background: var(--azul); color: var(--papel); padding: .5rem .8rem; } td { border-bottom: 2px solid #25284a40; padding: .5rem .8rem; vertical-align: top; }
+dl div { margin-bottom: .8rem; } dt { font-weight: 700; background: var(--areia); width: fit-content; padding: 0 .5rem; } dd { margin: .25rem 0 0; }
+.conclusao { padding: .7rem 1.1rem; background: var(--creme); } .caderno { padding: .4rem 1.3rem .8rem; background: var(--verde-c); margin-top: 2.2rem; } .caderno h2 { margin-top: .8rem; }
+details { margin-top: 2.4rem; padding: .7rem 1.1rem; background: var(--branco); border: 2.5px solid var(--azul); } summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.vizinhas ul { list-style: none; padding: 1.1rem 0 0; display: grid; gap: .5rem; margin-top: 2.2rem; border-top: 3px solid var(--azul); }
+.mundo { display: grid; grid-template-columns: 220px 1fr; gap: 1.8rem; align-items: start; margin: 2.2rem 0; } .mundo ul { padding-left: 1.1rem; } .mundo li { margin-bottom: .3rem; } .mundo h2 { margin-top: 0; }
+.rodape { background: var(--papel); border-top: 3px solid var(--azul); text-align: center; padding: 1.6rem 1rem 2.2rem; font-size: 1rem; } .rodape a { display: inline-block; min-height: 28px; }
+@media (max-width: 700px) { .abre, .mundo { grid-template-columns: 1fr; gap: 1.2rem; } .abre .cena, .mundo .cena { width: 76%; } .vt { display: none; } .topo-in { flex-wrap: nowrap; } .topo .btn { padding: .5rem .8rem; font-size: .95rem; white-space: nowrap; } .marca { font-size: 1.1rem; } .folha { box-shadow: 6px 7px 0 var(--azul); } }
+@media (max-width: 360px) { .marca span { display: none; } }
+@media (max-width: 700px) { pre.codigo { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .84rem; padding: .9rem .9rem; } }
+@media (max-width: 480px) { .topo-in { width: calc(100% - 1.7rem); gap: .4rem; } .marca { font-size: 1.12rem; } .voltar-cf { min-width: 30px; } .topo .btn { font-size: .88rem; padding: .5rem .65rem; margin-right: 6px; } }
+pre.codigo { white-space: pre-wrap; overflow-wrap: anywhere; }

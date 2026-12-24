@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Como impedir que um agente de IA entre em loop · Meerkat.bot</title>
+<meta name="description" content="Limite de passos, orçamento, detecção de repetição e critério de conclusão para agentes, com código em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/limites-para-agente-de-ia-loop-infinito/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/limites-para-agente-de-ia-loop-infinito/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Como impedir que um agente de IA entre em loop · Meerkat.bot">
+<meta property="og:description" content="Limite de passos, orçamento, detecção de repetição e critério de conclusão para agentes, com código em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/limites-para-agente-de-ia-loop-infinito/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Como impedir que um agente de IA entre em loop","description":"Limite de passos, orçamento, detecção de repetição e critério de conclusão para agentes, com código em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/limites-para-agente-de-ia-loop-infinito/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["O laço que sabe parar"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Como impedir que um agente de IA entre em loop","item":"https://yucavalcante.com/meerkat-bot/aulas/limites-para-agente-de-ia-loop-infinito/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m08-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Como impedir que um agente de IA entre em loop</h1>
+      <p class="lead">Limite de passos, orçamento, detecção de repetição e critério de conclusão para agentes, com código em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Quatro freios</h3>
+      <p><strong>Passos</strong>: no máximo N voltas. <strong>Gasto</strong>: um teto em créditos. <strong>Repetição</strong>: mesma ferramenta com os mesmos argumentos, sem nada novo, é sinal de que ele empacou. <strong>Conclusão</strong>: um critério verificável de pronto.</p>
+      <p>Quando um freio aciona, o agente não some: ele devolve o motivo da parada, <strong>o que conseguiu</strong> e o que falta. No exercício você devolve o motivo e os passos; num sistema de verdade, devolva também o resultado parcial.</p>
+      <h3>“Terminei!”</h3>
+      <p>O agente respondeu “tarefa concluída com sucesso”. Fui ver, e a reserva não existia. Ele acreditou nele mesmo.</p>
+      <p>Pronto se confere <strong>no mundo</strong>: a reserva está no sistema? O arquivo abre? O teste passa? Nunca pela palavra de quem fez.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Ponha os freios no laço: teto de gasto e repetição (a mesma chamada pela <strong>terceira</strong> vez). Cada parada devolve o motivo.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from collections import Counter
+
+def rodar(cliente, tarefa, max_passos=8, teto=0.02):
+    mensagens, vistos = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: tarefa}], Counter()
+    for passo in range(1, max_passos + 1):
+        if cliente.spent &gt;= teto:
+            return {&quot;parou&quot;: &quot;budget&quot;, &quot;passos&quot;: passo - 1}
+        r = cliente.create(model=&quot;mini&quot;, max_tokens=200, tools=FERRAMENTAS, messages=mensagens)
+        if not r.tool_calls:
+            return {&quot;parou&quot;: &quot;done&quot;, &quot;passos&quot;: passo, &quot;texto&quot;: r.text}
+        mensagens.append(r.message)
+        for c in r.tool_calls:
+            assinatura = c.name + json.dumps(c.input, sort_keys=True)
+            vistos[assinatura] += 1
+            if vistos[assinatura] &gt;= 3:
+                return {&quot;parou&quot;: &quot;stuck&quot;, &quot;passos&quot;: passo}
+            mensagens.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: c.id, &quot;content&quot;: executar(c.name, c.input)})
+    return {&quot;parou&quot;: &quot;steps&quot;, &quot;passos&quot;: max_passos}
+
+print(rodar(bom, &quot;ache um hostel em Olinda&quot;))
+print(rodar(teimoso, &quot;ache um hostel em Olinda&quot;))
+print(rodar(curioso, &quot;ache um hostel em Olinda&quot;))</code></pre>
+      <p class="conclusao">Três agentes, três motivos diferentes. O motivo da parada é o primeiro dado que você olha quando algo dá errado.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Freios de <strong>passos, gasto e repetição</strong>, e um pronto conferido no mundo, fora do alcance do agente. Toda parada diz o motivo e entrega o que tem.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m08-2">Jogar “O laço que sabe parar”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The loop that knows when to stop</summary>
+      <p><strong>Steps</strong>: at most N rounds. <strong>Spending</strong>: a ceiling in credits. <strong>Repetition</strong>: the same tool with the same arguments and nothing new means it is stuck. <strong>Completion</strong>: a checkable definition of done.</p>
+      <p>When a brake trips, the agent does not vanish: it returns the reason it stopped, <strong>what it has</strong> and what is left. In the exercise you return the reason and the steps; in a real system, return the partial result too.</p>
+      <p>The agent replied “task completed successfully”. I checked, and there was no booking. It believed itself.</p>
+      <p>Done is checked <strong>in the world</strong>: is the booking in the system? Does the file open? Does the test pass? Never on the word of whoever did it.</p>
+    <p>Brakes for <strong>steps, spending and repetition</strong>, and a done that is checked in the world, out of the agent&#x27;s reach. Every stop states its reason and hands over what it has.</p>
+    <p><a href="../../?lang=en#/licao/m08-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../agente-de-ia-ou-workflow/">Agente de IA ou fluxo fixo: como decidir</a></li><li>Depois: <a href="../erro-composto-em-agentes-de-ia/">Por que agentes de IA falham: o erro composto</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

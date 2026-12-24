@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Como validar argumentos de ferramentas chamadas por IA · Meerkat.bot</title>
+<meta name="description" content="Lista de permitidos, identidade pela sessão e mensagens de erro que ajudam o modelo a se corrigir. Prática em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/validar-argumentos-de-ferramentas-llm/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/validar-argumentos-de-ferramentas-llm/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Como validar argumentos de ferramentas chamadas por IA · Meerkat.bot">
+<meta property="og:description" content="Lista de permitidos, identidade pela sessão e mensagens de erro que ajudam o modelo a se corrigir. Prática em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/validar-argumentos-de-ferramentas-llm/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Como validar argumentos de ferramentas chamadas por IA","description":"Lista de permitidos, identidade pela sessão e mensagens de erro que ajudam o modelo a se corrigir. Prática em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/validar-argumentos-de-ferramentas-llm/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Erro que ensina"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Como validar argumentos de ferramentas chamadas por IA","item":"https://yucavalcante.com/meerkat-bot/aulas/validar-argumentos-de-ferramentas-llm/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m07-3">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>Como validar argumentos de ferramentas chamadas por IA</h1>
+      <p class="lead">Lista de permitidos, identidade pela sessão e mensagens de erro que ajudam o modelo a se corrigir. Prática em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Argumento é entrada de estranho</h3>
+      <p>O modelo pode mandar um código que não existe, uma quantidade absurda ou o pedido de <strong>outra pessoa</strong>. Trate os argumentos como você trata um formulário da internet: valide sempre, no seu código.</p>
+      <p>E a identidade nunca vem do modelo. Quem é a pessoa vem da <strong>sessão</strong> que o seu sistema autenticou. <code>cancelar(pedido, cliente=&quot;Lia&quot;)</code> com o cliente escolhido pelo modelo é uma porta aberta.</p>
+      <h3>Fale com quem vai ler</h3>
+      <p>Devolvi <code>KeyError: &#x27;L70&#x27;</code> para o modelo. Ele pediu desculpas para o cliente e desistiu.</p>
+      <p>Quem lê o erro é o modelo. Diga o que houve <strong>e o que tentar</strong>: “código L70 não existe; o formato é L-70; parecidos: L-70, L-90”. Ele conserta sozinho na próxima volta. Só não mande senha, caminho de arquivo nem detalhe interno: ele pode repetir tudo.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva <code>executar</code>: ferramenta fora do registro, argumento inválido e item inexistente voltam como <strong>texto de erro útil</strong>, sem derrubar o programa.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import validate, log, log_tool
+
+CATALOGO = {&quot;L-70&quot;: 0, &quot;L-90&quot;: 12, &quot;T-40&quot;: 6}
+
+def consultar_estoque(sku):
+    if sku not in CATALOGO:
+        raise LookupError(f&quot;código {sku} não existe; conhecidos: {&#x27;, &#x27;.join(CATALOGO)}&quot;)
+    return {&quot;unidades&quot;: CATALOGO[sku]}
+
+registro = {&quot;consultar_estoque&quot;: (consultar_estoque, {&quot;type&quot;: &quot;object&quot;, &quot;required&quot;: [&quot;sku&quot;], &quot;additionalProperties&quot;: False, &quot;properties&quot;: {&quot;sku&quot;: {&quot;type&quot;: &quot;string&quot;}}})}
+
+def executar(nome, args):
+    if nome not in registro:
+        return {&quot;erro&quot;: f&quot;ferramenta desconhecida: {nome}&quot;}
+    funcao, esquema = registro[nome]
+    problemas = validate(args, esquema)
+    if problemas:
+        return {&quot;erro&quot;: &quot;; &quot;.join(problemas)}
+    try:
+        return funcao(**args)
+    except LookupError as e:
+        return {&quot;erro&quot;: str(e)}
+    except Exception as e:
+        log(f&quot;{nome}: {e!r}&quot;, ok=False)  # detalhe só no seu registro
+        return {&quot;erro&quot;: &quot;falha interna; não tente de novo agora&quot;}
+
+for nome, args in [(&quot;consultar_estoque&quot;, {&quot;sku&quot;: &quot;L-90&quot;}), (&quot;consultar_estoque&quot;, {&quot;sku&quot;: &quot;L70&quot;}), (&quot;consultar_estoque&quot;, {&quot;cod&quot;: 5}), (&quot;apagar_tudo&quot;, {})]:
+    r = executar(nome, args)
+    log_tool(nome, args, json.dumps(r, ensure_ascii=False), ok=&quot;erro&quot; not in r)
+    print(r)</code></pre>
+      <p class="conclusao">O registro é uma <strong>lista de permitidos</strong>: o que não está nele não existe. É mais seguro que uma lista de proibidos, que sempre esquece alguém.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Valide argumento como formulário de estranho. Identidade vem da <strong>sessão</strong>. O erro diz o que houve e o que tentar, sem segredo nenhum.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-3">Jogar “Erro que ensina”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Errors that teach</summary>
+      <p>The model may send a code that doesn&#x27;t exist, an absurd quantity or <strong>someone else&#x27;s</strong> order. Treat arguments as you would a form from the internet: always validate, in your code.</p>
+      <p>And identity never comes from the model. Who the person is comes from the <strong>session</strong> your system authenticated. <code>cancel(order, customer=&quot;Lia&quot;)</code> with the customer chosen by the model is an open door.</p>
+      <p>I returned <code>KeyError: &#x27;L70&#x27;</code> to the model. It apologised to the customer and gave up.</p>
+      <p>The model is the one reading the error. Say what happened <strong>and what to try</strong>: “code L70 does not exist; the format is L-70; similar: L-70, L-90”. It fixes itself next round. Just never send passwords, file paths or internals: it may repeat them all.</p>
+    <p>Validate arguments like a stranger&#x27;s form. Identity comes from the <strong>session</strong>. Errors say what happened and what to try, with no secrets.</p>
+    <p><a href="../../?lang=en#/licao/m07-3">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../como-descrever-ferramentas-para-ia/">Como descrever ferramentas para um modelo de IA</a></li><li>Depois: <a href="../loop-de-ferramentas-agente-python/">O laço de ferramentas de um assistente de IA em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

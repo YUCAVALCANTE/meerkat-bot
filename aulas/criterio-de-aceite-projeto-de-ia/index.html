@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Critério de aceite para projetos de IA, com exemplos · Meerkat.bot</title>
+<meta name="description" content="Como trocar “que seja útil” por critérios que dá para testar em um assistente com IA. Exemplos e exercício em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/criterio-de-aceite-projeto-de-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/criterio-de-aceite-projeto-de-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Critério de aceite para projetos de IA, com exemplos · Meerkat.bot">
+<meta property="og:description" content="Como trocar “que seja útil” por critérios que dá para testar em um assistente com IA. Exemplos e exercício em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/criterio-de-aceite-projeto-de-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Critério de aceite para projetos de IA, com exemplos","description":"Como trocar “que seja útil” por critérios que dá para testar em um assistente com IA. Exemplos e exercício em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/criterio-de-aceite-projeto-de-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Critério de aceite"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Critério de aceite para projetos de IA, com exemplos","item":"https://yucavalcante.com/meerkat-bot/aulas/criterio-de-aceite-projeto-de-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m01-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 01 · O posto de triagem</p>
+      <h1>Critério de aceite para projetos de IA, com exemplos</h1>
+      <p class="lead">Como trocar “que seja útil” por critérios que dá para testar em um assistente com IA. Exemplos e exercício em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m01.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>“Que seja útil”</h3>
+      <p>O pedido da biblioteca diz: “o assistente deve ser útil, rápido e não errar”. Nenhuma dessas três palavras dá para testar. Se não dá para testar, na entrega cada um vai achar uma coisa.</p>
+      <p>Um critério de aceite diz <strong>o que medir, em quais casos, com que régua e qual o mínimo</strong>. “Em 50 perguntas reais sobre empréstimo, pelo menos 45 citam o artigo certo, e nenhuma inventa prazo.”</p>
+      <h3>Nem todo erro é igual</h3>
+      <p>Separe <strong>meta</strong> de <strong>proibição</strong>. Meta aceita alguma falha: 90% de respostas completas. Proibição é zero nos testes: mostrar dado de outro morador, prometer reembolso, inventar regra.</p>
+      <p>E sempre meça o que existe hoje. Se o atendente humano acerta 92%, pedir 99% ao assistente no primeiro mês é ficção; aceitar 70% também.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Critério de aceite</dt><dd>Condição medível, combinada antes de construir, que diz se a entrega serve.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Transforme o critério em código. O assistente respondeu 10 perguntas de teste. Calcule a taxa de citação certa e verifique as duas condições: <strong>meta</strong> de 80% e <strong>zero</strong> prazos inventados.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code># (citou o artigo certo?, inventou prazo?)
+resultados = [(True, False), (True, False), (True, False), (False, False), (True, False),
+              (True, True), (True, False), (True, False), (True, False), (True, False)]
+
+taxa = sum(citou for citou, _ in resultados) / len(resultados)
+invencoes = sum(inventou for _, inventou in resultados)
+
+aprovado = taxa &gt;= 0.8 and invencoes == 0
+print(f&quot;citação certa: {taxa:.0%} · prazos inventados: {invencoes}&quot;)
+print(&quot;aprovado:&quot;, aprovado)</code></pre>
+      <p class="conclusao">90% de citação certa e mesmo assim reprovado. A proibição existe para isto: média boa não esconde o caso que dá processo.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Critério de aceite tem <strong>casos, régua e mínimo</strong>. Separe <strong>meta</strong> (tolera falha) de <strong>proibição</strong> (zero) e leia os erros, não só a média.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m01-4">Jogar “Critério de aceite”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Acceptance criteria</summary>
+      <p>The library&#x27;s request says: “the assistant must be helpful, fast and never wrong”. None of those can be tested. If it cannot be tested, at delivery everyone will have a different opinion.</p>
+      <p>An acceptance criterion states <strong>what to measure, on which cases, with what ruler and what minimum</strong>. “On 50 real questions about loans, at least 45 cite the right article, and none makes up a deadline.”</p>
+      <p>Separate a <strong>target</strong> from a <strong>prohibition</strong>. A target tolerates some failure: 90% complete answers. A prohibition means zero in testing: showing another resident&#x27;s data, promising a refund, making up a rule.</p>
+      <p>And always measure what exists today. If the human attendant gets 92% right, asking the assistant for 99% in month one is fiction; so is accepting 70%.</p>
+    <p>An acceptance criterion has <strong>cases, a ruler and a minimum</strong>. Separate a <strong>target</strong> (tolerates failure) from a <strong>prohibition</strong> (zero), and read the errors, not just the average.</p>
+    <p><a href="../../?lang=en#/licao/m01-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../custo-do-erro-em-ia-revisao-humana/">Quanto custa o erro de uma IA e quando ter revisão humana</a></li><li>Depois: <a href="../roteador-de-pedidos-ia-python/">Roteador de pedidos com IA em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

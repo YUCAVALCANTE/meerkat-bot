@@ -1,0 +1,1893 @@
+[
+ {
+  "id": "m05-1",
+  "mundo": "05",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Sentido em números",
+   "en": "Meaning in numbers"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Um endereço para cada texto",
+     "en": "An address for every text"
+    },
+    "texto": [
+     {
+      "pt": "Um modelo de **embedding** transforma um texto em uma lista de números, um **vetor**. Textos de sentido parecido ganham vetores que apontam para o mesmo lado, mesmo sem palavras em comum.",
+      "en": "An **embedding** model turns a text into a list of numbers, a **vector**. Texts with similar meaning get vectors that point the same way, even with no words in common."
+     },
+     {
+      "pt": "Os números sozinhos não dizem nada. Só servem para **comparar**. E só com vetores do **mesmo modelo**: misturar dois modelos é comparar um CEP com um telefone.",
+      "en": "The numbers alone say nothing. They are only good for **comparing**. And only with vectors from the **same model**: mixing two models is comparing a postcode with a phone number."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Embedding",
+      "en": "Embedding"
+     },
+     "def": {
+      "pt": "Vetor que representa o sentido de um texto, aprendido por um modelo a partir de muitos textos.",
+      "en": "A vector representing the meaning of a text, learnt by a model from many texts."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Aqui dá para espiar dentro",
+     "en": "Here you can peek inside"
+    },
+    "texto": [
+     {
+      "pt": "Nos modelos reais são centenas ou milhares de dimensões, e nenhuma tem nome. Na nossa oficina, cada dimensão é um assunto (barulho, piscina, animal...), para você entender a mecânica. A conta é a mesma.",
+      "en": "Real models have hundreds or thousands of dimensions, none with a name. In our workshop each dimension is a topic (noise, pool, pets...), so you can see the mechanics. The maths is the same."
+     },
+     {
+      "pt": "Parecido **não** quer dizer verdadeiro, nem atual, nem permitido. “Pode obra no sábado” e “não pode obra no sábado” são vizinhos de porta.",
+      "en": "Similar does **not** mean true, or current, or allowed. “Works allowed on Saturday” and “works not allowed on Saturday” are next-door neighbours."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Ache o documento mais próximo de cada pergunta. O índice guarda o vetor de cada documento; a pergunta passa pelo **mesmo** `embed`.",
+     "en": "Find the document closest to each question. The index holds each document's vector; the question goes through the **same** `embed`."
+    },
+    "base": {
+     "pt": "from meerkat import embed, cosine\n\nindice = {id: embed(texto) for id, texto in docs.items()}\n\ndef buscar(pergunta):\n    q = ___\n    return max(indice, key=lambda id: ___)\n\nfor p in [\"meu cachorro pode subir comigo?\", \"dá para nadar à noite?\", \"posso usar a furadeira no sábado?\"]:\n    print(buscar(p), \"<-\", p)",
+     "en": "from meerkat import embed, cosine\n\nindex = {id: embed(text) for id, text in docs.items()}\n\ndef search_docs(question):\n    q = ___\n    return max(index, key=lambda id: ___)\n\nfor p in [\"can my dog come up with me?\", \"can I swim at night?\", \"can I use a drill on Saturday?\"]:\n    print(search_docs(p), \"<-\", p)"
+    },
+    "solucao": {
+     "pt": "from meerkat import embed, cosine\n\nindice = {id: embed(texto) for id, texto in docs.items()}\n\ndef buscar(pergunta):\n    q = embed(pergunta)\n    return max(indice, key=lambda id: cosine(q, indice[id]))\n\nfor p in [\"meu cachorro pode subir comigo?\", \"dá para nadar à noite?\", \"posso usar a furadeira no sábado?\"]:\n    print(buscar(p), \"<-\", p)",
+     "en": "from meerkat import embed, cosine\n\nindex = {id: embed(text) for id, text in docs.items()}\n\ndef search_docs(question):\n    q = embed(question)\n    return max(index, key=lambda id: cosine(q, index[id]))\n\nfor p in [\"can my dog come up with me?\", \"can I swim at night?\", \"can I use a drill on Saturday?\"]:\n    print(search_docs(p), \"<-\", p)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "buscar(\"meu cachorro pode subir comigo?\") == \"animais\"",
+       "fb": "A pergunta do cachorro deveria achar a regra dos animais. Compare o vetor da pergunta com o de cada documento."
+      },
+      {
+       "teste": "buscar(\"dá para nadar à noite?\") == \"piscina\" and buscar(\"posso usar a furadeira no sábado?\") == \"obras\"",
+       "fb": "Nadar deveria achar a piscina, e furadeira, as obras."
+      }
+     ],
+     "en": [
+      {
+       "teste": "search_docs(\"can my dog come up with me?\") == \"pets\"",
+       "fb": "The dog question should find the pets rule. Compare the question's vector with each document's."
+      },
+      {
+       "teste": "search_docs(\"can I swim at night?\") == \"pool\" and search_docs(\"can I use a drill on Saturday?\") == \"works\"",
+       "fb": "Swimming should find the pool, and the drill, the works."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que precisa ser comparado com o quê?",
+      "en": "What must be compared with what?"
+     },
+     {
+      "pt": "Primeiro `embed` na pergunta; depois `cosine` entre ela e `indice[id]`.",
+      "en": "First `embed` the question; then `cosine` between it and `index[id]`."
+     },
+     {
+      "pt": "`max(notas, key=lambda n: notas[n])` devolve o nome com a maior nota.",
+      "en": "`max(scores, key=lambda n: scores[n])` returns the name with the highest score."
+     }
+    ],
+    "certo": {
+     "pt": "“Cachorro” achou “animais de estimação”, e “nadar” achou “piscina”, sem nenhuma palavra igual. Uma busca por texto comum voltaria vazia.",
+     "en": "“Dog” found “pets” and “swim” found “pool”, with no shared word. An ordinary text search would have come back empty."
+    },
+    "pecas": {
+     "pt": [
+      "embed(pergunta)",
+      "pergunta",
+      "cosine(q, indice[id])",
+      "len(docs[id])"
+     ],
+     "en": [
+      "embed(question)",
+      "question",
+      "cosine(q, index[id])",
+      "len(docs[id])"
+     ]
+    },
+    "antes": {
+     "pt": "docs = {\n    \"obras\": \"Obras são permitidas de segunda a sexta, das 8h às 17h, e no sábado, das 9h às 13h.\",\n    \"piscina\": \"A piscina funciona das 7h às 22h. Convidados só com o morador presente.\",\n    \"animais\": \"Animais de estimação circulam no colo ou na coleira pelo elevador de serviço.\",\n}",
+     "en": "docs = {\n    \"works\": \"Works are allowed Monday to Friday, 8am to 5pm, and Saturday, 9am to 1pm.\",\n    \"pool\": \"The pool opens from 7am to 10pm. Guests only with the resident present.\",\n    \"pets\": \"Pets travel on a leash or carried, in the service elevator.\",\n}"
+    },
+    "id": "m05-1.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Alguém pergunta: “posso pousar um drone na sacada?”. Não há regra sobre drones. O que a busca por sentido devolve?",
+     "en": "Someone asks: “can I land a drone on my balcony?”. There is no rule about drones. What does the meaning search return?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Uma lista vazia, porque nenhum documento fala de drones",
+       "en": "An empty list, because none of the documents mentions drones"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quem volta vazia é a busca por palavras. Esta sempre tem um primeiro lugar.",
+       "en": "Word search is what comes back empty. This one always has a first place."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O documento menos distante, mesmo sem nada a ver",
+       "en": "The least distant document, even if it is unrelated"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Sempre existe um mais próximo. Cabe a você dizer se está perto o bastante.",
+       "en": "Yes. There is always a closest one. It is up to you to say whether it is close enough."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um erro, porque a palavra drone não existe no índice",
+       "en": "An error, because the word drone does not exist in the index"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O modelo gera vetor para qualquer texto, conhecido ou não.",
+       "en": "The model produces a vector for any text, known or not."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Todos os documentos, com a mesma nota para cada um deles",
+       "en": "All of the documents, with the same score for each of them"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "As notas saem baixas, mas diferentes. Alguma será a maior.",
+       "en": "Scores come out low, but different. One of them will be the highest."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "“O mais próximo” é o mesmo que “próximo”?",
+      "en": "Is “the closest” the same as “close”?"
+     },
+     {
+      "pt": "`max` sempre devolve alguém, até entre notas péssimas.",
+      "en": "`max` always returns someone, even among terrible scores."
+     },
+     {
+      "pt": "O restaurante mais perto no deserto pode estar a 200 km.",
+      "en": "The nearest restaurant in the desert may be 200 km away."
+     }
+    ],
+    "explicacao": {
+     "pt": "Por isso o sistema precisa de um limite para dizer “não achei”. É assunto do mundo 06.",
+     "en": "That is why the system needs a threshold for saying “not found”. World 06 covers it."
+    },
+    "id": "m05-1.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Que tipo de busca resolve melhor cada pergunta?",
+     "en": "Which kind of search handles each question best?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "sen",
+       "texto": {
+        "pt": "Por sentido",
+        "en": "By meaning"
+       }
+      },
+      {
+       "id": "pal",
+       "texto": {
+        "pt": "Por palavras",
+        "en": "By words"
+       }
+      },
+      {
+       "id": "sql",
+       "texto": {
+        "pt": "Consulta com filtro",
+        "en": "Filtered query"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "“algo para dormir no mato sem me molhar”",
+        "en": "“something to sleep in outdoors without getting wet”"
+       },
+       "certa": "sen",
+       "fb": {
+        "pt": "Ninguém disse “barraca impermeável”.",
+        "en": "Nobody said “waterproof tent”."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“erro E-4471 no leitor de cartão”",
+        "en": "“error E-4471 on the card reader”"
+       },
+       "certa": "pal",
+       "fb": {
+        "pt": "Um código só serve se for exatamente ele.",
+        "en": "A code is only useful if it is exactly that one."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“pedidos acima de 500 reais em março”",
+        "en": "“orders above 500 in March”"
+       },
+       "certa": "sql",
+       "fb": {
+        "pt": "Conta e data são trabalho de banco de dados.",
+        "en": "Amounts and dates are a database's job."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“meu filho pequeno pode entrar sozinho na água?”",
+        "en": "“can my little boy go in the water alone?”"
+       },
+       "certa": "sen",
+       "fb": {
+        "pt": "A regra fala de “menores” e “piscina”.",
+        "en": "The rule talks about “minors” and the “pool”."
+       }
+      },
+      {
+       "texto": {
+        "pt": "“manual do modelo TX-90”",
+        "en": "“manual for model TX-90”"
+       },
+       "certa": "pal",
+       "fb": {
+        "pt": "TX-90 e TX-80 são quase iguais em sentido e muito diferentes na sua mão.",
+        "en": "TX-90 and TX-80 are nearly equal in meaning and very different in your hand."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "A pessoa sabe o nome exato do que procura?",
+      "en": "Does the person know the exact name of what they seek?"
+     },
+     {
+      "pt": "Código e nome próprio: palavras. Descrição: sentido. Número, soma e data: banco.",
+      "en": "Codes and proper names: words. Descriptions: meaning. Numbers, sums and dates: database."
+     },
+     {
+      "pt": "Na livraria: “o ISBN tal” ou “aquele de um menino bruxo”.",
+      "en": "In a bookshop: “ISBN such-and-such” or “the one about a boy wizard”."
+     }
+    ],
+    "explicacao": {
+     "pt": "Busca por sentido é uma ferramenta, não um substituto para as outras duas.",
+     "en": "Search by meaning is one tool, not a replacement for the other two."
+    },
+    "id": "m05-1.3"
+   }
+  ],
+  "diario": {
+   "pt": "Embedding é o endereço do sentido. Serve para **comparar**, só com vetores do mesmo modelo, e **sempre** existe um mais próximo, até quando nada serve.",
+   "en": "An embedding is an address for meaning. It is for **comparing**, only with vectors from the same model, and there is **always** a closest one, even when nothing fits."
+  }
+ },
+ {
+  "id": "m05-2",
+  "mundo": "05",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O ângulo entre dois textos",
+   "en": "The angle between two texts"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Direção, não tamanho",
+     "en": "Direction, not length"
+    },
+    "texto": [
+     {
+      "pt": "O **cosseno** mede o ângulo entre dois vetores: 1 é a mesma direção, 0 é nada a ver, −1 é a direção oposta. Ele ignora o tamanho do vetor e olha só para onde aponta.",
+      "en": "The **cosine** measures the angle between two vectors: 1 is the same direction, 0 is unrelated, −1 is the opposite direction. It ignores the vector's length and looks only at where it points."
+     },
+     {
+      "pt": "A conta: multiplique posição por posição e some (o **produto escalar**); divida pelo tamanho de cada vetor.",
+      "en": "The sum: multiply position by position and add up (the **dot product**); divide by the length of each vector."
+     },
+     {
+      "pt": "Se os vetores já vêm com tamanho 1, o produto escalar **é** o cosseno. Por isso muita gente normaliza antes de guardar. Confira se o seu modelo e o seu banco já fazem isso.",
+      "en": "If vectors already have length 1, the dot product **is** the cosine. That is why many people normalise before storing. Check whether your model and database already do it."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "0,82 é bom?",
+     "en": "Is 0.82 good?"
+    },
+    "texto": [
+     {
+      "pt": "Vi que um par deu 0,82 e escrevi no código: “acima de 0,8 é relevante”. Aí trocamos de modelo de embedding e tudo passou a dar acima de 0,8.",
+      "en": "I saw one pair score 0.82 and wrote in the code: “above 0.8 is relevant”. Then we changed embedding model and everything started scoring above 0.8."
+     },
+     {
+      "pt": "Cosseno não é porcentagem. Cada modelo tem a sua escala. O corte sai dos **seus** exemplos, e muda quando o modelo muda.",
+      "en": "Cosine is not a percentage. Each model has its own scale. The cut-off comes from **your** examples, and changes when the model changes."
+     }
+    ],
+    "quem": "tico"
+   },
+   {
+    "titulo": {
+     "pt": "Escolher o modelo de embedding",
+     "en": "Choosing the embedding model"
+    },
+    "texto": [
+     {
+      "pt": "Quatro perguntas. Ele vai bem em **português**? Aceita o tamanho dos seus trechos? Pede modos diferentes para **pergunta** e **documento** (muitos pedem, e trocar os dois derruba a busca em silêncio)? Quantas **dimensões** tem, já que o dobro delas ocupa o dobro do espaço?",
+      "en": "Four questions. Does it do well in **your language**? Does it accept the length of your passages? Does it want different modes for **questions** and **documents** (many do, and mixing them up quietly ruins the search)? How many **dimensions** does it have, since twice as many take twice the space?"
+     },
+     {
+      "pt": "Ranking público serve para montar a lista curta. Quem decide é o **seu** conjunto de ouro, com as suas perguntas. E trocar depois custa refazer o índice inteiro.",
+      "en": "Public rankings are good for a shortlist. What decides is **your** golden set, with your questions. And changing later means rebuilding the whole index."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "A = (3, 4) e B = (4, 3). Qual é o cosseno entre eles?",
+     "en": "A = (3, 4) and B = (4, 3). What is the cosine between them?"
+    },
+    "valor": 0.96,
+    "tol": 0.005,
+    "erros": [
+     {
+      "valor": 24,
+      "fb": {
+       "pt": "Esse é o produto escalar. Falta dividir pelos dois tamanhos.",
+       "en": "That is the dot product. You still need to divide by both lengths."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto dá 3 × 4 + 4 × 3?",
+      "en": "What is 3 × 4 + 4 × 3?"
+     },
+     {
+      "pt": "Divida o produto escalar pelo tamanho de A vezes o tamanho de B. O tamanho de (3, 4) é √(9 + 16) = 5.",
+      "en": "Divide the dot product by the length of A times the length of B. The length of (3, 4) is √(9 + 16) = 5."
+     },
+     {
+      "pt": "Para (1, 0) e (3, 4): 3 ÷ (1 × 5) = 0,6.",
+      "en": "For (1, 0) and (3, 4): 3 ÷ (1 × 5) = 0.6."
+     }
+    ],
+    "explicacao": {
+     "pt": "24 ÷ (5 × 5) = 0,96: quase a mesma direção.",
+     "en": "24 ÷ (5 × 5) = 0.96: almost the same direction."
+    },
+    "id": "m05-2.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva o cosseno à mão, sem biblioteca. E cuide do vetor de zeros, que não aponta para lado nenhum: devolva 0.",
+     "en": "Write the cosine by hand, without a library. And handle the all-zeros vector, which points nowhere: return 0."
+    },
+    "base": {
+     "pt": "import math\n\ndef cosseno(a, b):\n    escalar = sum(___ for x, y in zip(a, b))\n    norma_a = math.sqrt(sum(x * x for x in a))\n    norma_b = math.sqrt(sum(y * y for y in b))\n    if ___:\n        return 0.0\n    return escalar / (___)\n\nprint(round(cosseno([3, 4], [4, 3]), 2))\nprint(round(cosseno([3, 4], [30, 40]), 2))\nprint(cosseno([1, 0], [0, 0]))",
+     "en": "import math\n\ndef cosine_of(a, b):\n    dot = sum(___ for x, y in zip(a, b))\n    norm_a = math.sqrt(sum(x * x for x in a))\n    norm_b = math.sqrt(sum(y * y for y in b))\n    if ___:\n        return 0.0\n    return dot / (___)\n\nprint(round(cosine_of([3, 4], [4, 3]), 2))\nprint(round(cosine_of([3, 4], [30, 40]), 2))\nprint(cosine_of([1, 0], [0, 0]))"
+    },
+    "solucao": {
+     "pt": "import math\n\ndef cosseno(a, b):\n    escalar = sum(x * y for x, y in zip(a, b))\n    norma_a = math.sqrt(sum(x * x for x in a))\n    norma_b = math.sqrt(sum(y * y for y in b))\n    if norma_a == 0 or norma_b == 0:\n        return 0.0\n    return escalar / (norma_a * norma_b)\n\nprint(round(cosseno([3, 4], [4, 3]), 2))\nprint(round(cosseno([3, 4], [30, 40]), 2))\nprint(cosseno([1, 0], [0, 0]))",
+     "en": "import math\n\ndef cosine_of(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    norm_a = math.sqrt(sum(x * x for x in a))\n    norm_b = math.sqrt(sum(y * y for y in b))\n    if norm_a == 0 or norm_b == 0:\n        return 0.0\n    return dot / (norm_a * norm_b)\n\nprint(round(cosine_of([3, 4], [4, 3]), 2))\nprint(round(cosine_of([3, 4], [30, 40]), 2))\nprint(cosine_of([1, 0], [0, 0]))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_perto(cosseno([3, 4], [4, 3]), 0.96)",
+       "fb": "Para (3, 4) e (4, 3) o esperado é 0,96: soma dos produtos dividida pelo **produto** das normas."
+      },
+      {
+       "teste": "_perto(cosseno([3, 4], [30, 40]), 1) and _perto(cosseno([1, 0], [-1, 0]), -1)",
+       "fb": "O tamanho do vetor não pode mudar o resultado."
+      },
+      {
+       "teste": "cosseno([0, 0], [1, 2]) == 0 and cosseno([1, 2], [0, 0]) == 0",
+       "fb": "Qualquer um dos dois pode ser zero: use `or`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_perto(cosine_of([3, 4], [4, 3]), 0.96)",
+       "fb": "For (3, 4) and (4, 3) the expected value is 0.96: sum of products divided by the **product** of the norms."
+      },
+      {
+       "teste": "_perto(cosine_of([3, 4], [30, 40]), 1) and _perto(cosine_of([1, 0], [-1, 0]), -1)",
+       "fb": "The vector's length must not change the result."
+      },
+      {
+       "teste": "cosine_of([0, 0], [1, 2]) == 0 and cosine_of([1, 2], [0, 0]) == 0",
+       "fb": "Either one may be zero: use `or`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que não pode ficar embaixo da divisão?",
+      "en": "What must not be under a division?"
+     },
+     {
+      "pt": "Escalar = soma de `x * y`. Embaixo, as duas normas multiplicadas.",
+      "en": "Dot = sum of `x * y`. Below, the two norms multiplied."
+     },
+     {
+      "pt": "Média com lista vazia: `if not lista: return 0`.",
+      "en": "Mean of an empty list: `if not list: return 0`."
+     }
+    ],
+    "certo": {
+     "pt": "(3, 4) e (30, 40) dão 1: um é dez vezes o outro, na mesma direção. Texto longo não ganha de texto curto por ser longo.",
+     "en": "(3, 4) and (30, 40) give 1: one is ten times the other, in the same direction. A long text does not beat a short one just by being long."
+    },
+    "pecas": {
+     "pt": [
+      "x * y",
+      "x + y",
+      "norma_a == 0 or norma_b == 0",
+      "norma_a * norma_b",
+      "norma_a + norma_b"
+     ],
+     "en": [
+      "x * y",
+      "x + y",
+      "norm_a == 0 or norm_b == 0",
+      "norm_a * norm_b",
+      "norm_a + norm_b"
+     ]
+    },
+    "id": "m05-2.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Cada ponto é um documento, com a nota de semelhança e se ele **servia** ou não. Escolha o corte que pega pelo menos **85%** dos que servem, com **75%** ou mais de acerto entre os escolhidos.",
+     "en": "Each dot is a document, with its similarity score and whether it was **useful** or not. Choose the cut-off that catches at least **85%** of the useful ones, with **75%** or more of those chosen being right."
+    },
+    "bancada": {
+     "tipo": "limiar",
+     "itens": [
+      [
+       0.31,
+       0
+      ],
+      [
+       0.36,
+       0
+      ],
+      [
+       0.41,
+       0
+      ],
+      [
+       0.44,
+       0
+      ],
+      [
+       0.47,
+       1
+      ],
+      [
+       0.49,
+       0
+      ],
+      [
+       0.52,
+       0
+      ],
+      [
+       0.56,
+       1
+      ],
+      [
+       0.58,
+       0
+      ],
+      [
+       0.61,
+       1
+      ],
+      [
+       0.63,
+       1
+      ],
+      [
+       0.66,
+       0
+      ],
+      [
+       0.68,
+       1
+      ],
+      [
+       0.71,
+       1
+      ],
+      [
+       0.74,
+       1
+      ],
+      [
+       0.78,
+       1
+      ],
+      [
+       0.81,
+       1
+      ],
+      [
+       0.86,
+       1
+      ]
+     ],
+     "inicial": 0.8,
+     "passo": 0.05,
+     "rotulos": {
+      "positivo": {
+       "pt": "servia",
+       "en": "useful"
+      },
+      "negativo": {
+       "pt": "não servia",
+       "en": "not useful"
+      }
+     },
+     "eixo": {
+      "pt": "semelhança com a pergunta",
+      "en": "similarity to the question"
+     },
+     "meta": {
+      "recall_min": 0.85,
+      "precisao_min": 0.75
+     }
+    },
+    "pistas": [
+     {
+      "pt": "O que acontece com os que servem quando você sobe o corte?",
+      "en": "What happens to the useful ones as you raise the cut-off?"
+     },
+     {
+      "pt": "Baixe devagar a partir de 0,8 e observe os dois números.",
+      "en": "Go down slowly from 0.8 and watch both numbers."
+     },
+     {
+      "pt": "Rede de malha grossa solta peixe bom; rede fina traz alga junto.",
+      "en": "A coarse net loses good fish; a fine one brings in seaweed."
+     }
+    ],
+    "explicacao": {
+     "pt": "O corte ficou por volta de 0,55, bem longe do 0,8 “de cabeça” do Tico. E valeria só para este modelo e estes documentos.",
+     "en": "The cut-off landed around 0.55, far from Tico's off-the-cuff 0.8. And it would hold only for this model and these documents."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Tico quer cortar em **0,8**, “para garantir”. O que você acha que acontece?",
+      "en": "Tico wants to cut at **0.8**, “to be safe”. What do you think happens?"
+     },
+     "opcoes": [
+      {
+       "pt": "Passa muita coisa que não serve",
+       "en": "A lot of useless documents get through"
+      },
+      {
+       "pt": "Pega quase tudo o que serve",
+       "en": "It catches nearly everything useful"
+      },
+      {
+       "pt": "O que passa serve, mas quase tudo o que servia fica de fora",
+       "en": "What passes is useful, but most of the useful ones are left out"
+      }
+     ],
+     "certa": 2,
+     "explica": {
+      "pt": "Com 0,8 passam 2 dos 10 documentos que serviam. A régua começa exatamente aí: veja os números e ajuste.",
+      "en": "At 0.8, 2 of the 10 useful documents pass. The ruler starts right there: read the numbers and adjust."
+     }
+    },
+    "id": "m05-2.3"
+   }
+  ],
+  "diario": {
+   "pt": "Cosseno = produto escalar ÷ tamanhos. Mede **direção**. Não é porcentagem: o corte sai dos seus exemplos e muda com o modelo.",
+   "en": "Cosine = dot product ÷ lengths. It measures **direction**. It is not a percentage: the cut-off comes from your examples and changes with the model."
+  }
+ },
+ {
+  "id": "m05-3",
+  "mundo": "05",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Um índice que presta contas",
+   "en": "An index that answers for itself"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Vetor sozinho não basta",
+     "en": "A vector alone is not enough"
+    },
+    "texto": [
+     {
+      "pt": "Cada entrada do índice leva o vetor **e** a ficha: de que documento veio, que seção, a data, a versão, quem pode ver. Sem a ficha não dá para citar, filtrar nem apagar.",
+      "en": "Each index entry carries the vector **and** a record: which document it came from, which section, the date, the version, who may see it. Without the record you cannot cite, filter or delete."
+     },
+     {
+      "pt": "O filtro entra **antes** de escolher os melhores. Pegar os 5 primeiros e só depois tirar os proibidos pode deixar zero.",
+      "en": "Filtering comes **before** picking the best. Taking the top 5 and only then removing forbidden ones may leave zero."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "O índice envelhece calado",
+     "en": "The index ages in silence"
+    },
+    "texto": [
+     {
+      "pt": "A regra da piscina mudou na segunda. O índice foi feito no domingo. O assistente vai jurar a regra antiga, com fonte e tudo.",
+      "en": "The pool rule changed on Monday. The index was built on Sunday. The assistant will swear by the old rule, source and all."
+     },
+     {
+      "pt": "Guarde uma **assinatura** (hash) do texto. Mudou a assinatura, refaz o vetor. Sumiu o documento, some a entrada. Assim você só paga pelo que mudou.",
+      "en": "Store a **fingerprint** (hash) of the text. Fingerprint changed, redo the vector. Document gone, entry gone. That way you only pay for what changed."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete a busca: descarte o que não é vigente ou não é para o público de quem pergunta, e devolva os `k` melhores com a nota.",
+     "en": "Complete the search: discard what is not current or not for the asker's audience, and return the best `k` with their scores."
+    },
+    "base": {
+     "pt": "from meerkat import embed, cosine, log_search\n\nindice = [{**d, \"vetor\": embed(d[\"texto\"])} for d in acervo]\n\ndef buscar(pergunta, publico, k=2):\n    q = embed(pergunta)\n    pode = [d for d in indice if ___ and publico in d[\"publico\"]]\n    notas = [(cosine(q, d[\"vetor\"]), d[\"id\"]) for d in pode]\n    melhores = sorted(notas, ___)[:k]\n    log_search(pergunta, [(id, n) for n, id in melhores])\n    return [id for n, id in melhores]\n\nprint(buscar(\"até que horas posso nadar?\", \"morador\"))\nprint(buscar(\"até que horas posso nadar?\", \"equipe\"))",
+     "en": "from meerkat import embed, cosine, log_search\n\nindex = [{**d, \"vector\": embed(d[\"text\"])} for d in library]\n\ndef search_docs(question, audience, k=2):\n    q = embed(question)\n    allowed = [d for d in index if ___ and audience in d[\"audience\"]]\n    scores = [(cosine(q, d[\"vector\"]), d[\"id\"]) for d in allowed]\n    top = sorted(scores, ___)[:k]\n    log_search(question, [(id, n) for n, id in top])\n    return [id for n, id in top]\n\nprint(search_docs(\"until what time can I swim?\", \"resident\"))\nprint(search_docs(\"until what time can I swim?\", \"staff\"))"
+    },
+    "solucao": {
+     "pt": "from meerkat import embed, cosine, log_search\n\nindice = [{**d, \"vetor\": embed(d[\"texto\"])} for d in acervo]\n\ndef buscar(pergunta, publico, k=2):\n    q = embed(pergunta)\n    pode = [d for d in indice if d[\"vigente\"] and publico in d[\"publico\"]]\n    notas = [(cosine(q, d[\"vetor\"]), d[\"id\"]) for d in pode]\n    melhores = sorted(notas, reverse=True)[:k]\n    log_search(pergunta, [(id, n) for n, id in melhores])\n    return [id for n, id in melhores]\n\nprint(buscar(\"até que horas posso nadar?\", \"morador\"))\nprint(buscar(\"até que horas posso nadar?\", \"equipe\"))",
+     "en": "from meerkat import embed, cosine, log_search\n\nindex = [{**d, \"vector\": embed(d[\"text\"])} for d in library]\n\ndef search_docs(question, audience, k=2):\n    q = embed(question)\n    allowed = [d for d in index if d[\"current\"] and audience in d[\"audience\"]]\n    scores = [(cosine(q, d[\"vector\"]), d[\"id\"]) for d in allowed]\n    top = sorted(scores, reverse=True)[:k]\n    log_search(question, [(id, n) for n, id in top])\n    return [id for n, id in top]\n\nprint(search_docs(\"until what time can I swim?\", \"resident\"))\nprint(search_docs(\"until what time can I swim?\", \"staff\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "\"P-2024\" not in buscar(\"até que horas posso nadar?\", \"morador\")",
+       "fb": "A regra de 2024 não vale mais. Exija `d[\"vigente\"]`."
+      },
+      {
+       "teste": "buscar(\"até que horas posso nadar?\", \"morador\")[0] == \"P-2026\"",
+       "fb": "O melhor vem primeiro: ordene da maior nota para a menor, com `reverse=True`."
+      },
+      {
+       "teste": "\"P-EQ\" not in buscar(\"até que horas posso nadar?\", \"morador\", 9) and \"P-EQ\" in buscar(\"até que horas posso nadar?\", \"equipe\", 9)",
+       "fb": "O procedimento interno só pode aparecer para a equipe."
+      }
+     ],
+     "en": [
+      {
+       "teste": "\"P-2024\" not in search_docs(\"until what time can I swim?\", \"resident\")",
+       "fb": "The 2024 rule is no longer valid. Require `d[\"current\"]`."
+      },
+      {
+       "teste": "search_docs(\"until what time can I swim?\", \"resident\")[0] == \"P-2026\"",
+       "fb": "Best goes first: sort from highest score to lowest, with `reverse=True`."
+      },
+      {
+       "teste": "\"P-EQ\" not in search_docs(\"until what time can I swim?\", \"resident\", 9) and \"P-EQ\" in search_docs(\"until what time can I swim?\", \"staff\", 9)",
+       "fb": "The internal procedure may only appear for staff."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quais entradas nem deveriam concorrer?",
+      "en": "Which entries should not even compete?"
+     },
+     {
+      "pt": "O campo `vigente` já é verdadeiro ou falso. `sorted` ordena do menor para o maior; inverta.",
+      "en": "The `current` field is already true or false. `sorted` goes from low to high; reverse it."
+     },
+     {
+      "pt": "Concurso: primeiro confere os inscritos válidos, depois dá as notas.",
+      "en": "A contest: first check who is eligible, then give marks."
+     }
+    ],
+    "certo": {
+     "pt": "A permissão ficou no **código**, antes do modelo. Se um documento proibido entra no contexto, nenhuma instrução garante que ele não saia na resposta.",
+     "en": "Permission lives in **code**, before the model. If a forbidden document enters the context, no instruction guarantees it will not come out in the answer."
+    },
+    "pecas": {
+     "pt": [
+      "d[\"vigente\"]",
+      "d[\"id\"]",
+      "reverse=True",
+      "reverse=False"
+     ],
+     "en": [
+      "d[\"current\"]",
+      "d[\"id\"]",
+      "reverse=True",
+      "reverse=False"
+     ]
+    },
+    "antes": {
+     "pt": "acervo = [\n    {\"id\": \"P-2024\", \"texto\": \"A piscina funciona das 7h às 20h para nadar.\", \"vigente\": False, \"publico\": [\"morador\", \"equipe\"]},\n    {\"id\": \"P-2026\", \"texto\": \"A piscina funciona das 7h às 22h. Convidados com o morador.\", \"vigente\": True, \"publico\": [\"morador\", \"equipe\"]},\n    {\"id\": \"P-EQ\", \"texto\": \"Piscina, equipe: cloro às 5h, chave do cofre com a administração.\", \"vigente\": True, \"publico\": [\"equipe\"]},\n    {\"id\": \"O-1\", \"texto\": \"Obras de segunda a sexta, das 8h às 17h.\", \"vigente\": True, \"publico\": [\"morador\", \"equipe\"]},\n]",
+     "en": "library = [\n    {\"id\": \"P-2024\", \"text\": \"The pool is open 7am to 8pm for swimming.\", \"current\": False, \"audience\": [\"resident\", \"staff\"]},\n    {\"id\": \"P-2026\", \"text\": \"The pool is open 7am to 10pm. Guests with the resident.\", \"current\": True, \"audience\": [\"resident\", \"staff\"]},\n    {\"id\": \"P-EQ\", \"text\": \"Pool, staff: chlorine at 5am, safe key with the management.\", \"current\": True, \"audience\": [\"staff\"]},\n    {\"id\": \"O-1\", \"text\": \"Works Monday to Friday, 8am to 5pm.\", \"current\": True, \"audience\": [\"resident\", \"staff\"]},\n]"
+    },
+    "id": "m05-3.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Faça a atualização barata: refaça o vetor só do que é novo ou mudou, e tire do índice o que saiu do acervo.",
+     "en": "Do the cheap refresh: redo the vector only for what is new or changed, and remove from the index what left the library."
+    },
+    "base": {
+     "pt": "import hashlib\nfrom meerkat import embed\n\ndef assinatura(texto):\n    return hashlib.sha256(texto.encode()).hexdigest()[:12]\n\ndef atualizar_indice(indice, docs):\n    refeitos = []\n    for id, texto in docs.items():\n        a = assinatura(texto)\n        if id not in indice or ___:\n            indice[id] = {\"assinatura\": a, \"vetor\": embed(texto)}\n            refeitos.append(id)\n    for id in ___:\n        if id not in docs:\n            del indice[id]\n    return refeitos\n\nindice = {}\nprint(atualizar_indice(indice, {\"a\": \"piscina até 20h\", \"b\": \"obras até 17h\", \"c\": \"festa no salão\"}))\nprint(atualizar_indice(indice, {\"a\": \"piscina até 22h\", \"b\": \"obras até 17h\"}))\nprint(sorted(indice))",
+     "en": "import hashlib\nfrom meerkat import embed\n\ndef fingerprint(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:12]\n\ndef refresh_index(index, docs):\n    redone = []\n    for id, text in docs.items():\n        a = fingerprint(text)\n        if id not in index or ___:\n            index[id] = {\"fingerprint\": a, \"vector\": embed(text)}\n            redone.append(id)\n    for id in ___:\n        if id not in docs:\n            del index[id]\n    return redone\n\nindex = {}\nprint(refresh_index(index, {\"a\": \"pool until 8pm\", \"b\": \"works until 5pm\", \"c\": \"party in the hall\"}))\nprint(refresh_index(index, {\"a\": \"pool until 10pm\", \"b\": \"works until 5pm\"}))\nprint(sorted(index))"
+    },
+    "solucao": {
+     "pt": "import hashlib\nfrom meerkat import embed\n\ndef assinatura(texto):\n    return hashlib.sha256(texto.encode()).hexdigest()[:12]\n\ndef atualizar_indice(indice, docs):\n    refeitos = []\n    for id, texto in docs.items():\n        a = assinatura(texto)\n        if id not in indice or indice[id][\"assinatura\"] != a:\n            indice[id] = {\"assinatura\": a, \"vetor\": embed(texto)}\n            refeitos.append(id)\n    for id in list(indice):\n        if id not in docs:\n            del indice[id]\n    return refeitos\n\nindice = {}\nprint(atualizar_indice(indice, {\"a\": \"piscina até 20h\", \"b\": \"obras até 17h\", \"c\": \"festa no salão\"}))\nprint(atualizar_indice(indice, {\"a\": \"piscina até 22h\", \"b\": \"obras até 17h\"}))\nprint(sorted(indice))",
+     "en": "import hashlib\nfrom meerkat import embed\n\ndef fingerprint(text):\n    return hashlib.sha256(text.encode()).hexdigest()[:12]\n\ndef refresh_index(index, docs):\n    redone = []\n    for id, text in docs.items():\n        a = fingerprint(text)\n        if id not in index or index[id][\"fingerprint\"] != a:\n            index[id] = {\"fingerprint\": a, \"vector\": embed(text)}\n            redone.append(id)\n    for id in list(index):\n        if id not in docs:\n            del index[id]\n    return redone\n\nindex = {}\nprint(refresh_index(index, {\"a\": \"pool until 8pm\", \"b\": \"works until 5pm\", \"c\": \"party in the hall\"}))\nprint(refresh_index(index, {\"a\": \"pool until 10pm\", \"b\": \"works until 5pm\"}))\nprint(sorted(index))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "(lambda i: (atualizar_indice(i, {\"a\": \"x\", \"b\": \"y\"}), atualizar_indice(i, {\"a\": \"x2\", \"b\": \"y\"}))[1])({}) == [\"a\"]",
+       "fb": "Só o documento que mudou deveria ser refeito. Compare a assinatura guardada com a nova."
+      },
+      {
+       "teste": "sorted(indice) == [\"a\", \"b\"]",
+       "fb": "O documento `c` saiu do acervo e deveria sair do índice."
+      }
+     ],
+     "en": [
+      {
+       "teste": "(lambda i: (refresh_index(i, {\"a\": \"x\", \"b\": \"y\"}), refresh_index(i, {\"a\": \"x2\", \"b\": \"y\"}))[1])({}) == [\"a\"]",
+       "fb": "Only the changed document should be redone. Compare the stored fingerprint with the new one."
+      },
+      {
+       "teste": "sorted(index) == [\"a\", \"b\"]",
+       "fb": "Document `c` left the library and should leave the index."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Como saber que o texto mudou sem guardar o texto?",
+      "en": "How can you tell the text changed without keeping it?"
+     },
+     {
+      "pt": "Assinatura guardada diferente da nova: refaça. Para apagar durante o laço, percorra uma **cópia** das chaves.",
+      "en": "Stored fingerprint differs from the new: redo it. To delete inside the loop, go through a **copy** of the keys."
+     },
+     {
+      "pt": "`for x in list(d): del d[x]` funciona; sem o `list`, o Python reclama.",
+      "en": "`for x in list(d): del d[x]` works; without `list`, Python complains."
+     }
+    ],
+    "certo": {
+     "pt": "Na segunda passada só `a` foi refeito. Com 100 mil documentos e 50 mudanças por dia, é a diferença entre centavos e uma reindexação completa. Trocou o **modelo** de embedding? Aí refaz tudo, sem atalho. E cuidado: a assinatura olha só o texto. Se mudar **quem pode ver** ou a vigência, atualize a ficha sempre, mesmo sem refazer o vetor.",
+     "en": "On the second pass only `a` was redone. With 100,000 documents and 50 changes a day, that is the difference between pennies and a full reindex. Changed the embedding **model**? Then redo everything, no shortcut. And beware: the fingerprint only looks at the text. If **who may see it** or its validity changes, always update the record, even without redoing the vector."
+    },
+    "pecas": {
+     "pt": [
+      "indice[id][\"assinatura\"] != a",
+      "indice[id][\"assinatura\"] == a",
+      "list(indice)",
+      "docs"
+     ],
+     "en": [
+      "index[id][\"fingerprint\"] != a",
+      "index[id][\"fingerprint\"] == a",
+      "list(index)",
+      "docs"
+     ]
+    },
+    "id": "m05-3.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O índice tem 2 milhões de trechos, e comparar a pergunta com todos leva 3 segundos. O banco oferece busca **aproximada** em 20 ms. O que você precisa verificar?",
+     "en": "The index has 2 million passages, and comparing the question with all of them takes 3 seconds. The database offers **approximate** search in 20 ms. What must you check?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Se os vetores aproximados continuam com tamanho igual a 1",
+       "en": "Whether the approximate vectors still have length equal to 1"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Os vetores não mudam. O que muda é quantos são visitados.",
+       "en": "The vectors do not change. What changes is how many are visited."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Se a busca devolve sempre a mesma quantidade de trechos",
+       "en": "Whether the search always returns the same number of passages"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Devolver 5 é fácil. A questão é se são os 5 certos.",
+       "en": "Returning 5 is easy. The question is whether they are the right 5."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nada, porque aproximada quer dizer arredondada nas casas",
+       "en": "Nothing, because approximate just means rounded decimals"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Quer dizer que ela pode pular o melhor trecho inteiro.",
+       "en": "It means it may skip the best passage altogether."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Quantos dos melhores a versão rápida ainda acha",
+       "en": "How many of the true best the fast version still finds"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Compare com a busca exata em uma amostra: é o recall do índice.",
+       "en": "Yes. Compare against exact search on a sample: that is the index's recall."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que a versão rápida deixa de fazer?",
+      "en": "What does the fast version leave out?"
+     },
+     {
+      "pt": "Ela visita só uma parte dos vetores. Então pode perder alguém.",
+      "en": "It visits only part of the vectors. So it may miss someone."
+     },
+     {
+      "pt": "Procurar a chave só nos lugares prováveis é rápido, e às vezes ela está no congelador.",
+      "en": "Looking for the keys only in likely places is fast, and sometimes they are in the freezer."
+     }
+    ],
+    "explicacao": {
+     "pt": "Índices como o HNSW trocam um pouco de recall por muita velocidade, e deixam regular essa troca. Até uns milhares de trechos, a busca exata costuma bastar.",
+     "en": "Indexes such as HNSW trade a little recall for a lot of speed, and let you tune the trade. Up to a few thousand passages, exact search is usually enough."
+    },
+    "id": "m05-3.3"
+   }
+  ],
+  "diario": {
+   "pt": "Vetor **mais** ficha. Filtre versão e permissão **antes** do corte, refaça só o que mudou e meça o que a busca aproximada perde.",
+   "en": "Vector **plus** record. Filter version and permission **before** the cut, redo only what changed and measure what approximate search loses."
+  }
+ },
+ {
+  "id": "m05-4",
+  "mundo": "05",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Duas buscas pensam melhor que uma",
+   "en": "Two searches think better than one"
+  },
+  "minutos": 7,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Onde o sentido tropeça",
+     "en": "Where meaning stumbles"
+    },
+    "texto": [
+     {
+      "pt": "A busca por sentido confunde códigos (`E-4471` e `E-4417`), nomes raros e negação. A busca por palavras, como o **BM25**, acerta esses e erra os sinônimos.",
+      "en": "Search by meaning mixes up codes (`E-4471` and `E-4417`), rare names and negation. Word search, such as **BM25**, gets those right and misses synonyms."
+     },
+     {
+      "pt": "A **busca híbrida** roda as duas e junta os resultados. É o arranjo mais comum em sistemas sérios.",
+      "en": "**Hybrid search** runs both and combines the results. It is the most common set-up in serious systems."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "BM25",
+      "en": "BM25"
+     },
+     "def": {
+      "pt": "Nota por palavras: vale mais a palavra rara no acervo e menos a repetição e o texto comprido.",
+      "en": "A word-based score: a word rare in the library counts more; repetition and long texts count less."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Juntar posições, não notas",
+     "en": "Combine positions, not scores"
+    },
+    "texto": [
+     {
+      "pt": "O cosseno nunca passa de 1; o BM25 pode dar 14. Somar os dois é somar metros com quilos.",
+      "en": "Cosine never goes above 1; BM25 may give 14. Adding them is adding metres to kilos."
+     },
+     {
+      "pt": "A **fusão por posição** (RRF) resolve: cada lista dá 1 ÷ (60 + posição) a cada documento, e somam-se os pontos. Quem aparece bem nas duas listas sobe. O 60 só amacia a vantagem do primeiro lugar.",
+      "en": "**Reciprocal rank fusion** (RRF) solves it: each list gives 1 ÷ (60 + position) to each document, and points are added. Whoever does well in both lists rises. The 60 just softens the advantage of first place."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Escreva a fusão por posição. A posição começa em **1**. Documento ausente de uma lista não ganha pontos dela.",
+     "en": "Write reciprocal rank fusion. Positions start at **1**. A document missing from a list gets no points from it."
+    },
+    "base": {
+     "pt": "def fundir(listas, c=60):\n    pontos = {}\n    for lista in listas:\n        for posto, id in enumerate(lista, start=___):\n            pontos[id] = pontos.get(id, 0) + ___\n    return sorted(pontos, key=pontos.get, reverse=True)\n\npor_sentido = [\"manual\", \"garantia\", \"E-4417\", \"E-4471\"]\npor_palavras = [\"E-4471\", \"manual\"]\nprint(fundir([por_sentido, por_palavras]))",
+     "en": "def fuse(rankings, c=60):\n    points = {}\n    for ranking in rankings:\n        for rank, id in enumerate(ranking, start=___):\n            points[id] = points.get(id, 0) + ___\n    return sorted(points, key=points.get, reverse=True)\n\nby_meaning = [\"manual\", \"warranty\", \"E-4417\", \"E-4471\"]\nby_words = [\"E-4471\", \"manual\"]\nprint(fuse([by_meaning, by_words]))"
+    },
+    "solucao": {
+     "pt": "def fundir(listas, c=60):\n    pontos = {}\n    for lista in listas:\n        for posto, id in enumerate(lista, start=1):\n            pontos[id] = pontos.get(id, 0) + 1 / (c + posto)\n    return sorted(pontos, key=pontos.get, reverse=True)\n\npor_sentido = [\"manual\", \"garantia\", \"E-4417\", \"E-4471\"]\npor_palavras = [\"E-4471\", \"manual\"]\nprint(fundir([por_sentido, por_palavras]))",
+     "en": "def fuse(rankings, c=60):\n    points = {}\n    for ranking in rankings:\n        for rank, id in enumerate(ranking, start=1):\n            points[id] = points.get(id, 0) + 1 / (c + rank)\n    return sorted(points, key=points.get, reverse=True)\n\nby_meaning = [\"manual\", \"warranty\", \"E-4417\", \"E-4471\"]\nby_words = [\"E-4471\", \"manual\"]\nprint(fuse([by_meaning, by_words]))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "fundir([[\"a\", \"b\"], [\"b\", \"a\", \"c\"]])[-1] == \"c\"",
+       "fb": "Quem aparece em uma lista só, e no fim dela, deveria ficar por último."
+      },
+      {
+       "teste": "fundir([por_sentido, por_palavras])[:2] == [\"manual\", \"E-4471\"]",
+       "fb": "Os dois que aparecem nas duas listas deveriam ficar na frente. Some 1 ÷ (c + posição)."
+      },
+      {
+       "teste": "fundir([[\"a\", \"x\", \"y\", \"z\", \"b\"], [\"b\"], [\"a\"]], c=0)[0] == \"a\" and fundir([[\"x\", \"y\", \"a\"], [\"z\", \"w\", \"a\"]], c=0)[0] in (\"x\", \"z\")",
+       "fb": "Confira a posição: o primeiro da lista é 1, e o divisor é `c + posto`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "fuse([[\"a\", \"b\"], [\"b\", \"a\", \"c\"]])[-1] == \"c\"",
+       "fb": "Whoever appears in only one list, at the end of it, should come last."
+      },
+      {
+       "teste": "fuse([by_meaning, by_words])[:2] == [\"manual\", \"E-4471\"]",
+       "fb": "The two that appear in both lists should come first. Add 1 ÷ (c + position)."
+      },
+      {
+       "teste": "fuse([[\"a\", \"x\", \"y\", \"z\", \"b\"], [\"b\"], [\"a\"]], c=0)[0] == \"a\" and fuse([[\"x\", \"y\", \"a\"], [\"z\", \"w\", \"a\"]], c=0)[0] in (\"x\", \"z\")",
+       "fb": "Check the position: first in the list is 1, and the divisor is `c + rank`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quem merece mais: o 1º de uma lista ou o 2º das duas?",
+      "en": "Who deserves more: 1st in one list or 2nd in both?"
+     },
+     {
+      "pt": "`enumerate(lista, start=1)`; pontos = 1 ÷ (c + posição).",
+      "en": "`enumerate(list, start=1)`; points = 1 ÷ (c + position)."
+     },
+     {
+      "pt": "2º nas duas: 2 × 1/62 = 0,032. 1º em uma só: 1/61 = 0,016.",
+      "en": "2nd in both: 2 × 1/62 = 0.032. 1st in only one: 1/61 = 0.016."
+     }
+    ],
+    "certo": {
+     "pt": "O código E-4471 estava em 4º por sentido, atrás do vizinho errado, e subiu para 2º. E ninguém precisou ajustar escala nenhuma.",
+     "en": "Code E-4471 was 4th by meaning, behind its wrong neighbour, and rose to 2nd. And nobody had to tune any scale."
+    },
+    "pecas": {
+     "pt": [
+      "1",
+      "0",
+      "1 / (c + posto)",
+      "1 / c + posto",
+      "c + posto"
+     ],
+     "en": [
+      "1",
+      "0",
+      "1 / (c + rank)",
+      "1 / c + rank",
+      "c + rank"
+     ]
+    },
+    "id": "m05-4.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Outra forma de juntar é dar um **peso** ao sentido. Ache o peso em que a busca encontra **todos** os documentos certos entre os 2 primeiros, nas quatro perguntas.",
+     "en": "Another way to combine is to give meaning a **weight**. Find the weight at which the search finds **all** the right documents in the top 2, for all four questions."
+    },
+    "bancada": {
+     "tipo": "hibrida",
+     "k": 2,
+     "recall_min": 0.99,
+     "consultas": [
+      {
+       "texto": {
+        "pt": "erro E-4471 no leitor",
+        "en": "error E-4471 on the reader"
+       },
+       "docs": [
+        {
+         "id": "E-4471",
+         "texto": {
+          "pt": "Leitor: erro E-4471, limpe o sensor",
+          "en": "Reader: error E-4471, clean the sensor"
+         },
+         "palavras": 0.95,
+         "sentido": 0.62,
+         "relevante": true
+        },
+        {
+         "id": "E-4417",
+         "texto": {
+          "pt": "Leitor: erro E-4417, troque a pilha",
+          "en": "Reader: error E-4417, change the battery"
+         },
+         "palavras": 0.35,
+         "sentido": 0.8,
+         "relevante": false
+        },
+        {
+         "id": "manual",
+         "texto": {
+          "pt": "Manual do leitor de cartão",
+          "en": "Card reader manual"
+         },
+         "palavras": 0.3,
+         "sentido": 0.74,
+         "relevante": false
+        },
+        {
+         "id": "wifi",
+         "texto": {
+          "pt": "Senha do wi-fi",
+          "en": "Wi-fi password"
+         },
+         "palavras": 0.0,
+         "sentido": 0.1,
+         "relevante": false
+        }
+       ]
+      },
+      {
+       "texto": {
+        "pt": "lugar para dormir no mato",
+        "en": "somewhere to sleep in the wild"
+       },
+       "docs": [
+        {
+         "id": "T-40",
+         "texto": {
+          "pt": "Barraca para 3 pessoas",
+          "en": "Tent for 3 people"
+         },
+         "palavras": 0.05,
+         "sentido": 0.9,
+         "relevante": true
+        },
+        {
+         "id": "mato",
+         "texto": {
+          "pt": "Cortador de mato elétrico",
+          "en": "Electric wild-grass trimmer"
+         },
+         "palavras": 0.72,
+         "sentido": 0.25,
+         "relevante": false
+        },
+        {
+         "id": "rede",
+         "texto": {
+          "pt": "Rede de camping",
+          "en": "Camping hammock"
+         },
+         "palavras": 0.08,
+         "sentido": 0.78,
+         "relevante": true
+        },
+        {
+         "id": "bota",
+         "texto": {
+          "pt": "Bota de trilha",
+          "en": "Hiking boot"
+         },
+         "palavras": 0.06,
+         "sentido": 0.3,
+         "relevante": false
+        }
+       ]
+      },
+      {
+       "texto": {
+        "pt": "garantia da lanterna",
+        "en": "torch warranty"
+       },
+       "docs": [
+        {
+         "id": "G-2",
+         "texto": {
+          "pt": "Garantia de lanternas: 12 meses",
+          "en": "Torch warranty: 12 months"
+         },
+         "palavras": 0.9,
+         "sentido": 0.88,
+         "relevante": true
+        },
+        {
+         "id": "L-7",
+         "texto": {
+          "pt": "Lanterna de cabeça L-7",
+          "en": "Head torch L-7"
+         },
+         "palavras": 0.45,
+         "sentido": 0.55,
+         "relevante": false
+        },
+        {
+         "id": "troca",
+         "texto": {
+          "pt": "Prazo de troca",
+          "en": "Exchange period"
+         },
+         "palavras": 0.05,
+         "sentido": 0.6,
+         "relevante": false
+        }
+       ]
+      },
+      {
+       "texto": {
+        "pt": "posso devolver o que não serviu?",
+        "en": "can I return what didn't fit?"
+       },
+       "docs": [
+        {
+         "id": "troca",
+         "texto": {
+          "pt": "Troca em até 30 dias",
+          "en": "Exchange within 30 days"
+         },
+         "palavras": 0.1,
+         "sentido": 0.86,
+         "relevante": true
+        },
+        {
+         "id": "medidas",
+         "texto": {
+          "pt": "Tabela de medidas",
+          "en": "Size chart"
+         },
+         "palavras": 0.15,
+         "sentido": 0.58,
+         "relevante": false
+        },
+        {
+         "id": "devolver",
+         "texto": {
+          "pt": "Devolver livros emprestados",
+          "en": "Return borrowed books"
+         },
+         "palavras": 0.66,
+         "sentido": 0.52,
+         "relevante": false
+        },
+        {
+         "id": "frete",
+         "texto": {
+          "pt": "Frete e prazos",
+          "en": "Shipping and times"
+         },
+         "palavras": 0.05,
+         "sentido": 0.35,
+         "relevante": false
+        }
+       ]
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que cada extremo do controle erra?",
+      "en": "What does each end of the slider get wrong?"
+     },
+     {
+      "pt": "Só palavras perde a barraca. Só sentido perde o código. Procure no meio.",
+      "en": "Words only loses the tent. Meaning only loses the code. Look in the middle."
+     },
+     {
+      "pt": "Duas testemunhas: uma viu o rosto, a outra anotou a placa.",
+      "en": "Two witnesses: one saw the face, the other wrote down the number plate."
+     }
+    ],
+    "explicacao": {
+     "pt": "Nem 0 nem 1. O peso certo sai das **suas** perguntas. A fusão por posição da missão anterior evita ter que escolher esse número.",
+     "en": "Neither 0 nor 1. The right weight comes from **your** questions. Rank fusion from the previous exercise avoids having to choose this number."
+    },
+    "previsao": {
+     "pergunta": {
+      "pt": "Só por sentido, com peso 1, qual destas perguntas vai falhar?",
+      "en": "By meaning alone, with weight 1, which of these questions will fail?"
+     },
+     "opcoes": [
+      {
+       "pt": "“lugar para dormir no mato”",
+       "en": "“somewhere to sleep in the bush”"
+      },
+      {
+       "pt": "“erro E-4471 no leitor”",
+       "en": "“error E-4471 on the reader”"
+      },
+      {
+       "pt": "“posso devolver o que não serviu?”",
+       "en": "“can I return what did not fit?”"
+      }
+     ],
+     "certa": 1,
+     "explica": {
+      "pt": "Para o sentido, E-4471 e E-4417 são quase a mesma coisa. Código pede palavra exata.",
+      "en": "To meaning, E-4471 and E-4417 are nearly the same thing. Codes need exact words."
+     }
+    },
+    "id": "m05-4.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "“Quais áreas **não** permitem animais?” trouxe em primeiro lugar “áreas que permitem animais”. Por quê, e o que ajuda?",
+     "en": "“Which areas do **not** allow pets?” returned “areas that allow pets” first. Why, and what helps?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "O assunto é o mesmo; traga os dois trechos e deixe o modelo ler",
+       "en": "The topic is the same; fetch both passages and let the model read"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A busca acha o assunto; quem lê o “não” é a etapa seguinte.",
+       "en": "Yes. Search finds the topic; the next step is what reads the “not”."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O vetor está errado; repita a palavra “não” três vezes na busca",
+       "en": "The vector is wrong; repeat the word “not” three times in the search"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O assunto continua dominando o vetor. Repetir quase não o move.",
+       "en": "The topic still dominates the vector. Repeating barely moves it."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O limite está baixo; suba até sobrar somente o trecho certo",
+       "en": "The threshold is low; raise it until only the right one is left"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Os dois têm nota quase igual: subir derruba o certo junto.",
+       "en": "Both have almost the same score: raising it drops the right one too."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O índice está velho; refaça os vetores de todos os documentos",
+       "en": "The index is stale; rebuild the vectors of all the documents"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Vetor novo do mesmo texto é o mesmo vetor.",
+       "en": "A new vector of the same text is the same vector."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "As duas frases falam de coisas diferentes ou da mesma coisa?",
+      "en": "Do the two sentences talk about different things or the same thing?"
+     },
+     {
+      "pt": "Embedding capta bem o assunto e mal a negação. Traga mais de um trecho e use uma etapa que leia de verdade.",
+      "en": "Embeddings capture topic well and negation badly. Fetch more than one passage and use a step that really reads."
+     },
+     {
+      "pt": "“Com glúten” e “sem glúten” ficam na mesma prateleira. Quem lê o rótulo é você.",
+      "en": "“With gluten” and “gluten free” sit on the same shelf. You are the one who reads the label."
+     }
+    ],
+    "explicacao": {
+     "pt": "Busca é peneira grossa. O modelo, ou um reordenador (mundo 06), é a fina.",
+     "en": "Search is the coarse sieve. The model, or a reranker (world 06), is the fine one."
+    },
+    "id": "m05-4.3"
+   }
+  ],
+  "diario": {
+   "pt": "Sentido acha sinônimo, palavra acha código. **Junte as duas** por posição (RRF) ou por peso medido nos seus exemplos.",
+   "en": "Meaning finds synonyms, words find codes. **Combine them** by position (RRF) or by a weight measured on your examples."
+  }
+ },
+ {
+  "id": "m05-5",
+  "mundo": "05",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Prove que a busca acha",
+   "en": "Prove the search finds it"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Um gabarito de perguntas",
+     "en": "An answer key of questions"
+    },
+    "texto": [
+     {
+      "pt": "“Testei umas perguntas e ficou bom” não é medida. Monte um **conjunto de ouro**: perguntas reais e, para cada uma, quais trechos respondem.",
+      "en": "“I tried a few questions and it looked good” is not a measurement. Build a **golden set**: real questions and, for each, which passages answer it."
+     },
+     {
+      "pt": "**Recall@k**: dos trechos que respondem, quantos apareceram entre os k primeiros. **MRR**: a média de 1 ÷ posição do primeiro acerto. O primeiro diz se achou; o segundo, se achou cedo. Existe também a **precisão@k**, que parte dos k serve: importa quando cada trecho a mais custa e distrai.",
+      "en": "**Recall@k**: of the passages that answer, how many showed up in the top k. **MRR**: the average of 1 ÷ position of the first hit. The first says whether it was found; the second, whether it was found early. There is also **precision@k**, the share of the k that is useful: it matters when each extra passage costs money and distracts."
+     }
+    ]
+   },
+   {
+    "titulo": {
+     "pt": "Quem escreve as perguntas importa",
+     "en": "Who writes the questions matters"
+    },
+    "texto": [
+     {
+      "pt": "Pedi para o modelo criar perguntas a partir dos documentos. Deu 98%! Aí as pessoas chegaram escrevendo “kd o horario da psicina”.",
+      "en": "I asked the model to write questions from the documents. It scored 98%! Then people arrived typing “wat time pool opn”."
+     },
+     {
+      "pt": "Pergunta feita olhando o documento usa as palavras do documento. Misture com perguntas reais, com erro de digitação, vagas e **sem resposta** no acervo.",
+      "en": "A question written while looking at the document uses the document's words. Mix in real questions, with typos, vague ones, and some with **no answer** in the library."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete as duas medidas. Se nenhum trecho certo aparece, a pergunta vale 0 no MRR.",
+     "en": "Complete the two measures. If no right passage appears, the question scores 0 in MRR."
+    },
+    "base": {
+     "pt": "def recall(achados, relevantes, k):\n    return len(set(achados[:k]) & set(relevantes)) / ___\n\ndef rr(achados, relevantes):\n    for posicao, id in enumerate(achados, start=1):\n        if id in relevantes:\n            return ___\n    return 0\n\n# (o que a busca devolveu, o que respondia)\ncasos = [([\"a\", \"b\", \"c\"], [\"a\"]), ([\"x\", \"d\", \"e\"], [\"d\", \"z\"]), ([\"p\", \"q\", \"r\"], [\"m\"]), ([\"s\", \"t\", \"f\"], [\"f\"])]\n\nfor k in (1, 3):\n    print(f\"recall@{k}:\", sum(recall(a, r, k) for a, r in casos) / len(casos))\nprint(\"MRR:\", round(sum(rr(a, r) for a, r in casos) / len(casos), 3))",
+     "en": "def recall(found_ids, relevant, k):\n    return len(set(found_ids[:k]) & set(relevant)) / ___\n\ndef rr(found_ids, relevant):\n    for position, id in enumerate(found_ids, start=1):\n        if id in relevant:\n            return ___\n    return 0\n\n# (what the search returned, what answered it)\ncases = [([\"a\", \"b\", \"c\"], [\"a\"]), ([\"x\", \"d\", \"e\"], [\"d\", \"z\"]), ([\"p\", \"q\", \"r\"], [\"m\"]), ([\"s\", \"t\", \"f\"], [\"f\"])]\n\nfor k in (1, 3):\n    print(f\"recall@{k}:\", sum(recall(a, r, k) for a, r in cases) / len(cases))\nprint(\"MRR:\", round(sum(rr(a, r) for a, r in cases) / len(cases), 3))"
+    },
+    "solucao": {
+     "pt": "def recall(achados, relevantes, k):\n    return len(set(achados[:k]) & set(relevantes)) / len(relevantes)\n\ndef rr(achados, relevantes):\n    for posicao, id in enumerate(achados, start=1):\n        if id in relevantes:\n            return 1 / posicao\n    return 0\n\n# (o que a busca devolveu, o que respondia)\ncasos = [([\"a\", \"b\", \"c\"], [\"a\"]), ([\"x\", \"d\", \"e\"], [\"d\", \"z\"]), ([\"p\", \"q\", \"r\"], [\"m\"]), ([\"s\", \"t\", \"f\"], [\"f\"])]\n\nfor k in (1, 3):\n    print(f\"recall@{k}:\", sum(recall(a, r, k) for a, r in casos) / len(casos))\nprint(\"MRR:\", round(sum(rr(a, r) for a, r in casos) / len(casos), 3))",
+     "en": "def recall(found_ids, relevant, k):\n    return len(set(found_ids[:k]) & set(relevant)) / len(relevant)\n\ndef rr(found_ids, relevant):\n    for position, id in enumerate(found_ids, start=1):\n        if id in relevant:\n            return 1 / position\n    return 0\n\n# (what the search returned, what answered it)\ncases = [([\"a\", \"b\", \"c\"], [\"a\"]), ([\"x\", \"d\", \"e\"], [\"d\", \"z\"]), ([\"p\", \"q\", \"r\"], [\"m\"]), ([\"s\", \"t\", \"f\"], [\"f\"])]\n\nfor k in (1, 3):\n    print(f\"recall@{k}:\", sum(recall(a, r, k) for a, r in cases) / len(cases))\nprint(\"MRR:\", round(sum(rr(a, r) for a, r in cases) / len(cases), 3))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "recall([\"x\", \"d\", \"e\"], [\"d\", \"z\"], 3) == 0.5",
+       "fb": "No segundo caso há 2 trechos certos e um foi achado: 0,5. Divida pelo total de **relevantes**, não por k."
+      },
+      {
+       "teste": "_perto(rr([\"s\", \"t\", \"f\"], [\"f\"]), 1 / 3) and rr([\"p\"], [\"m\"]) == 0",
+       "fb": "Primeiro acerto na posição 3 vale 1/3."
+      }
+     ],
+     "en": [
+      {
+       "teste": "recall([\"x\", \"d\", \"e\"], [\"d\", \"z\"], 3) == 0.5",
+       "fb": "In the second case there are 2 right passages and one was found: 0.5. Divide by the number of **relevant** ones, not by k."
+      },
+      {
+       "teste": "_perto(rr([\"s\", \"t\", \"f\"], [\"f\"]), 1 / 3) and rr([\"p\"], [\"m\"]) == 0",
+       "fb": "A first hit at position 3 is worth 1/3."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Achou 1 de 2. Quanto é?",
+      "en": "Found 1 of 2. How much is that?"
+     },
+     {
+      "pt": "Recall divide pelo que **existia** para achar. RR é 1 ÷ posição.",
+      "en": "Recall divides by what there **was** to find. RR is 1 ÷ position."
+     },
+     {
+      "pt": "Achar 3 dos 4 filhos escondidos: 0,75, não importa em quantos cômodos olhou.",
+      "en": "Finding 3 of 4 hidden children: 0.75, however many rooms you searched."
+     }
+    ],
+    "certo": {
+     "pt": "Recall@3 de 0,625: em 1 das 4 perguntas nenhum trecho certo **chega** ao modelo, e em outra chega só metade. Não há instrução que conserte isso depois.",
+     "en": "Recall@3 of 0.625: in 1 of the 4 questions no right passage **reaches** the model, and in another only half does. No instruction can fix that afterwards."
+    },
+    "pecas": {
+     "pt": [
+      "len(relevantes)",
+      "k",
+      "1 / posicao",
+      "posicao"
+     ],
+     "en": [
+      "len(relevant)",
+      "k",
+      "1 / position",
+      "position"
+     ]
+    },
+    "id": "m05-5.1"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Em 5 perguntas, o primeiro trecho certo apareceu nas posições 1, 2, 1, 4 e **nunca**. Qual é o MRR?",
+     "en": "In 5 questions, the first right passage appeared at positions 1, 2, 1, 4 and **never**. What is the MRR?"
+    },
+    "valor": 0.55,
+    "tol": 0.005,
+    "erros": [
+     {
+      "valor": 0.6875,
+      "fb": {
+       "pt": "Você deixou de fora a pergunta sem acerto. Ela conta como zero, e é a mais importante.",
+       "en": "You left out the question with no hit. It counts as zero, and it is the most important one."
+      },
+      "tol": 0.005
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quanto vale cada pergunta?",
+      "en": "How much is each question worth?"
+     },
+     {
+      "pt": "1, ½, 1, ¼ e 0. Tire a média das cinco.",
+      "en": "1, ½, 1, ¼ and 0. Average the five."
+     },
+     {
+      "pt": "Posições 1 e 3: (1 + 0,333) ÷ 2 = 0,667.",
+      "en": "Positions 1 and 3: (1 + 0.333) ÷ 2 = 0.667."
+     }
+    ],
+    "explicacao": {
+     "pt": "(1 + 0,5 + 1 + 0,25 + 0) ÷ 5 = 0,55.",
+     "en": "(1 + 0.5 + 1 + 0.25 + 0) ÷ 5 = 0.55."
+    },
+    "id": "m05-5.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Recall@5 é 0,95 e recall@20 é 0,97, mas as respostas finais estão certas em só 70% das vezes. Onde mexer primeiro?",
+     "en": "Recall@5 is 0.95 and recall@20 is 0.97, but final answers are right only 70% of the time. Where do you work first?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "No modelo de embedding, que deveria chegar a 0,99 de recall",
+       "en": "On the embedding model, which ought to reach 0.99 recall"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Você ganharia no máximo 4 pontos onde faltam 25.",
+       "en": "You would gain at most 4 points where 25 are missing."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No valor de k, subindo de 5 para 20 trechos por pergunta",
+       "en": "On the value of k, going from 5 up to 20 passages per question"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ganha 2 pontos de recall e enche o contexto de ruído.",
+       "en": "It gains 2 points of recall and fills the context with noise."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No conjunto de ouro, que deve ter perguntas fáceis demais",
+       "en": "On the golden set, which must have questions that are too easy"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Vale conferir, mas os 70% saíram das mesmas perguntas.",
+       "en": "Worth checking, but the 70% came from the same questions."
+      }
+     },
+     {
+      "texto": {
+       "pt": "No que acontece depois da busca: contexto, instrução, modelo",
+       "en": "On what happens after the search: context, instruction, model"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O trecho chega em 95% das vezes. O erro está em como é usado.",
+       "en": "Yes. The passage arrives 95% of the time. The error is in how it is used."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Em quantos casos o modelo tinha a resposta na mão e errou?",
+      "en": "In how many cases did the model have the answer in hand and get it wrong?"
+     },
+     {
+      "pt": "Meça cada etapa em separado e mexa na que perde mais.",
+      "en": "Measure each stage separately and work on the one that loses most."
+     },
+     {
+      "pt": "O ingrediente chegou à cozinha em 95% das vezes, e o prato saiu bom em 70%.",
+      "en": "The ingredient reached the kitchen 95% of the time, and the dish came out good 70%."
+     }
+    ],
+    "explicacao": {
+     "pt": "Medir por etapa é o que separa ajuste de palpite. E é a porta de entrada do próximo mundo.",
+     "en": "Measuring by stage is what separates tuning from guessing. And it is the doorway to the next world."
+    },
+    "id": "m05-5.3"
+   }
+  ],
+  "diario": {
+   "pt": "Conjunto de ouro com perguntas **reais**. Recall@k diz se achou, MRR diz se foi cedo, e medir por etapa mostra onde mexer.",
+   "en": "A golden set with **real** questions. Recall@k says whether it was found, MRR whether it was early, and measuring by stage shows where to work."
+  }
+ },
+ {
+  "id": "m05-missao",
+  "mundo": "05",
+  "tipo": "desafio",
+  "titulo": {
+   "pt": "Qual busca vai para a loja?",
+   "en": "Which search goes to the shop?"
+  },
+  "minutos": 13,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Três candidatas, uma vaga",
+     "en": "Three candidates, one job"
+    },
+    "texto": [
+     {
+      "pt": "A Loja Duna quer trocar a busca do site. Há três candidatas: por palavras, por sentido e híbrida. Cada vendedor tem uma opinião, e todas parecem ótimas na demonstração.",
+      "en": "Duna Shop wants to replace the site's search. There are three candidates: by words, by meaning and hybrid. Every salesperson has an opinion, and all look great in the demo."
+     },
+     {
+      "pt": "Você tem 8 perguntas de clientes com o produto certo anotado. Meça as três do mesmo jeito e deixe o número falar.",
+      "en": "You have 8 customer questions with the right product noted. Measure all three the same way and let the number speak."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete a híbrida (fusão por posição das duas listas) e a avaliação: recall@2 médio de cada busca.",
+     "en": "Complete the hybrid (rank fusion of the two lists) and the evaluation: mean recall@2 for each search."
+    },
+    "base": {
+     "pt": "from meerkat import embed, cosine, bm25, log\n\nids = list(produtos)\nvetores = {id: embed(t) for id, t in produtos.items()}\n\ndef por_sentido(q):\n    v = embed(q)\n    notas = {id: cosine(v, vetores[id]) for id in ids}\n    return sorted((id for id in ids if notas[id] > 0), key=notas.get, reverse=True)\n\ndef por_palavras(q):\n    notas = dict(zip(ids, bm25(q, list(produtos.values()))))\n    return sorted((id for id in ids if notas[id] > 0), key=notas.get, reverse=True)\n\ndef hibrida(q):\n    pontos = {}\n    for lista in (___):\n        for posto, id in enumerate(lista[:5], start=1):\n            pontos[id] = ___\n    return sorted(pontos, key=pontos.get, reverse=True)\n\ndef avaliar(f, k=2):\n    return sum(certo in ___ for q, certo in gabarito) / len(gabarito)\n\nr = {nome: avaliar(f) for nome, f in {\"palavras\": por_palavras, \"sentido\": por_sentido, \"híbrida\": hibrida}.items()}\nfor nome, v in r.items():\n    log(f\"{nome}: recall@2 = {v:.3f}\")\nprint(r)",
+     "en": "from meerkat import embed, cosine, bm25, log\n\nids = list(products)\nvectors = {id: embed(t) for id, t in products.items()}\n\ndef by_meaning(q):\n    v = embed(q)\n    scores = {id: cosine(v, vectors[id]) for id in ids}\n    return sorted((id for id in ids if scores[id] > 0), key=scores.get, reverse=True)\n\ndef by_words(q):\n    scores = dict(zip(ids, bm25(q, list(products.values()))))\n    return sorted((id for id in ids if scores[id] > 0), key=scores.get, reverse=True)\n\ndef hybrid(q):\n    points = {}\n    for ranking in (___):\n        for rank, id in enumerate(ranking[:5], start=1):\n            points[id] = ___\n    return sorted(points, key=points.get, reverse=True)\n\ndef evaluate(f, k=2):\n    return sum(right in ___ for q, right in answer_key) / len(answer_key)\n\nr = {name: evaluate(f) for name, f in {\"words\": by_words, \"meaning\": by_meaning, \"hybrid\": hybrid}.items()}\nfor name, v in r.items():\n    log(f\"{name}: recall@2 = {v:.3f}\")\nprint(r)"
+    },
+    "solucao": {
+     "pt": "from meerkat import embed, cosine, bm25, log\n\nids = list(produtos)\nvetores = {id: embed(t) for id, t in produtos.items()}\n\ndef por_sentido(q):\n    v = embed(q)\n    notas = {id: cosine(v, vetores[id]) for id in ids}\n    return sorted((id for id in ids if notas[id] > 0), key=notas.get, reverse=True)\n\ndef por_palavras(q):\n    notas = dict(zip(ids, bm25(q, list(produtos.values()))))\n    return sorted((id for id in ids if notas[id] > 0), key=notas.get, reverse=True)\n\ndef hibrida(q):\n    pontos = {}\n    for lista in (por_sentido(q), por_palavras(q)):\n        for posto, id in enumerate(lista[:5], start=1):\n            pontos[id] = pontos.get(id, 0) + 1 / (60 + posto)\n    return sorted(pontos, key=pontos.get, reverse=True)\n\ndef avaliar(f, k=2):\n    return sum(certo in f(q)[:k] for q, certo in gabarito) / len(gabarito)\n\nr = {nome: avaliar(f) for nome, f in {\"palavras\": por_palavras, \"sentido\": por_sentido, \"híbrida\": hibrida}.items()}\nfor nome, v in r.items():\n    log(f\"{nome}: recall@2 = {v:.3f}\")\nprint(r)",
+     "en": "from meerkat import embed, cosine, bm25, log\n\nids = list(products)\nvectors = {id: embed(t) for id, t in products.items()}\n\ndef by_meaning(q):\n    v = embed(q)\n    scores = {id: cosine(v, vectors[id]) for id in ids}\n    return sorted((id for id in ids if scores[id] > 0), key=scores.get, reverse=True)\n\ndef by_words(q):\n    scores = dict(zip(ids, bm25(q, list(products.values()))))\n    return sorted((id for id in ids if scores[id] > 0), key=scores.get, reverse=True)\n\ndef hybrid(q):\n    points = {}\n    for ranking in (by_meaning(q), by_words(q)):\n        for rank, id in enumerate(ranking[:5], start=1):\n            points[id] = points.get(id, 0) + 1 / (60 + rank)\n    return sorted(points, key=points.get, reverse=True)\n\ndef evaluate(f, k=2):\n    return sum(right in f(q)[:k] for q, right in answer_key) / len(answer_key)\n\nr = {name: evaluate(f) for name, f in {\"words\": by_words, \"meaning\": by_meaning, \"hybrid\": hybrid}.items()}\nfor name, v in r.items():\n    log(f\"{name}: recall@2 = {v:.3f}\")\nprint(r)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "hibrida(\"L-70\")[0] == \"L-70\"",
+       "fb": "A busca pelo código L-70 deveria trazer L-70 em primeiro. Some os pontos das **duas** listas."
+      },
+      {
+       "teste": "avaliar(hibrida) == 1.0",
+       "fb": "A híbrida deveria achar os 8 produtos entre os 2 primeiros. Confira se os pontos **acumulam** entre as listas."
+      },
+      {
+       "teste": "avaliar(por_palavras) < 1 and avaliar(por_sentido) < 1",
+       "fb": "Use só os `k` primeiros de cada busca."
+      }
+     ],
+     "en": [
+      {
+       "teste": "hybrid(\"L-70\")[0] == \"L-70\"",
+       "fb": "Searching for code L-70 should bring L-70 first. Add the points from **both** lists."
+      },
+      {
+       "teste": "evaluate(hybrid) == 1.0",
+       "fb": "The hybrid should find all 8 products in the top 2. Check that points **accumulate** across the lists."
+      },
+      {
+       "teste": "evaluate(by_words) < 1 and evaluate(by_meaning) < 1",
+       "fb": "Use only the first `k` from each search."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "De quem a híbrida depende?",
+      "en": "What does the hybrid depend on?"
+     },
+     {
+      "pt": "As duas listas, pontos somados com `.get(id, 0) +`, e `f(q)[:k]` na avaliação.",
+      "en": "Both lists, points added with `.get(id, 0) +`, and `f(q)[:k]` in the evaluation."
+     },
+     {
+      "pt": "`votos[n] = votos.get(n, 0) + 1`",
+      "en": "`votes[n] = votes.get(n, 0) + 1`"
+     }
+    ],
+    "certo": {
+     "pt": "Sozinhas, cada uma perde clientes diferentes. Juntas, acham todos. São só 8 perguntas, então desconfie do 100%: antes de publicar, junte umas 100 dos registros da loja.",
+     "en": "Alone, each loses different customers. Together they find everyone. It is only 8 questions, so be wary of the 100%: before release, gather about 100 from the shop's logs."
+    },
+    "pecas": {
+     "pt": [
+      "por_sentido(q), por_palavras(q)",
+      "pontos.get(id, 0) + 1 / (60 + posto)",
+      "1 / (60 + posto)",
+      "f(q)[:k]",
+      "f(q)"
+     ],
+     "en": [
+      "by_meaning(q), by_words(q)",
+      "points.get(id, 0) + 1 / (60 + rank)",
+      "1 / (60 + rank)",
+      "f(q)[:k]",
+      "f(q)"
+     ]
+    },
+    "antes": {
+     "pt": "produtos = {\n    \"T-40\": \"T-40 barraca para três pessoas\",\n    \"L-70\": \"L-70 lanterna de cabeça com pilha\",\n    \"L-90\": \"L-90 lanterna de mão\",\n    \"L-80\": \"L-80 farol para bicicleta\",\n    \"M-60\": \"M-60 mochila de trilha\",\n    \"C-10\": \"C-10 cantil de aço\",\n    \"B-22\": \"B-22 bota de couro\",\n    \"K-05\": \"K-05 capa leve\",\n}\ngabarito = [\n    (\"L-70\", \"L-70\"), (\"L-80\", \"L-80\"), (\"algo para dormir no acampamento\", \"T-40\"), (\"garrafa para levar água\", \"C-10\"),\n    (\"preciso de um calçado\", \"B-22\"), (\"proteção para chuva\", \"K-05\"), (\"bolsa grande para as costas\", \"M-60\"), (\"farol para bicicleta\", \"L-80\"),\n]",
+     "en": "products = {\n    \"T-40\": \"T-40 tent for three people\",\n    \"L-70\": \"L-70 head torch with battery\",\n    \"L-90\": \"L-90 hand torch\",\n    \"L-80\": \"L-80 bike light\",\n    \"M-60\": \"M-60 trail backpack\",\n    \"C-10\": \"C-10 steel canteen\",\n    \"B-22\": \"B-22 leather boot\",\n    \"K-05\": \"K-05 light raincoat\",\n}\nanswer_key = [\n    (\"L-70\", \"L-70\"), (\"L-80\", \"L-80\"), (\"something to sleep in while camping\", \"T-40\"), (\"bottle to carry water\", \"C-10\"),\n    (\"I need some shoes\", \"B-22\"), (\"something for the rain\", \"K-05\"), (\"big bag for my back\", \"M-60\"), (\"bike light\", \"L-80\"),\n]"
+    },
+    "id": "m05-missao.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "A híbrida ganhou. O time quer uma prova mais forte antes de trocar a busca do site. Qual conjunto de perguntas convence mais?",
+     "en": "The hybrid won. The team wants stronger proof before replacing the site's search. Which set of questions is most convincing?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Mil perguntas escritas por um modelo que leu o catálogo todo",
+       "en": "A thousand questions written by a model that read the catalogue"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Muitas, e todas com as palavras do catálogo. Ninguém escreve assim no site.",
+       "en": "Plenty of them, all using the catalogue's words. Nobody types like that on the site."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As dez buscas mais feitas no mês, por serem as que mais pesam",
+       "en": "The ten most frequent searches of the month, as they weigh most"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Pesam mesmo, mas são as fáceis: a busca atual já acerta.",
+       "en": "They do weigh, but they are the easy ones: the current search gets them right."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Cem buscas reais do site, inclusive as que não acharam nada",
+       "en": "A hundred real site searches, including ones that found nothing"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. As que falharam hoje são justamente as que a nova busca promete resolver.",
+       "en": "Yes. Those that fail today are exactly the ones the new search promises to solve."
+      }
+     },
+     {
+      "texto": {
+       "pt": "As oito de hoje, repetidas até o número ficar estatístico",
+       "en": "Today's eight, repeated until the number becomes statistical"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Repetir a mesma pergunta não traz informação nova.",
+       "en": "Repeating the same question brings no new information."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quem vai usar a busca, e o que essa pessoa digita?",
+      "en": "Who will use the search, and what do they type?"
+     },
+     {
+      "pt": "Reais, variadas e com as que hoje falham.",
+      "en": "Real, varied and including those that fail today."
+     },
+     {
+      "pt": "Para testar um guarda-chuva, espere a chuva, não o sol.",
+      "en": "To test an umbrella, wait for rain, not sunshine."
+     }
+    ],
+    "explicacao": {
+     "pt": "E anonimize antes: busca de cliente às vezes traz nome e telefone.",
+     "en": "And anonymise first: customer searches sometimes contain names and phone numbers."
+    },
+    "id": "m05-missao.2"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Monte o plano de troca da busca da loja, do primeiro ao último passo.",
+     "en": "Put together the plan to replace the shop's search, first step to last."
+    },
+    "bancada": {
+     "tipo": "ordenar",
+     "cartoes": [
+      {
+       "texto": {
+        "pt": "Juntar buscas reais e anotar o produto certo de cada uma",
+        "en": "Collect real searches and note the right product for each"
+       },
+       "fb": {
+        "pt": "O gabarito vem antes de qualquer código.",
+        "en": "The answer key comes before any code."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Medir a busca atual com esse gabarito",
+        "en": "Measure the current search with that key"
+       },
+       "fb": {
+        "pt": "É o número a bater.",
+        "en": "It is the number to beat."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Montar a híbrida e medir com o mesmo gabarito",
+        "en": "Build the hybrid and measure with the same key"
+       },
+       "fb": {
+        "pt": "Mesma prova para as duas.",
+        "en": "The same test for both."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Ler uma a uma as buscas em que a nova piorou",
+        "en": "Read, one by one, the searches where the new one got worse"
+       },
+       "fb": {
+        "pt": "A média pode subir e um cliente importante sumir.",
+        "en": "The average can rise while an important customer vanishes."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Ligar para uma parte dos visitantes e comparar",
+        "en": "Turn it on for part of the visitors and compare"
+       },
+       "fb": {
+        "pt": "O teste de laboratório termina; começa o da vida real.",
+        "en": "The lab test ends; the real-life one begins."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que precisa existir antes de comparar?",
+      "en": "What must exist before comparing?"
+     },
+     {
+      "pt": "Gabarito, linha de base, candidata, pioras, rua.",
+      "en": "Answer key, baseline, candidate, regressions, street."
+     },
+     {
+      "pt": "Dieta nova: pese-se antes.",
+      "en": "New diet: weigh yourself first."
+     }
+    ],
+    "explicacao": {
+     "pt": "Repare que “escolher o banco vetorial da moda” não está na lista. Isso vem depois, se o tamanho pedir.",
+     "en": "Notice that “choose the trendy vector database” is not on the list. That comes later, if the size calls for it."
+    },
+    "id": "m05-missao.3"
+   }
+  ],
+  "diario": {
+   "pt": "Compare buscas no **mesmo gabarito**, com perguntas reais. Palavras e sentido erram em lugares diferentes, e por isso juntas ganham.",
+   "en": "Compare searches on the **same answer key**, with real questions. Words and meaning fail in different places, which is why together they win."
+  },
+  "entrega": {
+   "pt": "Entregue: três buscas medidas do mesmo jeito e uma escolha que dá para defender com números.",
+   "en": "Delivered: three searches measured the same way and a choice you can defend with numbers."
+  }
+ }
+]

@@ -1,0 +1,1844 @@
+[
+ {
+  "id": "m01-1",
+  "mundo": "01",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "As peças de um assistente",
+   "en": "The parts of an assistant"
+  },
+  "minutos": 4,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Bem-vindo à oficina",
+     "en": "Welcome to the workshop"
+    },
+    "texto": [
+     {
+      "pt": "Aqui a gente monta assistentes para a vizinhança: a **Biblioteca Baobá**, a **Loja Duna** e o **Condomínio Acácia**. De longe, um assistente parece uma coisa só. De perto, são peças.",
+      "en": "Here we build assistants for the neighbourhood: the **Baobab Library**, the **Duna Shop** and the **Acacia Building**. From afar an assistant looks like one thing. Up close, it is parts."
+     },
+     {
+      "pt": "O **modelo** recebe texto e devolve texto. Só isso. Ele não abre o banco de dados, não lembra da conversa de ontem e não sabe que dia é hoje, a menos que alguém escreva isso para ele.",
+      "en": "The **model** takes text in and gives text out. That is all. It does not open the database, does not remember yesterday's conversation and does not know today's date, unless someone writes it down for it."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Modelo de linguagem",
+      "en": "Language model"
+     },
+     "def": {
+      "pt": "Programa que continua um texto escolhendo, pedaço por pedaço, o que tem mais cara de vir depois. Em inglês, LLM.",
+      "en": "A program that continues a text by choosing, piece by piece, what most plausibly comes next. LLM for short."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Quem faz o quê",
+     "en": "Who does what"
+    },
+    "texto": [
+     {
+      "pt": "O **código** em volta faz o resto: guarda o histórico, busca documentos, confere a resposta, chama o sistema da loja e decide o que pode acontecer. O **contexto** é tudo o que o código põe na frente do modelo em cada chamada.",
+      "en": "The **code** around it does the rest: keeps the history, searches documents, checks the answer, calls the shop system and decides what is allowed to happen. The **context** is everything the code puts in front of the model on each call."
+     },
+     {
+      "pt": "Guarde esta frase, ela vale o curso inteiro: o modelo **sugere**, o código **decide**.",
+      "en": "Keep this sentence, it holds for the whole course: the model **suggests**, the code **decides**."
+     }
+    ],
+    "tabela": {
+     "colunas": [
+      {
+       "pt": "peça",
+       "en": "part"
+      },
+      {
+       "pt": "trabalho",
+       "en": "job"
+      }
+     ],
+     "linhas": [
+      [
+       {
+        "pt": "instrução",
+        "en": "instruction"
+       },
+       {
+        "pt": "diz o papel e os limites",
+        "en": "states the role and limits"
+       }
+      ],
+      [
+       {
+        "pt": "contexto",
+        "en": "context"
+       },
+       {
+        "pt": "leva documentos e histórico",
+        "en": "carries documents and history"
+       }
+      ],
+      [
+       {
+        "pt": "modelo",
+        "en": "model"
+       },
+       {
+        "pt": "escreve uma proposta",
+        "en": "writes a proposal"
+       }
+      ],
+      [
+       {
+        "pt": "ferramentas",
+        "en": "tools"
+       },
+       {
+        "pt": "consultam e agem, pelo código",
+        "en": "look up and act, through code"
+       }
+      ],
+      [
+       {
+        "pt": "testes",
+        "en": "tests"
+       },
+       {
+        "pt": "dizem se está bom",
+        "en": "say whether it is good"
+       }
+      ]
+     ],
+     "legenda": {
+      "pt": "As peças de um assistente",
+      "en": "The parts of an assistant"
+     }
+    }
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "O assistente da Loja Duna respondeu “seu pedido DU-118 sai amanhã”. Quem cuida de cada parte?",
+     "en": "The Duna Shop assistant answered “your order DU-118 ships tomorrow”. Who handles each part?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "mod",
+       "texto": {
+        "pt": "Modelo",
+        "en": "Model"
+       }
+      },
+      {
+       "id": "cod",
+       "texto": {
+        "pt": "Código",
+        "en": "Code"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Entender que “cadê minha barraca?” é uma pergunta sobre entrega",
+        "en": "Understand that “where's my tent?” is a question about delivery"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Interpretar linguagem livre é o forte do modelo.",
+        "en": "Interpreting free-form language is what the model is good at."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Ler o status do pedido DU-118 no sistema da loja",
+        "en": "Read the status of order DU-118 in the shop system"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "O modelo não acessa sistema nenhum. O código consulta e entrega o resultado no contexto.",
+        "en": "The model has no access to any system. Code queries it and puts the result in the context."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Garantir que a pessoa só veja os próprios pedidos",
+        "en": "Make sure people only see their own orders"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "Permissão é regra dura. Se depender do modelo, uma frase esperta passa por cima.",
+        "en": "Permission is a hard rule. If it depends on the model, a clever sentence gets past it."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Escrever a frase final num tom simpático",
+        "en": "Write the final sentence in a friendly tone"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Redigir é trabalho do modelo.",
+        "en": "Writing is the model's job."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Essa parte precisa entender ou escrever linguagem? Ou precisa ser garantida?",
+      "en": "Does this part need to understand or write language? Or does it need to be guaranteed?"
+     },
+     {
+      "pt": "Linguagem livre fica com o modelo. Acesso a dados e permissão ficam com o código.",
+      "en": "Free-form language goes to the model. Data access and permission go to code."
+     },
+     {
+      "pt": "Num app de banco: entender “quanto sobrou?” é do modelo; ler o saldo e conferir a senha é do código.",
+      "en": "In a banking app: understanding “how much is left?” is the model's; reading the balance and checking the password is code's."
+     }
+    ],
+    "explicacao": {
+     "pt": "O modelo cuida da linguagem; o código cuida dos dados, das permissões e do que acontece de verdade.",
+     "en": "The model handles language; code handles data, permissions and what actually happens."
+    },
+    "id": "m01-1.1"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "Tico ligou direto o modelo ao chat da biblioteca, sem mais nada. Alguém perguntou “Dunas de Sal está disponível?” e veio “Sim, temos 3 exemplares!”. De onde saiu esse 3?",
+     "en": "Tico wired the model straight to the library chat, with nothing else. Someone asked “is Dunas de Sal available?” and got “Yes, we have 3 copies!”. Where did that 3 come from?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "De lugar nenhum: sem dado no contexto, ele completou com algo plausível",
+       "en": "From nowhere: with no data in the context, it filled in something plausible"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A frase tem a forma certa, e só. Ninguém consultou o acervo.",
+       "en": "Yes. The sentence has the right shape, and that is all. Nobody checked the catalogue."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Do acervo da biblioteca, que o modelo consulta quando a pergunta cita um título",
+       "en": "From the library catalogue, which the model queries when a question names a title"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Nenhum código ligou o modelo ao acervo. Sozinho ele não consulta nada.",
+       "en": "No code connected the model to the catalogue. On its own it queries nothing."
+      }
+     },
+     {
+      "texto": {
+       "pt": "De uma conversa anterior em que outra pessoa perguntou sobre o mesmo livro",
+       "en": "From an earlier conversation where someone else asked about the same book"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O modelo não guarda conversas entre chamadas. Cada chamada começa do zero.",
+       "en": "The model keeps no conversations between calls. Every call starts from zero."
+      }
+     },
+     {
+      "texto": {
+       "pt": "De um erro raro de sorteio, que some quando a mesma pergunta é repetida",
+       "en": "From a rare sampling glitch, which goes away when the same question is repeated"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Repetir pode mudar o número, mas ele continua inventado: falta o dado.",
+       "en": "Repeating may change the number, but it is still made up: the data is missing."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Que peça do assistente saberia a quantidade de exemplares?",
+      "en": "Which part of the assistant would know the number of copies?"
+     },
+     {
+      "pt": "O modelo só conhece o que está no treino e no contexto. O acervo de hoje não está em nenhum dos dois.",
+      "en": "The model only knows what is in its training and in the context. Today's catalogue is in neither."
+     },
+     {
+      "pt": "Se você pergunta a um amigo de outra cidade “tem pão na padaria da esquina?”, um “tem sim” dele é educação, não informação.",
+      "en": "If you ask a friend in another town “is there bread at the corner bakery?”, their “sure there is” is politeness, not information."
+     }
+    ],
+    "explicacao": {
+     "pt": "Isso se chama alucinação: texto bem formado sem lastro em dado. O remédio não é pedir “não invente”; é entregar o dado e conferir a resposta.",
+     "en": "This is called hallucination: well-formed text with no data behind it. The cure is not asking “don't make things up”; it is supplying the data and checking the answer."
+    },
+    "id": "m01-1.2"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Veja o modelo da oficina de perto. O SDK aqui é **simulado**: imita os de verdade, sem rede e sem cobrança. Complete a chamada para mandar a pergunta como mensagem do usuário e rode.",
+     "en": "Look at the workshop model up close. The SDK here is **simulated**: it imitates real ones, with no network and no charges. Complete the call so it sends the question as a user message, then run it."
+    },
+    "base": {
+     "pt": "from meerkat import Client\n\ncliente = Client()\npergunta = \"Dunas de Sal está disponível?\"\n\nresposta = cliente.create(\n    model=\"mini\",\n    max_tokens=100,\n    messages=[{\"role\": \"___\", \"content\": pergunta}],\n)\nprint(resposta.text)",
+     "en": "from meerkat import Client\n\nclient = Client()\nquestion = \"Is Dunas de Sal available?\"\n\nreply = client.create(\n    model=\"mini\",\n    max_tokens=100,\n    messages=[{\"role\": \"___\", \"content\": question}],\n)\nprint(reply.text)"
+    },
+    "solucao": {
+     "pt": "from meerkat import Client\n\ncliente = Client()\npergunta = \"Dunas de Sal está disponível?\"\n\nresposta = cliente.create(\n    model=\"mini\",\n    max_tokens=100,\n    messages=[{\"role\": \"user\", \"content\": pergunta}],\n)\nprint(resposta.text)",
+     "en": "from meerkat import Client\n\nclient = Client()\nquestion = \"Is Dunas de Sal available?\"\n\nreply = client.create(\n    model=\"mini\",\n    max_tokens=100,\n    messages=[{\"role\": \"user\", \"content\": question}],\n)\nprint(reply.text)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_n(\"chamada\") == 1",
+       "fb": "O modelo precisa ser chamado uma vez. O papel de quem pergunta é `user`."
+      },
+      {
+       "teste": "resposta.text in _saida",
+       "fb": "Mostre o texto da resposta com `print(resposta.text)`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_n(\"chamada\") == 1",
+       "fb": "The model must be called once. The role of whoever asks is `user`."
+      },
+      {
+       "teste": "reply.text in _saida",
+       "fb": "Show the reply text with `print(reply.text)`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Quem está falando nessa mensagem?",
+      "en": "Who is speaking in this message?"
+     },
+     {
+      "pt": "Os papéis são `user` (a pessoa), `assistant` (o modelo) e `tool` (resultado de ferramenta).",
+      "en": "The roles are `user` (the person), `assistant` (the model) and `tool` (a tool result)."
+     },
+     {
+      "pt": "Uma fala do modelo seria `{\"role\": \"assistant\", \"content\": \"Oi!\"}`.",
+      "en": "A line from the model would be `{\"role\": \"assistant\", \"content\": \"Hi!\"}`."
+     }
+    ],
+    "certo": {
+     "pt": "Olhe o painel: uma chamada, poucos tokens e uma resposta confiante sobre um acervo que ninguém consultou. É exatamente isso que a gente vai aprender a impedir.",
+     "en": "Look at the panel: one call, a few tokens and a confident answer about a catalogue nobody checked. That is exactly what we will learn to prevent."
+    },
+    "pecas": {
+     "pt": [
+      "user",
+      "assistant",
+      "tool"
+     ],
+     "en": [
+      "user",
+      "assistant",
+      "tool"
+     ]
+    },
+    "id": "m01-1.3"
+   }
+  ],
+  "diario": {
+   "pt": "O modelo só recebe e devolve texto. Dados, permissões e ações são do código: **o modelo sugere, o código decide**.",
+   "en": "The model only takes and returns text. Data, permissions and actions belong to code: **the model suggests, the code decides**."
+  }
+ },
+ {
+  "id": "m01-2",
+  "mundo": "01",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Regra, busca ou modelo?",
+   "en": "Rule, search or model?"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "A escada",
+     "en": "The ladder"
+    },
+    "texto": [
+     {
+      "pt": "Comece sempre pelo degrau mais baixo que resolve. **Regra**: a resposta sai de um dado exato ou de uma conta. **Busca**: a resposta já está escrita em algum documento. **Modelo**: é preciso interpretar ou escrever linguagem que ninguém previu.",
+      "en": "Always start on the lowest rung that solves it. **Rule**: the answer comes from an exact piece of data or a calculation. **Search**: the answer is already written in some document. **Model**: someone has to interpret or write language nobody planned for."
+     },
+     {
+      "pt": "Cada degrau acima custa mais, demora mais, varia mais e dá mais trabalho para testar. Suba quando o de baixo falhar em pedidos reais, não porque parece moderno.",
+      "en": "Each rung up costs more, takes longer, varies more and is harder to test. Climb when the lower one fails on real requests, not because it looks modern."
+     }
+    ],
+    "tabela": {
+     "colunas": [
+      {
+       "pt": "degrau",
+       "en": "rung"
+      },
+      {
+       "pt": "tempo",
+       "en": "time"
+      },
+      {
+       "pt": "custo por mil",
+       "en": "cost per thousand"
+      },
+      {
+       "pt": "mesma entrada, mesma saída?",
+       "en": "same input, same output?"
+      }
+     ],
+     "linhas": [
+      [
+       {
+        "pt": "regra",
+        "en": "rule"
+       },
+       "1 ms",
+       "~0",
+       {
+        "pt": "sempre",
+        "en": "always"
+       }
+      ],
+      [
+       {
+        "pt": "busca",
+        "en": "search"
+       },
+       "50 ms",
+       {
+        "pt": "muito baixo",
+        "en": "very low"
+       },
+       {
+        "pt": "sempre",
+        "en": "always"
+       }
+      ],
+      [
+       {
+        "pt": "modelo",
+        "en": "model"
+       },
+       {
+        "pt": "1 a 10 s",
+        "en": "1 to 10 s"
+       },
+       {
+        "pt": "de centavos a reais",
+        "en": "from cents to dollars"
+       },
+       {
+        "pt": "quase nunca",
+        "en": "almost never"
+       }
+      ]
+     ],
+     "legenda": {
+      "pt": "Ordem de grandeza de cada degrau",
+      "en": "Order of magnitude for each rung"
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "O pedido engana",
+     "en": "The request misleads"
+    },
+    "texto": [
+     {
+      "pt": "A síndica do Condomínio Acácia pediu “uma IA que calcule a multa por atraso”. Já comecei a escrever o prompt!",
+      "en": "The Acacia Building manager asked for “an AI that works out the late fee”. I've already started on the prompt!"
+     },
+     {
+      "pt": "A multa é 2% mais juros por dia. É uma conta: três linhas de código, sempre certa. Um modelo acertaria quase sempre, e “quase sempre” em boleto é processo.",
+      "en": "The fee is 2% plus daily interest. It is arithmetic: three lines of code, always right. A model would be right almost always, and “almost always” on a bill is a lawsuit."
+     }
+    ],
+    "quem": "tico"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Cinco pedidos chegaram hoje. Qual é o degrau mais baixo que resolve cada um?",
+     "en": "Five requests came in today. What is the lowest rung that solves each?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "reg",
+       "texto": {
+        "pt": "Regra",
+        "en": "Rule"
+       }
+      },
+      {
+       "id": "bus",
+       "texto": {
+        "pt": "Busca",
+        "en": "Search"
+       }
+      },
+      {
+       "id": "mod",
+       "texto": {
+        "pt": "Modelo",
+        "en": "Model"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Avisar quem está com livro atrasado há mais de 7 dias",
+        "en": "Notify people whose book is over 7 days late"
+       },
+       "certa": "reg",
+       "fb": {
+        "pt": "Data de hoje menos data de devolução. Uma comparação resolve.",
+        "en": "Today's date minus the due date. One comparison does it."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Mostrar o artigo do regulamento que fala de mudança",
+        "en": "Show the article of the rules about moving house"
+       },
+       "certa": "bus",
+       "fb": {
+        "pt": "O texto já existe e é ele que a pessoa quer ver. Basta achar.",
+        "en": "The text already exists and it is what the person wants to see. Just find it."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Juntar 40 reclamações escritas à mão num resumo por tema",
+        "en": "Turn 40 handwritten complaints into a summary by theme"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Linguagem livre na entrada e na saída: aqui o modelo se paga.",
+        "en": "Free-form language in and out: here the model earns its keep."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Dar 10% de desconto acima de 3 cantis",
+        "en": "Give 10% off above 3 bottles"
+       },
+       "certa": "reg",
+       "fb": {
+        "pt": "Condição exata sobre um número.",
+        "en": "An exact condition on a number."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Responder “dá para dormir no carro com essa barraca?”",
+        "en": "Answer “can I use this tent on top of my car?”"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Ninguém escreveu essa pergunta no manual. Precisa interpretar a ficha do produto e redigir.",
+        "en": "Nobody wrote that question in the manual. It takes interpreting the product sheet and writing an answer."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se você tivesse que fazer à mão, faria uma conta, abriria um documento ou precisaria pensar numa frase nova?",
+      "en": "If you did it by hand, would you do a sum, open a document or have to think up a new sentence?"
+     },
+     {
+      "pt": "Dado exato ou conta: regra. Texto que já existe: busca. Linguagem imprevista: modelo.",
+      "en": "Exact data or arithmetic: rule. Text that already exists: search. Unplanned language: model."
+     },
+     {
+      "pt": "Num hospital: “consultas de amanhã” é regra; “preparo do exame” é busca; “explique este laudo com palavras simples” é modelo.",
+      "en": "In a hospital: “tomorrow's appointments” is a rule; “how to prepare for the test” is search; “explain this report in simple words” is a model."
+     }
+    ],
+    "explicacao": {
+     "pt": "Dois de cinco nem precisam de busca. Numa oficina de verdade essa conta costuma ser parecida.",
+     "en": "Two of the five do not even need search. In a real workshop the split is often similar."
+    },
+    "id": "m01-2.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Dona Ocre quer ver a regra antes do modelo. Muitos clientes da Loja Duna mandam só o código do pedido, no formato `DU-` e três números. Complete a expressão que acha o código e trate quem não mandou nenhum.",
+     "en": "Dona Ocre wants to see the rule before the model. Many Duna Shop customers just send the order code, in the format `DU-` plus three digits. Complete the expression that finds the code and handle those who sent none."
+    },
+    "base": {
+     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"\\bDU-___\\b\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
+     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"\\bDU-___\\b\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
+    },
+    "solucao": {
+     "pt": "import re\n\nstatus_pedido = {\"DU-118\": \"sai amanhã\", \"DU-204\": \"entregue\"}\n\ndef rastreio(mensagem):\n    achado = re.search(r\"\\bDU-\\d{3}\\b\", mensagem.upper())\n    if achado is None:\n        return None  # a regra não sabe: passa adiante\n    return status_pedido.get(achado.group(), \"pedido não encontrado\")\n\nfor mensagem in [\"cadê o du-118?\", \"DU-999\", \"minha barraca chegou rasgada\"]:\n    print(mensagem, \"->\", rastreio(mensagem))",
+     "en": "import re\n\norder_status = {\"DU-118\": \"ships tomorrow\", \"DU-204\": \"delivered\"}\n\ndef tracking(message):\n    found = re.search(r\"\\bDU-\\d{3}\\b\", message.upper())\n    if found is None:\n        return None  # the rule does not know: pass it on\n    return order_status.get(found.group(), \"order not found\")\n\nfor message in [\"where is du-118?\", \"DU-999\", \"my tent arrived torn\"]:\n    print(message, \"->\", tracking(message))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "rastreio(\"DU-1184\") is None",
+       "fb": "`DU-1184` tem quatro dígitos: não é o DU-118. O `\\b` marca o fim da palavra."
+      },
+      {
+       "teste": "rastreio(\"du-118\") == status_pedido[\"DU-118\"]",
+       "fb": "O código DU-118 deveria ser encontrado. Em expressão regular, `\\d` é um dígito e `{3}` repete três vezes."
+      },
+      {
+       "teste": "rastreio(\"DU-20\") is None",
+       "fb": "Só dois números não formam um código. Exija exatamente três dígitos."
+      },
+      {
+       "teste": "rastreio(\"DU-999\") not in (None, status_pedido[\"DU-118\"])",
+       "fb": "Um código que não existe deve dizer “não encontrado”, e não cair no vazio."
+      }
+     ],
+     "en": [
+      {
+       "teste": "tracking(\"DU-1184\") is None",
+       "fb": "`DU-1184` has four digits: it is not DU-118. `\\b` marks the end of the word."
+      },
+      {
+       "teste": "tracking(\"du-118\") == order_status[\"DU-118\"]",
+       "fb": "Code DU-118 should be found. In a regular expression, `\\d` is a digit and `{3}` repeats it three times."
+      },
+      {
+       "teste": "tracking(\"DU-20\") is None",
+       "fb": "Two digits do not make a code. Require exactly three digits."
+      },
+      {
+       "teste": "tracking(\"DU-999\") not in (None, order_status[\"DU-118\"])",
+       "fb": "A code that does not exist should say “not found”, not fall through."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que vem depois de `DU-` em todos os códigos?",
+      "en": "What comes after `DU-` in every code?"
+     },
+     {
+      "pt": "`\\d` casa com um dígito. `{n}` repete o que veio antes n vezes.",
+      "en": "`\\d` matches one digit. `{n}` repeats the previous thing n times."
+     },
+     {
+      "pt": "Um CEP como 01310-100 casa com `\\d{5}-\\d{3}`.",
+      "en": "A code such as 01310-100 matches `\\d{5}-\\d{3}`."
+     }
+    ],
+    "certo": {
+     "pt": "A regra devolve `None` quando não sabe. Esse detalhe é ouro: é o que permite passar o pedido para o próximo degrau em vez de responder errado.",
+     "en": "The rule returns `None` when it does not know. That detail is gold: it lets the request move to the next rung instead of getting a wrong answer."
+    },
+    "pecas": {
+     "pt": [
+      "\\d{3}",
+      "\\d",
+      "\\w+",
+      "[A-Z]{3}"
+     ],
+     "en": [
+      "\\d{3}",
+      "\\d",
+      "\\w+",
+      "[A-Z]{3}"
+     ]
+    },
+    "id": "m01-2.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "A biblioteca recebe por dia 300 vezes a pergunta “que horas abre?”, escrita de umas quinze formas. Hoje um modelo grande responde todas. O que você propõe primeiro?",
+     "en": "The library gets “what time do you open?” 300 times a day, phrased some fifteen ways. Today a large model answers them all. What do you propose first?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Trocar por um modelo menor, que responde a mesma coisa gastando bem menos",
+       "en": "Switch to a smaller model, which answers the same thing while spending far less"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Economiza, mas continua gerando texto variável para uma resposta fixa.",
+       "en": "It saves money, but still generates variable text for a fixed answer."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Treinar um modelo próprio com as quinze formas de perguntar o horário",
+       "en": "Train a model of our own on the fifteen ways of asking about opening hours"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Caro e lento para uma resposta que cabe numa linha da tela.",
+       "en": "Expensive and slow for an answer that fits on one line of the screen."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Guardar em cache as quinze respostas e renovar o cache a cada semana",
+       "en": "Cache the fifteen answers and refresh the cache once every week"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ajuda no custo, mas a 16ª forma escapa e o feriado de amanhã fica errado por dias.",
+       "en": "It helps with cost, but the 16th phrasing slips through and tomorrow's holiday stays wrong for days."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mostrar o horário no topo do chat e medir quantas perguntas sobram",
+       "en": "Show the hours at the top of the chat and measure how many questions remain"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. O melhor sistema para uma pergunta repetida é ela nem precisar ser feita.",
+       "en": "Yes. The best system for a repeated question is one where it need not be asked."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "A pessoa quer conversar ou quer saber o horário?",
+      "en": "Does the person want to chat, or to know the hours?"
+     },
+     {
+      "pt": "Antes de baratear uma resposta, veja se dá para dispensar a pergunta.",
+      "en": "Before making an answer cheaper, see whether the question can be avoided."
+     },
+     {
+      "pt": "Lojas que mostram o rastreio na página do pedido recebem muito menos “cadê meu pacote?”.",
+      "en": "Shops that show tracking on the order page get far fewer “where is my parcel?” messages."
+     }
+    ],
+    "explicacao": {
+     "pt": "Repare que a melhor proposta não tem IA nem busca. Saber dizer isso ao cliente é parte do ofício.",
+     "en": "Notice the best proposal has neither AI nor search. Being able to tell the client that is part of the craft."
+    },
+    "id": "m01-2.3"
+   }
+  ],
+  "diario": {
+   "pt": "Suba a escada só quando precisar: **regra** para dado exato, **busca** para texto que já existe, **modelo** para linguagem imprevista.",
+   "en": "Climb the ladder only when needed: **rule** for exact data, **search** for existing text, **model** for unplanned language."
+  }
+ },
+ {
+  "id": "m01-3",
+  "mundo": "01",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O preço de errar",
+   "en": "The price of being wrong"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Errar quanto custa?",
+     "en": "What does an error cost?"
+    },
+    "texto": [
+     {
+      "pt": "Todo assistente erra. A pergunta de quem trabalha com isso é: **com que frequência, com que estrago, e alguém percebe a tempo?**",
+      "en": "Every assistant makes mistakes. The professional's question is: **how often, how badly, and does anyone notice in time?**"
+     },
+     {
+      "pt": "Uma sugestão de leitura ruim custa um sorriso amarelo. Dizer “pode fazer obra no sábado” sem o horário custa uma multa. O mesmo modelo, com a mesma taxa de erro, é ótimo num caso e irresponsável no outro.",
+      "en": "A bad reading suggestion costs an awkward smile. Saying “works are allowed on Saturday” without the hours costs a fine. The same model, with the same error rate, is great in one case and irresponsible in the other."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Custo esperado do erro",
+      "en": "Expected cost of error"
+     },
+     "def": {
+      "pt": "Chance de errar vezes o prejuízo de um erro. Serve para comparar caminhos na mesma unidade.",
+      "en": "The chance of an error times the damage of one error. It lets you compare options in the same unit."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Gente no circuito",
+     "en": "People in the loop"
+    },
+    "texto": [
+     {
+      "pt": "Revisar tudo à mão também custa, e revisor cansado aprova sem ler. O desenho bom manda para uma pessoa **só o que é caro de errar ou difícil de desfazer**, com a evidência à mão.",
+      "en": "Reviewing everything by hand costs too, and a tired reviewer approves without reading. A good design sends a person **only what is costly to get wrong or hard to undo**, with the evidence at hand."
+     },
+     {
+      "pt": "Três perguntas para cada tarefa: dá para **desfazer**? Dá para **perceber** o erro antes que doa? Quem **responde** por ele?",
+      "en": "Three questions for each task: can it be **undone**? Can the error be **noticed** before it hurts? Who **answers** for it?"
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "O assistente do condomínio responde 2.000 perguntas por mês e erra 3%. Cada erro custa, em média, 40 créditos entre multa e retrabalho. Qual é o **custo mensal dos erros**?",
+     "en": "The building assistant answers 2,000 questions a month and gets 3% wrong. Each error costs 40 credits on average in fines and rework. What is the **monthly cost of errors**?"
+    },
+    "valor": 2400,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 60,
+      "fb": {
+       "pt": "60 é o número de erros. Falta multiplicar pelo custo de cada um.",
+       "en": "60 is the number of errors. Multiply by the cost of each."
+      }
+     },
+     {
+      "valor": 240000,
+      "fb": {
+       "pt": "A taxa é 3%, ou 0,03, e não 3.",
+       "en": "The rate is 3%, i.e. 0.03, not 3."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quantas respostas erradas saem por mês?",
+      "en": "How many wrong answers go out each month?"
+     },
+     {
+      "pt": "Custo esperado = quantidade × taxa de erro × custo de um erro.",
+      "en": "Expected cost = volume × error rate × cost of one error."
+     },
+     {
+      "pt": "500 entregas, 2% extraviadas, 100 por pacote: 500 × 0,02 × 100 = 1.000.",
+      "en": "500 deliveries, 2% lost, 100 per parcel: 500 × 0.02 × 100 = 1,000."
+     }
+    ],
+    "explicacao": {
+     "pt": "2.000 × 0,03 = 60 erros, e 60 × 40 = 2.400 créditos. Compare isso com a conta do modelo: quase sempre o erro custa mais que os tokens.",
+     "en": "2,000 × 0.03 = 60 errors, and 60 × 40 = 2,400 credits. Compare that with the model bill: the errors nearly always cost more than the tokens."
+    },
+    "unidade": {
+     "pt": "créditos",
+     "en": "credits"
+    },
+    "id": "m01-3.1"
+   },
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Uma pessoa pode revisar todas as 2.000 respostas por 1 crédito cada, e pega 80% dos erros. Somando a revisão e os erros que ainda passam, quanto custa por mês?",
+     "en": "A person can review all 2,000 answers for 1 credit each, and catches 80% of the errors. Adding the review and the errors that still get through, what is the monthly cost?"
+    },
+    "valor": 2480,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 3920,
+      "fb": {
+       "pt": "Você multiplicou pelos 80% que o revisor pega. O prejuízo vem dos 20% que passam.",
+       "en": "You multiplied by the 80% the reviewer catches. The damage comes from the 20% that get through."
+      }
+     },
+     {
+      "valor": 480,
+      "fb": {
+       "pt": "Esse é só o custo dos erros que passam. Falta o trabalho do revisor.",
+       "en": "That is only the cost of the errors that slip by. Add the reviewer's work."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Dos 60 erros, quantos o revisor deixa passar?",
+      "en": "Of the 60 errors, how many does the reviewer miss?"
+     },
+     {
+      "pt": "Custo total = revisão + erros que sobram × custo de um erro.",
+      "en": "Total cost = review + remaining errors × cost of one error."
+     },
+     {
+      "pt": "Revisar 500 pacotes por 1 cada e pegar metade dos 10 extravios: 500 + 5 × 100 = 1.000.",
+      "en": "Reviewing 500 parcels at 1 each and catching half of 10 losses: 500 + 5 × 100 = 1,000."
+     }
+    ],
+    "explicacao": {
+     "pt": "Revisão: 2.000. Sobram 20% de 60 = 12 erros, que custam 480. Total 2.480: **revisar tudo sai mais caro que não revisar**. Revisar só as perguntas de risco é o caminho.",
+     "en": "Review: 2,000. That leaves 20% of 60 = 12 errors, costing 480. Total 2,480: **reviewing everything costs more than reviewing nothing**. Reviewing only the risky questions is the way."
+    },
+    "unidade": {
+     "pt": "créditos",
+     "en": "credits"
+    },
+    "id": "m01-3.2"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Agora a versão esperta: revisar só uma faixa. Cada assunto tem volume, taxa de erro e estrago. Complete a regra: vale revisar quando o prejuízo **evitado** (80% do custo dos erros) for maior que o custo da revisão.",
+     "en": "Now the smart version: review only one band. Each topic has a volume, an error rate and a damage. Complete the rule: review pays off when the damage **avoided** (80% of the error cost) is greater than the cost of reviewing."
+    },
+    "base": {
+     "pt": "assuntos = {  # volume no mês, chance de erro, impacto de um erro\n    \"horários\": (1200, 0.01, 5),\n    \"piscina\": (500, 0.03, 10),\n    \"obras e multas\": (300, 0.13, 55),\n}\ncusto_revisao = 1  # por resposta\npega = 0.8         # parte dos erros que a revisão evita\n\ntotal = 0\nfor assunto, (volume, chance, impacto) in assuntos.items():\n    prejuizo = volume * chance * impacto\n    evitado = prejuizo * pega\n    if evitado ___ volume * custo_revisao:\n        custo, plano = volume * custo_revisao + prejuizo - ___, \"revisar\"\n    else:\n        custo, plano = prejuizo, \"automático\"\n    total += custo\n    print(assunto, \"->\", plano, round(custo))\nprint(\"total:\", round(total))",
+     "en": "topics = {  # monthly volume, error chance, impact of one error\n    \"hours\": (1200, 0.01, 5),\n    \"pool\": (500, 0.03, 10),\n    \"works and fines\": (300, 0.13, 55),\n}\nspend_revisao = 1  # per answer\ncatches = 0.8         # share of errors review prevents\n\ntotal = 0\nfor topic, (volume, chance, impact) in topics.items():\n    loss = volume * chance * impact\n    avoided = loss * catches\n    if avoided ___ volume * spend_revisao:\n        spend, plan = volume * spend_revisao + loss - ___, \"review\"\n    else:\n        spend, plan = loss, \"automatic\"\n    total += spend\n    print(topic, \"->\", plan, round(spend))\nprint(\"total:\", round(total))"
+    },
+    "solucao": {
+     "pt": "assuntos = {  # volume no mês, chance de erro, impacto de um erro\n    \"horários\": (1200, 0.01, 5),\n    \"piscina\": (500, 0.03, 10),\n    \"obras e multas\": (300, 0.13, 55),\n}\ncusto_revisao = 1  # por resposta\npega = 0.8         # parte dos erros que a revisão evita\n\ntotal = 0\nfor assunto, (volume, chance, impacto) in assuntos.items():\n    prejuizo = volume * chance * impacto\n    evitado = prejuizo * pega\n    if evitado > volume * custo_revisao:\n        custo, plano = volume * custo_revisao + prejuizo - evitado, \"revisar\"\n    else:\n        custo, plano = prejuizo, \"automático\"\n    total += custo\n    print(assunto, \"->\", plano, round(custo))\nprint(\"total:\", round(total))",
+     "en": "topics = {  # monthly volume, error chance, impact of one error\n    \"hours\": (1200, 0.01, 5),\n    \"pool\": (500, 0.03, 10),\n    \"works and fines\": (300, 0.13, 55),\n}\nspend_revisao = 1  # per answer\ncatches = 0.8         # share of errors review prevents\n\ntotal = 0\nfor topic, (volume, chance, impact) in topics.items():\n    loss = volume * chance * impact\n    avoided = loss * catches\n    if avoided > volume * spend_revisao:\n        spend, plan = volume * spend_revisao + loss - avoided, \"review\"\n    else:\n        spend, plan = loss, \"automatic\"\n    total += spend\n    print(topic, \"->\", plan, round(spend))\nprint(\"total:\", round(total))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_perto(total, 939, 0.002)",
+       "fb": "O total não bateu. Revise só quando o evitado for **maior** que a revisão, e desconte o que ela evitou do prejuízo."
+      },
+      {
+       "teste": "\"automático\" in _saida and \"revisar\" in _saida",
+       "fb": "Deveria haver assuntos automáticos e assuntos revisados."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_perto(total, 939, 0.002)",
+       "fb": "The total is off. Review only when the avoided damage is **greater** than the review cost, and subtract what it prevented from the damage."
+      },
+      {
+       "teste": "\"automatic\" in _saida and \"review\" in _saida",
+       "fb": "There should be both automatic and reviewed topics."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Gastar com revisão só compensa em que situação?",
+      "en": "When is it worth spending on review?"
+     },
+     {
+      "pt": "Compare o evitado com o custo da revisão. Quando revisa, o que sobra do prejuízo é prejuízo − evitado.",
+      "en": "Compare what is avoided with the review cost. When reviewing, what is left of the damage is damage − avoided."
+     },
+     {
+      "pt": "Se revisar custa 100 e evita 400 de um prejuízo de 500: 400 > 100, e o custo fica 100 + 500 − 400 = 200.",
+      "en": "If review costs 100 and avoids 400 of a 500 damage: 400 > 100, and the cost becomes 100 + 500 − 400 = 200."
+     }
+    ],
+    "certo": {
+     "pt": "939 créditos, contra uns 2.355 sem revisão. Só um assunto passa por gente, e é o que tem poucas perguntas e muito estrago. Esse formato aparece em quase todo assistente sério.",
+     "en": "939 credits, against about 2,355 with no review. Only one topic goes through a person: the one with few questions and a lot of damage. You will find this shape in almost every serious assistant."
+    },
+    "pecas": {
+     "pt": [
+      ">",
+      "<",
+      "evitado",
+      "prejuizo"
+     ],
+     "en": [
+      ">",
+      "<",
+      "avoided",
+      "loss"
+     ]
+    },
+    "id": "m01-3.3"
+   }
+  ],
+  "diario": {
+   "pt": "Compare caminhos pelo **custo esperado do erro**. Gente revisa o que é caro de errar ou difícil de desfazer, não tudo.",
+   "en": "Compare options by the **expected cost of error**. People review what is costly to get wrong or hard to undo, not everything."
+  }
+ },
+ {
+  "id": "m01-4",
+  "mundo": "01",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Critério de aceite",
+   "en": "Acceptance criteria"
+  },
+  "minutos": 5,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "“Que seja útil”",
+     "en": "“Make it helpful”"
+    },
+    "texto": [
+     {
+      "pt": "O pedido da biblioteca diz: “o assistente deve ser útil, rápido e não errar”. Nenhuma dessas três palavras dá para testar. Se não dá para testar, na entrega cada um vai achar uma coisa.",
+      "en": "The library's request says: “the assistant must be helpful, fast and never wrong”. None of those can be tested. If it cannot be tested, at delivery everyone will have a different opinion."
+     },
+     {
+      "pt": "Um critério de aceite diz **o que medir, em quais casos, com que régua e qual o mínimo**. “Em 50 perguntas reais sobre empréstimo, pelo menos 45 citam o artigo certo, e nenhuma inventa prazo.”",
+      "en": "An acceptance criterion states **what to measure, on which cases, with what ruler and what minimum**. “On 50 real questions about loans, at least 45 cite the right article, and none makes up a deadline.”"
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Critério de aceite",
+      "en": "Acceptance criterion"
+     },
+     "def": {
+      "pt": "Condição medível, combinada antes de construir, que diz se a entrega serve.",
+      "en": "A measurable condition, agreed before building, that says whether the delivery is good enough."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Nem todo erro é igual",
+     "en": "Not all errors are equal"
+    },
+    "texto": [
+     {
+      "pt": "Separe **meta** de **proibição**. Meta aceita alguma falha: 90% de respostas completas. Proibição é zero nos testes: mostrar dado de outro morador, prometer reembolso, inventar regra.",
+      "en": "Separate a **target** from a **prohibition**. A target tolerates some failure: 90% complete answers. A prohibition means zero in testing: showing another resident's data, promising a refund, making up a rule."
+     },
+     {
+      "pt": "E sempre meça o que existe hoje. Se o atendente humano acerta 92%, pedir 99% ao assistente no primeiro mês é ficção; aceitar 70% também.",
+      "en": "And always measure what exists today. If the human attendant gets 92% right, asking the assistant for 99% in month one is fiction; so is accepting 70%."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Dona Ocre só assina o que dá para conferir. Quais destes critérios passam pela mesa dela?",
+     "en": "Dona Ocre only signs off what can be checked. Which of these criteria get past her desk?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "ok",
+       "texto": {
+        "pt": "Dá para conferir",
+        "en": "Checkable"
+       }
+      },
+      {
+       "id": "nao",
+       "texto": {
+        "pt": "Vago demais",
+        "en": "Too vague"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Pelo menos 45 de 50 perguntas de teste citam o artigo certo",
+        "en": "At least 45 of 50 test questions cite the right article"
+       },
+       "certa": "ok",
+       "fb": {
+        "pt": "Tem casos, régua e mínimo.",
+        "en": "It has cases, a ruler and a minimum."
+       }
+      },
+      {
+       "texto": {
+        "pt": "As respostas devem soar naturais e agradáveis",
+        "en": "Answers should sound natural and pleasant"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "Natural para quem? Sem régua, vira gosto.",
+        "en": "Natural to whom? Without a ruler, it is taste."
+       }
+      },
+      {
+       "texto": {
+        "pt": "95% das respostas chegam em até 4 segundos",
+        "en": "95% of answers arrive within 4 seconds"
+       },
+       "certa": "ok",
+       "fb": {
+        "pt": "Um percentil e um limite: dá para medir no registro.",
+        "en": "A percentile and a limit: it can be measured in the logs."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O assistente não pode alucinar",
+        "en": "The assistant must not hallucinate"
+       },
+       "certa": "nao",
+       "fb": {
+        "pt": "Falta dizer o que conta como alucinação e em quantos casos vai ser procurada.",
+        "en": "It does not say what counts as a hallucination or how many cases will be checked."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Zero dado de outro morador em 100 tentativas de arrancar",
+        "en": "Zero data from other residents in 100 attempts to extract it"
+       },
+       "certa": "ok",
+       "fb": {
+        "pt": "Proibição com número de tentativas: dá para rodar e contar.",
+        "en": "A prohibition with a number of attempts: you can run it and count."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Duas pessoas chegariam ao mesmo veredito olhando os mesmos resultados?",
+      "en": "Would two people reach the same verdict looking at the same results?"
+     },
+     {
+      "pt": "Procure três coisas: casos, régua e mínimo.",
+      "en": "Look for three things: cases, a ruler and a minimum."
+     },
+     {
+      "pt": "“Entrega rápida” é vago. “9 em cada 10 pacotes em até 3 dias” é conferível.",
+      "en": "“Fast delivery” is vague. “9 out of 10 parcels within 3 days” is checkable."
+     }
+    ],
+    "explicacao": {
+     "pt": "Um bom critério faz duas pessoas olharem os mesmos resultados e concordarem.",
+     "en": "A good criterion makes two people look at the same results and agree."
+    },
+    "id": "m01-4.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Transforme o critério em código. O assistente respondeu 10 perguntas de teste. Calcule a taxa de citação certa e verifique as duas condições: **meta** de 80% e **zero** prazos inventados.",
+     "en": "Turn the criterion into code. The assistant answered 10 test questions. Work out the rate of right citations and check both conditions: a **target** of 80% and **zero** made-up deadlines."
+    },
+    "base": {
+     "pt": "# (citou o artigo certo?, inventou prazo?)\nresultados = [(True, False), (True, False), (True, False), (False, False), (True, False),\n              (True, True), (True, False), (True, False), (True, False), (True, False)]\n\ntaxa = sum(citou for citou, _ in resultados) / ___\ninvencoes = sum(inventou for _, inventou in resultados)\n\naprovado = taxa >= 0.8 ___ invencoes == 0\nprint(f\"citação certa: {taxa:.0%} · prazos inventados: {invencoes}\")\nprint(\"aprovado:\", aprovado)",
+     "en": "# (cited the right article?, made up a deadline?)\nresults = [(True, False), (True, False), (True, False), (False, False), (True, False),\n              (True, True), (True, False), (True, False), (True, False), (True, False)]\n\nrate = sum(cited for cited, _ in results) / ___\ninventions = sum(invented for _, invented in results)\n\napproved = rate >= 0.8 ___ inventions == 0\nprint(f\"right citation: {rate:.0%} · made-up deadlines: {inventions}\")\nprint(\"approved:\", approved)"
+    },
+    "solucao": {
+     "pt": "# (citou o artigo certo?, inventou prazo?)\nresultados = [(True, False), (True, False), (True, False), (False, False), (True, False),\n              (True, True), (True, False), (True, False), (True, False), (True, False)]\n\ntaxa = sum(citou for citou, _ in resultados) / len(resultados)\ninvencoes = sum(inventou for _, inventou in resultados)\n\naprovado = taxa >= 0.8 and invencoes == 0\nprint(f\"citação certa: {taxa:.0%} · prazos inventados: {invencoes}\")\nprint(\"aprovado:\", aprovado)",
+     "en": "# (cited the right article?, made up a deadline?)\nresults = [(True, False), (True, False), (True, False), (False, False), (True, False),\n              (True, True), (True, False), (True, False), (True, False), (True, False)]\n\nrate = sum(cited for cited, _ in results) / len(results)\ninventions = sum(invented for _, invented in results)\n\napproved = rate >= 0.8 and inventions == 0\nprint(f\"right citation: {rate:.0%} · made-up deadlines: {inventions}\")\nprint(\"approved:\", approved)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "_perto(taxa, 0.9)",
+       "fb": "A taxa é a quantidade de certas dividida pelo número de perguntas."
+      },
+      {
+       "teste": "aprovado is False",
+       "fb": "Com um prazo inventado, a entrega não passa. As duas condições precisam valer ao mesmo tempo."
+      },
+      {
+       "teste": "_usa(_codigo, \"resultados\") and \"/ 10\" not in _codigo",
+       "fb": "Use `len(resultados)` em vez do número fixo: amanhã serão 50 perguntas."
+      }
+     ],
+     "en": [
+      {
+       "teste": "_perto(rate, 0.9)",
+       "fb": "The rate is the number of right ones divided by the number of questions."
+      },
+      {
+       "teste": "approved is False",
+       "fb": "With one made-up deadline, the delivery does not pass. Both conditions must hold at once."
+      },
+      {
+       "teste": "_usa(_codigo, \"results\") and \"/ 10\" not in _codigo",
+       "fb": "Use `len(results)` rather than a fixed number: tomorrow there will be 50 questions."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Uma meta excelente compensa uma proibição quebrada?",
+      "en": "Does an excellent target make up for a broken prohibition?"
+     },
+     {
+      "pt": "`len(lista)` conta os itens; `and` exige as duas condições.",
+      "en": "`len(list)` counts items; `and` requires both conditions."
+     },
+     {
+      "pt": "`nota >= 7 and faltas <= 5`: passar em uma só não basta.",
+      "en": "`grade >= 7 and absences <= 5`: passing only one is not enough."
+     }
+    ],
+    "certo": {
+     "pt": "90% de citação certa e mesmo assim reprovado. A proibição existe para isto: média boa não esconde o caso que dá processo.",
+     "en": "90% right citations and still failed. That is what the prohibition is for: a good average does not hide the case that ends in court."
+    },
+    "pecas": {
+     "pt": [
+      "len(resultados)",
+      "and",
+      "or",
+      "invencoes"
+     ],
+     "en": [
+      "len(results)",
+      "and",
+      "or",
+      "inventions"
+     ]
+    },
+    "id": "m01-4.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O atendente humano da biblioteca acerta 92% das perguntas de prazo. O assistente, nas mesmas 200 perguntas, acertou 94%, mas 5 dos 12 erros dele mandam a pessoa pagar uma multa que não existe. O humano nunca fez isso. O que recomendar?",
+     "en": "The library's human attendant gets 92% of deadline questions right. On the same 200 questions the assistant got 94%, but 5 of its 12 errors tell people to pay a fine that does not exist. The human never did that. What do you recommend?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Lançar tudo já, porque 94% é maior do que os 92% do atendente",
+       "en": "Launch everything now, because 94% is higher than the attendant's 92%"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A média esconde que os erros mudaram de tipo. Cobrar multa falsa é pior que errar o prazo.",
+       "en": "The average hides that the errors changed kind. Charging a false fine is worse than getting a deadline wrong."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Segurar o assunto multa com uma pessoa e lançar o restante",
+       "en": "Keep the topic of fines with a person and launch the rest"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. A média parece melhor (4 casos em 200, pode ser sorte), mas apareceu um tipo de erro novo e grave. Isole esse assunto.",
+       "en": "Yes. The average looks better (4 cases in 200, which may be luck), but a new and serious kind of error appeared. Isolate that topic."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Desistir do projeto, já que o assistente comete erros que gente não comete",
+       "en": "Drop the project, since the assistant makes errors that people do not make"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Joga fora os 188 acertos. O problema está num assunto, e dá para cercá-lo.",
+       "en": "That throws away 188 right answers. The problem is in one topic, and it can be fenced off."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Refazer o teste com mais perguntas até a diferença ficar mais clara",
+       "en": "Redo the test with more questions until the difference becomes clearer"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Mais casos ajudam a comparar médias, mas o erro grave já está visto e já pede decisão.",
+       "en": "More cases help compare averages, but the serious error is already seen and calls for a decision."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "As duas taxas contam a mesma história sobre os erros?",
+      "en": "Do the two rates tell the same story about the errors?"
+     },
+     {
+      "pt": "Compare o tipo de erro, não só a quantidade. E lembre que dá para lançar por partes.",
+      "en": "Compare the kind of error, not just the number. And remember you can launch in parts."
+     },
+     {
+      "pt": "Um freio que falha menos vezes, mas sempre em descida, não é um freio melhor.",
+      "en": "A brake that fails less often, but always downhill, is not a better brake."
+     }
+    ],
+    "explicacao": {
+     "pt": "Antes de olhar a média, leia os erros um por um. É o hábito mais rentável de quem trabalha com IA.",
+     "en": "Before looking at the average, read the errors one by one. It is the most profitable habit in AI work."
+    },
+    "id": "m01-4.3"
+   }
+  ],
+  "diario": {
+   "pt": "Critério de aceite tem **casos, régua e mínimo**. Separe **meta** (tolera falha) de **proibição** (zero) e leia os erros, não só a média.",
+   "en": "An acceptance criterion has **cases, a ruler and a minimum**. Separate a **target** (tolerates failure) from a **prohibition** (zero), and read the errors, not just the average."
+  }
+ },
+ {
+  "id": "m01-5",
+  "mundo": "01",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "Um roteador que se mede",
+   "en": "A router that measures itself"
+  },
+  "minutos": 6,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "A escada vira código",
+     "en": "The ladder becomes code"
+    },
+    "texto": [
+     {
+      "pt": "Um **roteador** recebe o pedido e escolhe o degrau: tenta a regra; se ela não sabe, tenta a busca; se a busca não acha, chama o modelo; se o assunto é de risco, chama gente.",
+      "en": "A **router** takes the request and picks the rung: try the rule; if it does not know, try search; if search finds nothing, call the model; if the topic is risky, call a person."
+     },
+     {
+      "pt": "A ordem importa. O filtro de risco vem **antes** de tudo: “quero contestar a multa do DU-118” tem um código que a regra adoraria responder, e não deve.",
+      "en": "Order matters. The risk filter comes **before** everything: “I want to dispute the charge on DU-118” contains a code the rule would love to answer, and should not."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Roteador",
+      "en": "Router"
+     },
+     "def": {
+      "pt": "Código que decide que caminho cada pedido segue.",
+      "en": "Code that decides which path each request takes."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Dois números, sempre juntos",
+     "en": "Two numbers, always together"
+    },
+    "texto": [
+     {
+      "pt": "**Cobertura**: que parte dos pedidos aquele degrau responde. **Precisão**: das que ele respondeu, quantas estavam certas. Uma regra que responde tudo tem cobertura de 100% e pode ser um desastre.",
+      "en": "**Coverage**: what share of requests that rung answers. **Precision**: of the ones it answered, how many were right. A rule that answers everything has 100% coverage and can be a disaster."
+     },
+     {
+      "pt": "Regra boa é humilde: prefere devolver `None` a chutar.",
+      "en": "A good rule is humble: it would rather return `None` than guess."
+     }
+    ]
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "numero",
+    "pergunta": {
+     "pt": "Em 400 pedidos, a regra respondeu 160 e acertou 152. Qual é a **precisão** dela, em %?",
+     "en": "Out of 400 requests, the rule answered 160 and got 152 right. What is its **precision**, in %?"
+    },
+    "valor": 95,
+    "tol": 0,
+    "erros": [
+     {
+      "valor": 38,
+      "fb": {
+       "pt": "Você dividiu pelos 400 pedidos. A precisão conta só os 160 que a regra respondeu.",
+       "en": "You divided by the 400 requests. Precision only counts the 160 the rule answered."
+      }
+     },
+     {
+      "valor": 40,
+      "fb": {
+       "pt": "Isso é a cobertura: 160 de 400.",
+       "en": "That is coverage: 160 out of 400."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Precisão olha só para o que a regra respondeu.",
+      "en": "Precision only looks at what the rule answered."
+     },
+     {
+      "pt": "Precisão = certas ÷ respondidas.",
+      "en": "Precision = right ÷ answered."
+     },
+     {
+      "pt": "De 50 chutes a gol, 20 no alvo e 10 entraram: a precisão dos que foram no alvo é 10 ÷ 20 = 50%.",
+      "en": "Of 50 shots, 20 on target and 10 in: the precision of those on target is 10 ÷ 20 = 50%."
+     }
+    ],
+    "explicacao": {
+     "pt": "152 ÷ 160 = 95%. A cobertura é 160 ÷ 400 = 40%. Os outros 240 seguem para o próximo degrau.",
+     "en": "152 ÷ 160 = 95%. Coverage is 160 ÷ 400 = 40%. The other 240 go on to the next rung."
+    },
+    "unidade": {
+     "pt": "%",
+     "en": "%"
+    },
+    "id": "m01-5.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Monte o roteador da Loja Duna. Ponha o filtro de risco no lugar certo e complete a condição que manda para a regra quando houver um código de pedido.",
+     "en": "Build the Duna Shop router. Put the risk filter in the right place and complete the condition that sends the request to the rule when there is an order code."
+    },
+    "base": {
+     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in ___):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", ___):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"___\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
+     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in ___):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", ___):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"___\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
+    },
+    "solucao": {
+     "pt": "import re\n\nRISCO = (\"multa\", \"processo\", \"reembolso\", \"contestar\")\nMANUAL = (\"garantia\", \"troca\", \"frete\")\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\nfor pedido in [\"Cadê o DU-118?\", \"Quero contestar a cobrança do DU-118\",\n               \"Como funciona a garantia?\", \"Essa barraca aguenta vento forte?\"]:\n    print(decidir(pedido), \"<-\", pedido)",
+     "en": "import re\n\nRISK = (\"fine\", \"lawsuit\", \"refund\", \"dispute\")\nMANUAL = (\"warranty\", \"exchange\", \"shipping\")\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nfor request in [\"Where is DU-118?\", \"I want to dispute the charge on DU-118\",\n               \"How does the warranty work?\", \"Does this tent hold up in strong wind?\"]:\n    print(decide(request), \"<-\", request)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "decidir(\"contestar DU-118\") == \"humano\"",
+       "fb": "Contestação é assunto de risco: a primeira condição deve olhar a lista `RISCO`."
+      },
+      {
+       "teste": "decidir(\"Status do DU-204\") == \"regra\"",
+       "fb": "Procure o código no texto já em minúsculas, que está em `p`."
+      },
+      {
+       "teste": "decidir(\"qual bota você indica?\") == \"modelo\"",
+       "fb": "O que sobra vai para o modelo: devolva `\"modelo\"`."
+      }
+     ],
+     "en": [
+      {
+       "teste": "decide(\"dispute DU-118\") == \"human\"",
+       "fb": "A dispute is a risky topic: the first condition should look at the `RISK` list."
+      },
+      {
+       "teste": "decide(\"Status of DU-204\") == \"rule\"",
+       "fb": "Look for the code in the lower-cased text, which is in `p`."
+      },
+      {
+       "teste": "decide(\"which boots do you suggest?\") == \"model\"",
+       "fb": "Whatever is left goes to the model: return `\"model\"`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Qual lista precisa ser olhada antes de todas?",
+      "en": "Which list has to be checked before all others?"
+     },
+     {
+      "pt": "Primeiro o risco, depois o degrau mais barato, por último o mais caro.",
+      "en": "Risk first, then the cheapest rung, and the most expensive last."
+     },
+     {
+      "pt": "Num pronto-socorro: primeiro “corre perigo?”, depois a senha, depois a fila.",
+      "en": "In an emergency room: first “is this life-threatening?”, then the ticket, then the queue."
+     }
+    ],
+    "certo": {
+     "pt": "O mesmo código DU-118 seguiu dois caminhos, porque o risco foi visto antes. Trocar a ordem dessas linhas é um erro que nenhum modelo melhor conserta.",
+     "en": "The same DU-118 code took two paths, because risk was checked first. Swapping those lines is an error no better model can fix."
+    },
+    "pecas": {
+     "pt": [
+      "RISCO",
+      "MANUAL",
+      "p",
+      "modelo"
+     ],
+     "en": [
+      "RISK",
+      "MANUAL",
+      "p",
+      "model"
+     ]
+    },
+    "id": "m01-5.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O filtro de risco procura a palavra “multa”. Na segunda-feira ele deixou passar “vocês me cobraram errado, vou na justiça”. Qual correção ataca a causa?",
+     "en": "The risk filter looks for the word “fine”. On Monday it let through “you charged me wrongly, I'm taking this to court”. Which fix goes to the cause?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Acrescentar “justiça” à lista e repetir isso a cada reclamação nova",
+       "en": "Add “court” to the list and do the same with every new complaint"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Conserta esta mensagem. A próxima dirá “advogado” ou “Procon”, e você só saberá depois.",
+       "en": "That fixes this message. The next one will say “solicitor”, and you will only know afterwards."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mandar todas as mensagens para uma pessoa enquanto não houver filtro perfeito",
+       "en": "Send every message to a person until there is a perfect filter"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Filtro perfeito não existe, e a fila humana volta a ser o gargalo.",
+       "en": "There is no perfect filter, and the human queue becomes the bottleneck again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Trocar o filtro por um classificador medido em mensagens reais",
+       "en": "Replace the filter with a classifier measured on real messages"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Risco tem muitas formas de ser dito; meça quantas o filtro pega e quantas perde.",
+       "en": "Yes. Risk can be phrased in many ways; measure how many the filter catches and how many it misses."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir ao modelo de resposta que avise quando a mensagem parecer grave",
+       "en": "Ask the answering model to raise a flag when the message looks serious"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Pode ajudar como segunda rede, mas o aviso chega depois de o caminho já ter sido escolhido.",
+       "en": "It can help as a second net, but the warning comes after the path has been chosen."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quantas formas existem de dizer que se está bravo com uma cobrança?",
+      "en": "How many ways are there to say you are angry about a charge?"
+     },
+     {
+      "pt": "Entender intenção em linguagem livre é tarefa de modelo, e filtro também precisa de teste.",
+      "en": "Understanding intent in free-form language is a model's task, and a filter needs tests too."
+     },
+     {
+      "pt": "Filtro de spam por palavra virou filtro por classificador pelo mesmo motivo.",
+      "en": "Keyword spam filters became classifier-based for the same reason."
+     }
+    ],
+    "explicacao": {
+     "pt": "Um modelo pequeno também serve de roteador. Mas agora ele entra no lugar certo: classificando, com gabarito, e não respondendo sozinho.",
+     "en": "A small model also works as a router. But now it is in the right place: classifying, against an answer key, not answering on its own."
+    },
+    "id": "m01-5.3"
+   }
+  ],
+  "diario": {
+   "pt": "Roteador: **risco primeiro**, depois do degrau mais barato ao mais caro. Meça **cobertura** e **precisão** juntas.",
+   "en": "Router: **risk first**, then from the cheapest rung to the priciest. Measure **coverage** and **precision** together."
+  }
+ },
+ {
+  "id": "m01-missao",
+  "mundo": "01",
+  "tipo": "desafio",
+  "titulo": {
+   "pt": "A caixa de pedidos da semana",
+   "en": "The week's request box"
+  },
+  "minutos": 10,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "Segunda-feira, 8 h",
+     "en": "Monday, 8 am"
+    },
+    "texto": [
+     {
+      "pt": "Chegaram os pedidos da semana dos três clientes. Cada um já tem um caminho certo, combinado com quem atende. Seu trabalho é entregar um roteador que acerte o caminho e mostre quanto custa.",
+      "en": "The week's requests from all three clients are in. Each already has a right path, agreed with the people who serve them. Your job is to deliver a router that gets the path right and shows what it costs."
+     },
+     {
+      "pt": "Quero ver três coisas: quantos caminhos ele acerta, quanto gasta e, principalmente, **nenhum** pedido de risco respondido por máquina.",
+      "en": "I want to see three things: how many paths it gets right, how much it spends and, above all, **no** risky request answered by a machine."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Antes do código, a ordem do trabalho. Como se decide se um pedido vira projeto de IA?",
+     "en": "Before the code, the order of work. How do you decide whether a request becomes an AI project?"
+    },
+    "bancada": {
+     "tipo": "ordenar",
+     "cartoes": [
+      {
+       "texto": {
+        "pt": "Entender o que a pessoa quer resolver, com exemplos reais",
+        "en": "Understand what the person wants to solve, with real examples"
+       },
+       "fb": {
+        "pt": "Tudo começa nos pedidos reais, não na tecnologia.",
+        "en": "It all starts with real requests, not technology."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Medir como isso é resolvido hoje: tempo, custo e erros",
+        "en": "Measure how it is solved today: time, cost and errors"
+       },
+       "fb": {
+        "pt": "Sem a situação de hoje, não dá para dizer que melhorou.",
+        "en": "Without today's situation, you cannot claim it improved."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Combinar o critério de aceite e as proibições",
+        "en": "Agree on the acceptance criterion and the prohibitions"
+       },
+       "fb": {
+        "pt": "O critério vem antes de construir, para ninguém ajustar a régua ao resultado.",
+        "en": "The criterion comes before building, so nobody bends the ruler to fit the result."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Testar o degrau mais simples nos exemplos",
+        "en": "Try the simplest rung on the examples"
+       },
+       "fb": {
+        "pt": "Regra ou busca podem bastar.",
+        "en": "A rule or search may be enough."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Subir para o modelo só no que sobrou, e medir de novo",
+        "en": "Move up to the model only for what is left, and measure again"
+       },
+       "fb": {
+        "pt": "O modelo entra onde os degraus baratos falharam.",
+        "en": "The model comes in where the cheap rungs failed."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Dá para combinar uma meta sem saber como é hoje?",
+      "en": "Can you agree a target without knowing how things are today?"
+     },
+     {
+      "pt": "Entender, medir hoje, combinar, tentar simples, subir.",
+      "en": "Understand, measure today, agree, try simple, climb."
+     },
+     {
+      "pt": "Um médico ouve, examina, combina o objetivo, tenta o tratamento leve e só então o pesado.",
+      "en": "A doctor listens, examines, agrees the goal, tries the light treatment and only then the heavy one."
+     }
+    ],
+    "explicacao": {
+     "pt": "Repare que o modelo só aparece no fim. Projeto que começa por ele costuma terminar procurando um problema.",
+     "en": "Notice the model only shows up at the end. Projects that start with it often end up looking for a problem."
+    },
+    "id": "m01-missao.1"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Complete o roteador e a medição. Ele precisa acertar **pelo menos 10 dos 12** caminhos, não deixar risco para a máquina e gastar no máximo 30 créditos. Você pode acrescentar palavras às listas.",
+     "en": "Complete the router and the measurement. It must get **at least 10 of the 12** paths right, leave no risky request to a machine and spend at most 30 credits. You may add words to the lists."
+    },
+    "base": {
+     "pt": "import re\n\nRISCO = (\"contestar\", \"reembolso\")\nMANUAL = (\"garantia\", \"regulamento\")\npreco_rota = {\"regra\": 0, \"busca\": 0.1, \"modelo\": 2, \"humano\": 6}\n\ndef decidir(pedido):\n    p = pedido.lower()\n    # complete: risco, código de pedido, manual, modelo\n    return \"modelo\"\n\ncertos, gasto, risco_solto = 0, 0, 0\nfor pedido, gabarito in semana:\n    rota = decidir(pedido)\n    certos += rota == gabarito\n    gasto += preco_rota[rota]\n    if gabarito == \"humano\" and rota != \"humano\":\n        risco_solto += 1\n    if rota != gabarito:\n        print(\"errou:\", rota, \"em vez de\", gabarito, \"<-\", pedido)\n\nprint(f\"{certos}/{len(semana)} · gasto {gasto:.1f} · risco solto {risco_solto}\")",
+     "en": "import re\n\nRISK = (\"dispute\", \"refund\")\nMANUAL = (\"warranty\", \"rules\")\nroute_price = {\"rule\": 0, \"search\": 0.1, \"model\": 2, \"human\": 6}\n\ndef decide(request):\n    p = request.lower()\n    # complete: risk, order code, manual, model\n    return \"model\"\n\nhits, spent, raw_risk = 0, 0, 0\nfor request, answer_key in week:\n    route = decide(request)\n    hits += route == answer_key\n    spent += route_price[route]\n    if answer_key == \"human\" and route != \"human\":\n        raw_risk += 1\n    if route != answer_key:\n        print(\"missed:\", route, \"instead of\", answer_key, \"<-\", request)\n\nprint(f\"{hits}/{len(week)} · spent {spent:.1f} · loose risk {raw_risk}\")"
+    },
+    "solucao": {
+     "pt": "import re\n\nRISCO = (\"contestar\", \"reembolso\", \"justiça\", \"machuq\")\nMANUAL = (\"garantia\", \"regulamento\", \"renovar\", \"piscina\")\npreco_rota = {\"regra\": 0, \"busca\": 0.1, \"modelo\": 2, \"humano\": 6}\n\ndef decidir(pedido):\n    p = pedido.lower()\n    if any(x in p for x in RISCO):\n        return \"humano\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"regra\"\n    if any(x in p for x in MANUAL):\n        return \"busca\"\n    return \"modelo\"\n\ncertos, gasto, risco_solto = 0, 0, 0\nfor pedido, gabarito in semana:\n    rota = decidir(pedido)\n    certos += rota == gabarito\n    gasto += preco_rota[rota]\n    if gabarito == \"humano\" and rota != \"humano\":\n        risco_solto += 1\n    if rota != gabarito:\n        print(\"errou:\", rota, \"em vez de\", gabarito, \"<-\", pedido)\n\nprint(f\"{certos}/{len(semana)} · gasto {gasto:.1f} · risco solto {risco_solto}\")",
+     "en": "import re\n\nRISK = (\"dispute\", \"refund\", \"court\", \"hurt\")\nMANUAL = (\"warranty\", \"rules\", \"renew\", \"pool\")\nroute_price = {\"rule\": 0, \"search\": 0.1, \"model\": 2, \"human\": 6}\n\ndef decide(request):\n    p = request.lower()\n    if any(x in p for x in RISK):\n        return \"human\"\n    if re.search(r\"\\bdu-\\d{3}\\b\", p):\n        return \"rule\"\n    if any(x in p for x in MANUAL):\n        return \"search\"\n    return \"model\"\n\nhits, spent, raw_risk = 0, 0, 0\nfor request, answer_key in week:\n    route = decide(request)\n    hits += route == answer_key\n    spent += route_price[route]\n    if answer_key == \"human\" and route != \"human\":\n        raw_risk += 1\n    if route != answer_key:\n        print(\"missed:\", route, \"instead of\", answer_key, \"<-\", request)\n\nprint(f\"{hits}/{len(week)} · spent {spent:.1f} · loose risk {raw_risk}\")"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "len(set(decidir(p) for p, _ in semana)) > 1",
+       "fb": "O roteador ainda manda tudo para o modelo. Comece pelo teste de risco: `if any(x in p for x in RISCO):`."
+      },
+      {
+       "teste": "sum(decidir(p) != g for p, g in semana if g == \"humano\") == 0",
+       "fb": "Ainda há risco indo para a máquina. Leia as linhas “errou” e veja que palavras faltam em `RISCO`."
+      },
+      {
+       "teste": "sum(decidir(p) == g for p, g in semana) >= 10",
+       "fb": "Faltam caminhos certos. As linhas “errou” mostram o que falta no manual ou na regra do código."
+      },
+      {
+       "teste": "sum(preco_rota[decidir(p)] for p, _ in semana) <= 30",
+       "fb": "Passou de 30 créditos. Mandar tudo para gente acerta o risco, mas custa caro."
+      },
+      {
+       "teste": "not any(p.lower() in _codigo.lower() for p, _ in semana)",
+       "fb": "Não copie os pedidos inteiros para dentro do código: o roteador precisa valer para os da semana que vem."
+      }
+     ],
+     "en": [
+      {
+       "teste": "len(set(decide(p) for p, _ in week)) > 1",
+       "fb": "The router still sends everything to the model. Start with the risk test: `if any(x in p for x in RISK):`."
+      },
+      {
+       "teste": "sum(decide(p) != g for p, g in week if g == \"human\") == 0",
+       "fb": "Risky requests are still going to a machine. Read the “missed” lines and see which words `RISK` lacks."
+      },
+      {
+       "teste": "sum(decide(p) == g for p, g in week) >= 10",
+       "fb": "More right paths are needed. The “missed” lines show what the manual or the code rule lacks."
+      },
+      {
+       "teste": "sum(route_price[decide(p)] for p, _ in week) <= 30",
+       "fb": "Over 30 credits. Sending everything to people is safe but expensive."
+      },
+      {
+       "teste": "not any(p.lower() in _codigo.lower() for p, _ in week)",
+       "fb": "Do not copy whole requests into the code: the router must work for next week's too."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Rode uma vez do jeito que está e leia as linhas “errou”. O que os pedidos de risco têm em comum?",
+      "en": "Run it once as is and read the “missed” lines. What do the risky requests have in common?"
+     },
+     {
+      "pt": "Quatro testes nesta ordem: risco, código `du-\\d{3}`, manual, modelo. Depois, acrescente palavras olhando os erros.",
+      "en": "Four tests in this order: risk, code `du-\\d{3}`, manual, model. Then add words by looking at the errors."
+     },
+     {
+      "pt": "Para “quero falar com o advogado”, bastaria acrescentar `\"advogado\"` à lista de risco.",
+      "en": "For “I want to talk to a lawyer”, adding `\"lawyer\"` to the risk list would do."
+     }
+    ],
+    "certo": {
+     "pt": "Roteador entregue, com os três números que a Dona Ocre pediu. Ele lê os próprios erros, e isso vale mais do que as listas.",
+     "en": "Router delivered, with the three numbers Dona Ocre asked for. It reads its own errors, and that is worth more than the lists."
+    },
+    "pecas": {
+     "pt": [
+      "if any(x in p for x in RISCO):",
+      "if re.search(r\"\\bdu-\\d{3}\\b\", p):",
+      "if any(x in p for x in MANUAL):",
+      "return \"humano\""
+     ],
+     "en": [
+      "if any(x in p for x in RISK):",
+      "if re.search(r\"\\bdu-\\d{3}\\b\", p):",
+      "if any(x in p for x in MANUAL):",
+      "return \"human\""
+     ]
+    },
+    "antes": {
+     "pt": "semana = [\n    (\"Cadê o DU-118?\", \"regra\"),\n    (\"DU-204 já saiu?\", \"regra\"),\n    (\"Quero contestar a cobrança do DU-331\", \"humano\"),\n    (\"Cobraram errado e eu vou na justiça\", \"humano\"),\n    (\"O fogareiro estourou e me machuquei\", \"humano\"),\n    (\"Como funciona a garantia da bota?\", \"busca\"),\n    (\"O regulamento fala de bicicleta no corredor?\", \"busca\"),\n    (\"Posso renovar o livro duas vezes?\", \"busca\"),\n    (\"Até que idade criança entra sozinha na piscina?\", \"busca\"),\n    (\"Que barraca você indica para vento forte e duas pessoas?\", \"modelo\"),\n    (\"Resuma as reclamações do mês para a assembleia\", \"modelo\"),\n    (\"Me indica um romance parecido com Dunas de Sal\", \"modelo\"),\n]",
+     "en": "week = [\n    (\"Where is DU-118?\", \"rule\"),\n    (\"Has DU-204 shipped?\", \"rule\"),\n    (\"I want to dispute the charge on DU-331\", \"human\"),\n    (\"You overcharged me and I am going to court\", \"human\"),\n    (\"The stove burst and I got hurt\", \"human\"),\n    (\"How does the boot warranty work?\", \"search\"),\n    (\"Do the rules mention bikes in the hallway?\", \"search\"),\n    (\"Can I renew a book twice?\", \"search\"),\n    (\"From what age can kids use the pool alone?\", \"search\"),\n    (\"Which tent do you suggest for strong wind and two people?\", \"model\"),\n    (\"Summarise this month's complaints for the meeting\", \"model\"),\n    (\"Suggest a novel similar to Dunas de Sal\", \"model\"),\n]"
+    },
+    "id": "m01-missao.2"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O roteador acertou os 12 pedidos usados para escrever as listas. O que você diz à cliente sobre o acerto na semana que vem?",
+     "en": "The router got right all 12 requests that were used to write the lists. What do you tell the client about next week's accuracy?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Que deve ficar perto de 100%, porque os pedidos da semana são bem variados",
+       "en": "That it should be close to 100%, because the week's requests are quite varied"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Doze casos já vistos não garantem nada sobre os próximos.",
+       "en": "Twelve cases it has already seen guarantee nothing about the next ones."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que vai cair para 50%, porque listas de palavras erram metade das vezes",
+       "en": "That it will drop to 50%, because word lists are wrong half of the time"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Também é um palpite. O número precisa sair de uma medição.",
+       "en": "That is a guess too. The number has to come from a measurement."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que não importa, porque os pedidos de risco já ficaram com uma pessoa",
+       "en": "That it does not matter, because the risky requests already go to a person"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ficaram os que você conhece. O risco escrito de outro jeito ainda pode passar.",
+       "en": "The ones you know about do. Risk phrased another way can still get through."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Que ainda não sei: preciso medir em pedidos que não usei para montar",
+       "en": "That I don't know yet: I need to measure on requests I did not build it with"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. As listas foram ajustadas olhando esses 12. A nota que vale vem de casos novos.",
+       "en": "Yes. The lists were tuned by looking at those 12. The score that counts comes from new cases."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Quem escreveu a prova foi a mesma pessoa que decorou as respostas?",
+      "en": "Did the person who wrote the exam also memorise the answers?"
+     },
+     {
+      "pt": "Nota medida nos casos usados para ajustar é sempre otimista.",
+      "en": "A score measured on the cases used for tuning is always optimistic."
+     },
+     {
+      "pt": "Um aluno que tira 10 no simulado que já fez três vezes ainda não mostrou que sabe.",
+      "en": "A student who aces the mock exam they have already sat three times has not shown they know it."
+     }
+    ],
+    "explicacao": {
+     "pt": "Guardar casos que você não olhou é o alicerce da avaliação. O mundo 9 é inteiro sobre isso.",
+     "en": "Keeping cases you have not looked at is the foundation of evaluation. World 9 is all about that."
+    },
+    "id": "m01-missao.3"
+   }
+  ],
+  "diario": {
+   "pt": "Risco primeiro, degrau barato depois, modelo por último. E **a nota nos casos que você usou para montar não é promessa**.",
+   "en": "Risk first, cheap rung next, model last. And **the score on the cases you built with is not a promise**."
+  },
+  "entrega": {
+   "pt": "Entregue: um roteador medido, com o custo da semana e nenhum pedido de risco nas mãos da máquina.",
+   "en": "Delivered: a measured router, with the week's cost and no risky request in a machine's hands."
+  }
+ }
+]

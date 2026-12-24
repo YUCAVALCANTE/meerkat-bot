@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Roteador de pedidos com IA em Python · Meerkat.bot</title>
+<meta name="description" content="Monte em Python um roteador que decide entre regra, busca, modelo e pessoa, e meça cobertura e precisão. Aula grátis.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/roteador-de-pedidos-ia-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/roteador-de-pedidos-ia-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Roteador de pedidos com IA em Python · Meerkat.bot">
+<meta property="og:description" content="Monte em Python um roteador que decide entre regra, busca, modelo e pessoa, e meça cobertura e precisão. Aula grátis.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/roteador-de-pedidos-ia-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Roteador de pedidos com IA em Python","description":"Monte em Python um roteador que decide entre regra, busca, modelo e pessoa, e meça cobertura e precisão. Aula grátis.","url":"https://yucavalcante.com/meerkat-bot/aulas/roteador-de-pedidos-ia-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Roteador"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Roteador de pedidos com IA em Python","item":"https://yucavalcante.com/meerkat-bot/aulas/roteador-de-pedidos-ia-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m01-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 01 · O posto de triagem</p>
+      <h1>Roteador de pedidos com IA em Python</h1>
+      <p class="lead">Monte em Python um roteador que decide entre regra, busca, modelo e pessoa, e meça cobertura e precisão. Aula grátis.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m01.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>A escada vira código</h3>
+      <p>Um <strong>roteador</strong> recebe o pedido e escolhe o degrau: tenta a regra; se ela não sabe, tenta a busca; se a busca não acha, chama o modelo; se o assunto é de risco, chama gente.</p>
+      <p>A ordem importa. O filtro de risco vem <strong>antes</strong> de tudo: “quero contestar a multa do DU-118” tem um código que a regra adoraria responder, e não deve.</p>
+      <h3>Dois números, sempre juntos</h3>
+      <p><strong>Cobertura</strong>: que parte dos pedidos aquele degrau responde. <strong>Precisão</strong>: das que ele respondeu, quantas estavam certas. Uma regra que responde tudo tem cobertura de 100% e pode ser um desastre.</p>
+      <p>Regra boa é humilde: prefere devolver <code>None</code> a chutar.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Roteador</dt><dd>Código que decide que caminho cada pedido segue.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Monte o roteador da Loja Duna. Ponha o filtro de risco no lugar certo e complete a condição que manda para a regra quando houver um código de pedido.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import re
+
+RISCO = (&quot;multa&quot;, &quot;processo&quot;, &quot;reembolso&quot;, &quot;contestar&quot;)
+MANUAL = (&quot;garantia&quot;, &quot;troca&quot;, &quot;frete&quot;)
+
+def decidir(pedido):
+    p = pedido.lower()
+    if any(x in p for x in RISCO):
+        return &quot;humano&quot;
+    if re.search(r&quot;\bdu-\d{3}\b&quot;, p):
+        return &quot;regra&quot;
+    if any(x in p for x in MANUAL):
+        return &quot;busca&quot;
+    return &quot;modelo&quot;
+
+for pedido in [&quot;Cadê o DU-118?&quot;, &quot;Quero contestar a cobrança do DU-118&quot;,
+               &quot;Como funciona a garantia?&quot;, &quot;Essa barraca aguenta vento forte?&quot;]:
+    print(decidir(pedido), &quot;&lt;-&quot;, pedido)</code></pre>
+      <p class="conclusao">O mesmo código DU-118 seguiu dois caminhos, porque o risco foi visto antes. Trocar a ordem dessas linhas é um erro que nenhum modelo melhor conserta.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Roteador: <strong>risco primeiro</strong>, depois do degrau mais barato ao mais caro. Meça <strong>cobertura</strong> e <strong>precisão</strong> juntas.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m01-5">Jogar “Um roteador que se mede”</a></p>
+  </section>
+  <details lang="en"><summary>In English: A router that measures itself</summary>
+      <p>A <strong>router</strong> takes the request and picks the rung: try the rule; if it does not know, try search; if search finds nothing, call the model; if the topic is risky, call a person.</p>
+      <p>Order matters. The risk filter comes <strong>before</strong> everything: “I want to dispute the charge on DU-118” contains a code the rule would love to answer, and should not.</p>
+      <p><strong>Coverage</strong>: what share of requests that rung answers. <strong>Precision</strong>: of the ones it answered, how many were right. A rule that answers everything has 100% coverage and can be a disaster.</p>
+      <p>A good rule is humble: it would rather return <code>None</code> than guess.</p>
+    <p>Router: <strong>risk first</strong>, then from the cheapest rung to the priciest. Measure <strong>coverage</strong> and <strong>precision</strong> together.</p>
+    <p><a href="../../?lang=en#/licao/m01-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../criterio-de-aceite-projeto-de-ia/">Critério de aceite para projetos de IA, com exemplos</a></li><li>Depois: <a href="../anatomia-chamada-api-llm-max-tokens/">Anatomia de uma chamada de API de IA: max_tokens e stop_reason</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

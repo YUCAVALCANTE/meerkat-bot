@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Permissões, idempotência e MCP em ferramentas de IA · Meerkat.bot</title>
+<meta name="description" content="Agência excessiva, menor privilégio, chave de idempotência e cuidados com servidores MCP de terceiros. Aula prática.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/seguranca-ferramentas-ia-menor-privilegio-mcp/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/seguranca-ferramentas-ia-menor-privilegio-mcp/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Permissões, idempotência e MCP em ferramentas de IA · Meerkat.bot">
+<meta property="og:description" content="Agência excessiva, menor privilégio, chave de idempotência e cuidados com servidores MCP de terceiros. Aula prática.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/seguranca-ferramentas-ia-menor-privilegio-mcp/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Permissões, idempotência e MCP em ferramentas de IA","description":"Agência excessiva, menor privilégio, chave de idempotência e cuidados com servidores MCP de terceiros. Aula prática.","url":"https://yucavalcante.com/meerkat-bot/aulas/seguranca-ferramentas-ia-menor-privilegio-mcp/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Agência excessiva"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Permissões, idempotência e MCP em ferramentas de IA","item":"https://yucavalcante.com/meerkat-bot/aulas/seguranca-ferramentas-ia-menor-privilegio-mcp/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m07-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 07 · Mãos para o assistente, com luvas</p>
+      <h1>Permissões, idempotência e MCP em ferramentas de IA</h1>
+      <p class="lead">Agência excessiva, menor privilégio, chave de idempotência e cuidados com servidores MCP de terceiros. Aula prática.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m07.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O mínimo que resolve</h3>
+      <p><strong>Menor privilégio</strong>: cada papel recebe só as ferramentas de que precisa. Quem tira dúvida só <strong>lê</strong>. Quem mexe em dinheiro passa por confirmação. A OWASP pôs a <strong>agência excessiva</strong> entre os três maiores riscos de 2026.</p>
+      <p>E a permissão é decidida por <strong>regra no código</strong>, que não depende do julgamento do modelo. “Só cancele se for o dono” na instrução é um pedido educado; no código, é uma trava.</p>
+      <h3>Tomada padrão</h3>
+      <p>O <strong>MCP</strong> é um protocolo aberto para ligar assistentes a ferramentas e dados: um servidor publica o que oferece, e qualquer aplicação compatível usa. Poupa escrever a mesma integração dez vezes.</p>
+      <p>Mas protocolo não é selo de confiança. Servidor de terceiros é código de terceiros: a <strong>descrição</strong> da ferramenta entra no seu contexto e pode trazer instrução escondida. Confira a origem, fixe a versão e libere uma ferramenta por vez.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Agência excessiva</dt><dd>Dar ao assistente mais funções, permissões ou autonomia do que a tarefa pede.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>A rede caiu e o modelo repetiu a reserva. Use uma <strong>chave única</strong>, feita da conversa e dos argumentos, para que repetir devolva a mesma reserva em vez de criar outra.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import hashlib, json
+
+reservas = {}
+
+def chave_unica(conversa, args):
+    base = json.dumps([conversa, args], sort_keys=True)
+    return hashlib.sha256(base.encode()).hexdigest()[:10]
+
+def reservar(conversa, args):
+    chave = chave_unica(conversa, args)
+    if chave in reservas:
+        return reservas[chave]
+    reservas[chave] = {&quot;id&quot;: f&quot;RS-{len(reservas) + 1}&quot;, **args}
+    return reservas[chave]
+
+print(reservar(&quot;c1&quot;, {&quot;sku&quot;: &quot;T-40&quot;, &quot;quantidade&quot;: 2}))
+print(reservar(&quot;c1&quot;, {&quot;quantidade&quot;: 2, &quot;sku&quot;: &quot;T-40&quot;}))  # a mesma, com os campos em outra ordem
+print(reservar(&quot;c2&quot;, {&quot;sku&quot;: &quot;T-40&quot;, &quot;quantidade&quot;: 2}), len(reservas))</code></pre>
+      <p class="conclusao">É a operação <strong>idempotente</strong> do mundo 02, agora de verdade. Em produção a chave fica no banco, com validade e <strong>restrição de unicidade</strong> (dois processos podem perguntar “já existe?” ao mesmo tempo). E prefira uma chave por <strong>confirmação</strong> da pessoa: assim um segundo pedido igual, mas de propósito, também passa.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Menor privilégio <strong>no código</strong>: ler libera, escrever confirma, fora do papel nem existe. Escrita leva <strong>chave única</strong>, e MCP não é selo de confiança.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m07-5">Jogar “As luvas: permissão e repetição”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The gloves: permission and repetition</summary>
+      <p><strong>Least privilege</strong>: each role gets only the tools it needs. Whoever answers questions only <strong>reads</strong>. Whoever touches money goes through confirmation. OWASP ranked <strong>excessive agency</strong> among the top three risks for 2026.</p>
+      <p>And permission is decided by a <strong>rule in code</strong> that does not depend on the model&#x27;s judgement. “Only cancel if they are the owner” in the instruction is a polite request; in code, it is a lock.</p>
+      <p><strong>MCP</strong> is an open protocol for connecting assistants to tools and data: a server publishes what it offers and any compatible application can use it. It saves writing the same integration ten times.</p>
+      <p>But a protocol is not a seal of trust. A third-party server is third-party code: the tool&#x27;s <strong>description</strong> enters your context and may carry hidden instructions. Check the origin, pin the version and allow one tool at a time.</p>
+    <p>Least privilege <strong>in code</strong>: reading is allowed, writing confirms, outside the role does not exist. Writes carry a <strong>unique key</strong>, and MCP is not a seal of trust.</p>
+    <p><a href="../../?lang=en#/licao/m07-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../loop-de-ferramentas-agente-python/">O laço de ferramentas de um assistente de IA em Python</a></li><li>Depois: <a href="../mcp-model-context-protocol-na-pratica/">MCP na prática: servidor, cliente e segurança</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

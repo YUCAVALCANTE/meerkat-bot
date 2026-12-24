@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Busca híbrida: BM25, embeddings e fusão RRF em Python · Meerkat.bot</title>
+<meta name="description" content="Por que a busca semântica erra códigos e negação e como juntar com a busca por palavras usando reciprocal rank fusion.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/busca-hibrida-bm25-embeddings-rrf/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/busca-hibrida-bm25-embeddings-rrf/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Busca híbrida: BM25, embeddings e fusão RRF em Python · Meerkat.bot">
+<meta property="og:description" content="Por que a busca semântica erra códigos e negação e como juntar com a busca por palavras usando reciprocal rank fusion.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/busca-hibrida-bm25-embeddings-rrf/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Busca híbrida: BM25, embeddings e fusão RRF em Python","description":"Por que a busca semântica erra códigos e negação e como juntar com a busca por palavras usando reciprocal rank fusion.","url":"https://yucavalcante.com/meerkat-bot/aulas/busca-hibrida-bm25-embeddings-rrf/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["BM25"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Busca híbrida","item":"https://yucavalcante.com/meerkat-bot/aulas/busca-hibrida-bm25-embeddings-rrf/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m05-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 05 · A toca dos sentidos parecidos</p>
+      <h1>Busca híbrida: BM25, embeddings e fusão RRF em Python</h1>
+      <p class="lead">Por que a busca semântica erra códigos e negação e como juntar com a busca por palavras usando reciprocal rank fusion.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m05.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Onde o sentido tropeça</h3>
+      <p>A busca por sentido confunde códigos (<code>E-4471</code> e <code>E-4417</code>), nomes raros e negação. A busca por palavras, como o <strong>BM25</strong>, acerta esses e erra os sinônimos.</p>
+      <p>A <strong>busca híbrida</strong> roda as duas e junta os resultados. É o arranjo mais comum em sistemas sérios.</p>
+      <h3>Juntar posições, não notas</h3>
+      <p>O cosseno nunca passa de 1; o BM25 pode dar 14. Somar os dois é somar metros com quilos.</p>
+      <p>A <strong>fusão por posição</strong> (RRF) resolve: cada lista dá 1 ÷ (60 + posição) a cada documento, e somam-se os pontos. Quem aparece bem nas duas listas sobe. O 60 só amacia a vantagem do primeiro lugar.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>BM25</dt><dd>Nota por palavras: vale mais a palavra rara no acervo e menos a repetição e o texto comprido.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva a fusão por posição. A posição começa em <strong>1</strong>. Documento ausente de uma lista não ganha pontos dela.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>def fundir(listas, c=60):
+    pontos = {}
+    for lista in listas:
+        for posto, id in enumerate(lista, start=1):
+            pontos[id] = pontos.get(id, 0) + 1 / (c + posto)
+    return sorted(pontos, key=pontos.get, reverse=True)
+
+por_sentido = [&quot;manual&quot;, &quot;garantia&quot;, &quot;E-4417&quot;, &quot;E-4471&quot;]
+por_palavras = [&quot;E-4471&quot;, &quot;manual&quot;]
+print(fundir([por_sentido, por_palavras]))</code></pre>
+      <p class="conclusao">O código E-4471 estava em 4º por sentido, atrás do vizinho errado, e subiu para 2º. E ninguém precisou ajustar escala nenhuma.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Sentido acha sinônimo, palavra acha código. <strong>Junte as duas</strong> por posição (RRF) ou por peso medido nos seus exemplos.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m05-4">Jogar “Duas buscas pensam melhor que uma”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Two searches think better than one</summary>
+      <p>Search by meaning mixes up codes (<code>E-4471</code> and <code>E-4417</code>), rare names and negation. Word search, such as <strong>BM25</strong>, gets those right and misses synonyms.</p>
+      <p><strong>Hybrid search</strong> runs both and combines the results. It is the most common set-up in serious systems.</p>
+      <p>Cosine never goes above 1; BM25 may give 14. Adding them is adding metres to kilos.</p>
+      <p><strong>Reciprocal rank fusion</strong> (RRF) solves it: each list gives 1 ÷ (60 + position) to each document, and points are added. Whoever does well in both lists rises. The 60 just softens the advantage of first place.</p>
+    <p>Meaning finds synonyms, words find codes. <strong>Combine them</strong> by position (RRF) or by a weight measured on your examples.</p>
+    <p><a href="../../?lang=en#/licao/m05-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../indice-vetorial-metadados-python/">Índice vetorial com metadados e filtros, em Python</a></li><li>Depois: <a href="../recall-at-k-mrr-avaliar-busca/">Recall@k e MRR: como avaliar uma busca semântica</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

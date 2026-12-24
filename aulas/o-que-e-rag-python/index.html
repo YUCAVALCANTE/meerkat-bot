@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>O que é RAG: como responder com fonte, em Python · Meerkat.bot</title>
+<meta name="description" content="Monte um RAG simples com busca, contexto e citação, e veja quando é melhor não usar RAG. Aula interativa grátis.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-rag-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-rag-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="O que é RAG: como responder com fonte, em Python · Meerkat.bot">
+<meta property="og:description" content="Monte um RAG simples com busca, contexto e citação, e veja quando é melhor não usar RAG. Aula interativa grátis.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-rag-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"O que é RAG: como responder com fonte, em Python","description":"Monte um RAG simples com busca, contexto e citação, e veja quando é melhor não usar RAG. Aula interativa grátis.","url":"https://yucavalcante.com/meerkat-bot/aulas/o-que-e-rag-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["RAG"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"O que é RAG","item":"https://yucavalcante.com/meerkat-bot/aulas/o-que-e-rag-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m06-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 06</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 06 · Nenhuma resposta sem fonte</p>
+      <h1>O que é RAG: como responder com fonte, em Python</h1>
+      <p class="lead">Monte um RAG simples com busca, contexto e citação, e veja quando é melhor não usar RAG. Aula interativa grátis.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m06.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Prova com consulta</h3>
+      <p><strong>RAG</strong> é a prova com consulta: o código busca trechos, põe no contexto e pede que o modelo responda <strong>a partir deles</strong>. O modelo entra com a leitura e a escrita; os fatos vêm do acervo.</p>
+      <p>São duas linhas de montagem. <strong>Antes</strong>: limpar, recortar, indexar. <strong>Na pergunta</strong>: buscar, filtrar, montar, gerar, conferir. Cada etapa pode falhar de um jeito próprio.</p>
+      <h3>Precisa mesmo de busca?</h3>
+      <p>Se o acervo inteiro tem 10 páginas, ponha tudo no contexto, com cache. Mais simples e sem erro de busca. RAG compensa quando o acervo é grande, muda muito, ou cada pessoa pode ver uma parte.</p>
+      <p>E não use RAG para mudar o <strong>jeito</strong> de falar do modelo, nem para somar vendas do mês. Jeito é instrução e exemplo; soma é consulta ao banco.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>RAG</dt><dd>Geração aumentada por busca: responder com base em trechos recuperados na hora, em vez de confiar na memória do modelo.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Monte o pedido de um RAG: cada trecho entre marcas <code>&lt;doc id=&quot;...&quot;&gt;</code>, a instrução de responder só pelos trechos, citar o id e dizer “Não sei” quando não estiver lá.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client, embed, cosine, log_search
+
+SISTEMA = &quot;Responda só com o que está nos trechos. Cite a fonte pelo id. Se a resposta não estiver neles, diga: Não sei.&quot;
+indice = {id: embed(t) for id, t in docs.items()}
+cliente = Client()  # sem roteiro: o modelo simulado lê o que você mandar
+
+def responder(pergunta, k=2):
+    q = embed(pergunta)
+    melhores = sorted(docs, key=lambda id: cosine(q, indice[id]), reverse=True)[:k]
+    log_search(pergunta, [(id, cosine(q, indice[id])) for id in melhores])
+    contexto = &quot;\n&quot;.join(f&#x27;&lt;doc id=&quot;{id}&quot;&gt;{docs[id]}&lt;/doc&gt;&#x27; for id in melhores)
+    r = cliente.create(model=&quot;mini&quot;, max_tokens=100, system=SISTEMA,
+                       messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: contexto + &quot;\n&lt;pergunta&gt;&quot; + pergunta + &quot;&lt;/pergunta&gt;&quot;}])
+    return r.text
+
+print(responder(&quot;posso usar a furadeira no sábado?&quot;))
+print(responder(&quot;posso pousar um drone na sacada?&quot;))</code></pre>
+      <p class="conclusao">Tente apagar a parte do “Não sei” e rode de novo: o drone passa a ser permitido todos os dias. No simulado, uma frase resolve. Num modelo de verdade ela <strong>reduz</strong> a invenção, não a elimina: por isso vêm aí o conferente e a nota mínima.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>RAG = buscar, montar, responder <strong>só pelos trechos</strong>, citar e poder dizer “não sei”. Acervo pequeno e estável cabe inteiro no contexto.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m06-1">Jogar “Da pergunta à resposta com fonte”</a></p>
+  </section>
+  <details lang="en"><summary>In English: From question to sourced answer</summary>
+      <p><strong>RAG</strong> is an open-book exam: code finds passages, puts them in the context and asks the model to answer <strong>from them</strong>. The model brings reading and writing; the facts come from the library.</p>
+      <p>There are two assembly lines. <strong>Beforehand</strong>: clean, chunk, index. <strong>At question time</strong>: search, filter, assemble, generate, verify. Each stage can fail in its own way.</p>
+      <p>If the whole library is 10 pages, put it all in the context, with cache. Simpler and with no search errors. RAG pays off when the library is large, changes often, or each person may see only part of it.</p>
+      <p>And do not use RAG to change the model&#x27;s <strong>way</strong> of speaking, or to add up monthly sales. Style is instruction and examples; sums are a database query.</p>
+    <p>RAG = search, assemble, answer <strong>only from the passages</strong>, cite, and be allowed to say “I don&#x27;t know”. A small, stable library fits whole in the context.</p>
+    <p><a href="../../?lang=en#/licao/m06-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../recall-at-k-mrr-avaliar-busca/">Recall@k e MRR: como avaliar uma busca semântica</a></li><li>Depois: <a href="../chunking-rag-como-dividir-documentos/">Chunking: como dividir documentos para RAG</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

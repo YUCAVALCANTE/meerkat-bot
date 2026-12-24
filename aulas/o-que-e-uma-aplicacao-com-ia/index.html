@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>O que é uma aplicação com IA: modelo, contexto e código · Meerkat.bot</title>
+<meta name="description" content="Entenda as peças de um assistente com IA e por que o modelo inventa quando falta dado. Aula grátis com exercícios em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-uma-aplicacao-com-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-uma-aplicacao-com-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="O que é uma aplicação com IA: modelo, contexto e código · Meerkat.bot">
+<meta property="og:description" content="Entenda as peças de um assistente com IA e por que o modelo inventa quando falta dado. Aula grátis com exercícios em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/o-que-e-uma-aplicacao-com-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"O que é uma aplicação com IA: modelo, contexto e código","description":"Entenda as peças de um assistente com IA e por que o modelo inventa quando falta dado. Aula grátis com exercícios em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/o-que-e-uma-aplicacao-com-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Modelo de linguagem"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"O que é uma aplicação com IA","item":"https://yucavalcante.com/meerkat-bot/aulas/o-que-e-uma-aplicacao-com-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m01-1">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 01 · O posto de triagem</p>
+      <h1>O que é uma aplicação com IA: modelo, contexto e código</h1>
+      <p class="lead">Entenda as peças de um assistente com IA e por que o modelo inventa quando falta dado. Aula grátis com exercícios em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m01.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Bem-vindo à oficina</h3>
+      <p>Aqui a gente monta assistentes para a vizinhança: a <strong>Biblioteca Baobá</strong>, a <strong>Loja Duna</strong> e o <strong>Condomínio Acácia</strong>. De longe, um assistente parece uma coisa só. De perto, são peças.</p>
+      <p>O <strong>modelo</strong> recebe texto e devolve texto. Só isso. Ele não abre o banco de dados, não lembra da conversa de ontem e não sabe que dia é hoje, a menos que alguém escreva isso para ele.</p>
+      <h3>Quem faz o quê</h3>
+      <p>O <strong>código</strong> em volta faz o resto: guarda o histórico, busca documentos, confere a resposta, chama o sistema da loja e decide o que pode acontecer. O <strong>contexto</strong> é tudo o que o código põe na frente do modelo em cada chamada.</p>
+      <p>Guarde esta frase, ela vale o curso inteiro: o modelo <strong>sugere</strong>, o código <strong>decide</strong>.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">peça</th><th scope="col">trabalho</th></tr></thead><tbody><tr><td>instrução</td><td>diz o papel e os limites</td></tr><tr><td>contexto</td><td>leva documentos e histórico</td></tr><tr><td>modelo</td><td>escreve uma proposta</td></tr><tr><td>ferramentas</td><td>consultam e agem, pelo código</td></tr><tr><td>testes</td><td>dizem se está bom</td></tr></tbody></table></div>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Modelo de linguagem</dt><dd>Programa que continua um texto escolhendo, pedaço por pedaço, o que tem mais cara de vir depois. Em inglês, LLM.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Veja o modelo da oficina de perto. O SDK aqui é <strong>simulado</strong>: imita os de verdade, sem rede e sem cobrança. Complete a chamada para mandar a pergunta como mensagem do usuário e rode.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client
+
+cliente = Client()
+pergunta = &quot;Dunas de Sal está disponível?&quot;
+
+resposta = cliente.create(
+    model=&quot;mini&quot;,
+    max_tokens=100,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: pergunta}],
+)
+print(resposta.text)</code></pre>
+      <p class="conclusao">Olhe o painel: uma chamada, poucos tokens e uma resposta confiante sobre um acervo que ninguém consultou. É exatamente isso que a gente vai aprender a impedir.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>O modelo só recebe e devolve texto. Dados, permissões e ações são do código: <strong>o modelo sugere, o código decide</strong>.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m01-1">Jogar “As peças de um assistente”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The parts of an assistant</summary>
+      <p>Here we build assistants for the neighbourhood: the <strong>Baobab Library</strong>, the <strong>Duna Shop</strong> and the <strong>Acacia Building</strong>. From afar an assistant looks like one thing. Up close, it is parts.</p>
+      <p>The <strong>model</strong> takes text in and gives text out. That is all. It does not open the database, does not remember yesterday&#x27;s conversation and does not know today&#x27;s date, unless someone writes it down for it.</p>
+      <p>The <strong>code</strong> around it does the rest: keeps the history, searches documents, checks the answer, calls the shop system and decides what is allowed to happen. The <strong>context</strong> is everything the code puts in front of the model on each call.</p>
+      <p>Keep this sentence, it holds for the whole course: the model <strong>suggests</strong>, the code <strong>decides</strong>.</p>
+    <p>The model only takes and returns text. Data, permissions and actions belong to code: <strong>the model suggests, the code decides</strong>.</p>
+    <p><a href="../../?lang=en#/licao/m01-1">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Depois: <a href="../quando-usar-ia-regra-ou-busca/">Quando usar IA, regra ou busca no seu app</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

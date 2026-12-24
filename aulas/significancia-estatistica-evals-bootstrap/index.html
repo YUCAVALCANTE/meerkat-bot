@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sua IA melhorou mesmo? Bootstrap para comparar versões · Meerkat.bot</title>
+<meta name="description" content="Intervalo de confiança pareado em Python para saber se uma mudança de prompt ou modelo é ganho real ou sorte.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/significancia-estatistica-evals-bootstrap/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/significancia-estatistica-evals-bootstrap/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Sua IA melhorou mesmo? Bootstrap para comparar versões · Meerkat.bot">
+<meta property="og:description" content="Intervalo de confiança pareado em Python para saber se uma mudança de prompt ou modelo é ganho real ou sorte.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/significancia-estatistica-evals-bootstrap/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Sua IA melhorou mesmo? Bootstrap para comparar versões","description":"Intervalo de confiança pareado em Python para saber se uma mudança de prompt ou modelo é ganho real ou sorte.","url":"https://yucavalcante.com/meerkat-bot/aulas/significancia-estatistica-evals-bootstrap/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Intervalo de confiança"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Sua IA melhorou mesmo? Bootstrap para comparar versões","item":"https://yucavalcante.com/meerkat-bot/aulas/significancia-estatistica-evals-bootstrap/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m09-5">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 09</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 09 · Desconfiar como método</p>
+      <h1>Sua IA melhorou mesmo? Bootstrap para comparar versões</h1>
+      <p class="lead">Intervalo de confiança pareado em Python para saber se uma mudança de prompt ou modelo é ganho real ou sorte.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m09.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>A sorte também dá nota</h3>
+      <p>82% contra 78% em 50 casos: são <strong>2 casos</strong> de diferença. Rode de novo e pode inverter. Antes de comemorar, pergunte quanto a nota balança sozinha.</p>
+      <p>O <strong>bootstrap</strong> responde sem fórmula: sorteie os seus casos com repetição, refaça a conta mil vezes e veja a faixa onde a diferença cai em 95% delas. Se a faixa inclui o zero, você ainda não sabe.</p>
+      <h3>O registro que protege todo mundo</h3>
+      <p>O que se guarda de cada conversa: versão do prompt e do modelo, ids dos trechos, ferramentas, custo, tempo, motivo de parada, nota. O que se guarda <strong>mascarado ou nada</strong>: o texto da pessoa.</p>
+      <p>Toda falha real vira um caso de teste, sem os dados pessoais. É assim que a prova cresce para o lado certo. Vigiar isso em grande escala, todo dia, é assunto do <strong>Orca.ml</strong>.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Intervalo de confiança</dt><dd>Faixa de valores compatíveis com os dados. Com poucos casos, ela é larga.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Faça o bootstrap <strong>pareado</strong>: sorteie casos (o mesmo índice para os dois sistemas) e ache a faixa de 95% da diferença.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import random
+
+def intervalo(velho, novo, vezes=2000):
+    random.seed(7)
+    n, diferencas = len(velho), []
+    for _ in range(vezes):
+        i = [random.randrange(n) for _ in range(n)]
+        diferencas.append(sum(novo[k] - velho[k] for k in i) / n)
+    diferencas.sort()
+    return diferencas[int(0.025 * vezes)], diferencas[int(0.975 * vezes)]
+
+# 1 = acertou; mesmos casos, na mesma ordem
+velho = [1] * 36 + [0] * 3 + [1] * 3 + [0] * 8
+novo  = [1] * 36 + [1] * 3 + [0] * 1 + [1] * 2 + [0] * 8
+
+for nome, v, nn in [(&quot;50&quot;, velho, novo), (&quot;500&quot;, velho * 10, novo * 10)]:
+    a, b = intervalo(v, nn, 400 if len(v) &gt; 100 else 2000)
+    print(f&quot;{nome} casos: {sum(nn) / len(nn) - sum(v) / len(v):+.0%}  [{a:+.1%}, {b:+.1%}]&quot;, &quot;ainda não sei&quot; if a &lt;= 0 &lt;= b else &quot;melhorou&quot;)</code></pre>
+      <p class="conclusao">A mesma diferença de 4 pontos: com 50 casos, não dá para afirmar; com 500, dá. (Aqui copiamos os casos para ver o efeito do tamanho. Na vida real, precisam ser casos <strong>novos</strong>.)</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Compare <strong>pareado</strong>, com intervalo. Olhe os grupos e os casos que vetam, com regras decididas <strong>antes</strong>. E cada falha real vira caso, sem dado pessoal.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m09-5">Jogar “Melhorou mesmo?”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Did it really improve?</summary>
+      <p>82% against 78% on 50 cases is a <strong>2-case</strong> difference. Run it again and it may flip. Before celebrating, ask how much the score wobbles on its own.</p>
+      <p>The <strong>bootstrap</strong> answers without formulas: resample your cases with replacement, redo the sum a thousand times and see the range where the difference falls 95% of the time. If the range includes zero, you do not know yet.</p>
+      <p>What to keep from each conversation: prompt and model version, passage ids, tools, cost, time, stop reason, grade. What to keep <strong>masked or not at all</strong>: the person&#x27;s text.</p>
+      <p>Every real failure becomes a test case, minus the personal data. That is how the test set grows in the right direction. Watching this at scale, every day, is <strong>Orca.ml</strong>&#x27;s subject.</p>
+    <p>Compare <strong>paired</strong>, with an interval. Look at groups and at cases with a veto, with rules decided <strong>beforehand</strong>. And every real failure becomes a case, minus personal data.</p>
+    <p><a href="../../?lang=en#/licao/m09-5">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../prompt-injection-indireta-defesa/">Prompt injection indireta: ataque e defesa na prática</a></li><li>Depois: <a href="../arquitetura-aplicacao-com-ia-rag-agente-fine-tuning/">RAG, agente ou fine-tuning? Como escolher a arquitetura</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

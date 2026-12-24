@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Como validar a resposta de uma IA em Python · Meerkat.bot</title>
+<meta name="description" content="Validação além do JSON Schema: coerência entre campos, citação literal como evidência e faixas de negócio.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/validar-resposta-de-ia-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/validar-resposta-de-ia-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Como validar a resposta de uma IA em Python · Meerkat.bot">
+<meta property="og:description" content="Validação além do JSON Schema: coerência entre campos, citação literal como evidência e faixas de negócio.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/validar-resposta-de-ia-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Como validar a resposta de uma IA em Python","description":"Validação além do JSON Schema: coerência entre campos, citação literal como evidência e faixas de negócio.","url":"https://yucavalcante.com/meerkat-bot/aulas/validar-resposta-de-ia-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Válido e errado"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Como validar a resposta de uma IA em Python","item":"https://yucavalcante.com/meerkat-bot/aulas/validar-resposta-de-ia-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m03-4">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 03</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 03 · A instrução que vira contrato</p>
+      <h1>Como validar a resposta de uma IA em Python</h1>
+      <p class="lead">Validação além do JSON Schema: coerência entre campos, citação literal como evidência e faixas de negócio.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m03.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>Três peneiras</h3>
+      <p>Depois do modelo, a resposta passa por três peneiras. <strong>Forma</strong>: é JSON, tem os campos? <strong>Coerência</strong>: as partes combinam entre si? <strong>Evidência</strong>: isso está mesmo no documento?</p>
+      <p>As duas últimas são código comum: somar itens e comparar com o total, conferir se o vencimento vem depois da emissão, procurar o trecho citado no texto original.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">peneira</th><th scope="col">pega</th><th scope="col">deixa passar</th></tr></thead><tbody><tr><td>forma</td><td>campo faltando</td><td>total errado</td></tr><tr><td>coerência</td><td>total que não soma</td><td>nome inventado</td></tr><tr><td>evidência</td><td>valor que não está no texto</td><td>trecho certo mal interpretado</td></tr></tbody></table></div>
+      <h3>Peça a prova junto</h3>
+      <p>Peça que cada valor venha com o <strong>trecho literal</strong> de onde saiu. Aí o código confere se o trecho existe no documento e se o valor está dentro dele.</p>
+      <p>Isso não garante que o modelo entendeu, mas derruba a invenção pura, e dá à pessoa que revisa um lugar para olhar.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Escreva a peneira de coerência da nota de compra: a soma dos itens tem de bater com o total (até 1 centavo) e o vencimento não pode vir antes da emissão.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from datetime import date
+
+def problemas(nota):
+    r = []
+    soma = sum(i[&quot;quantidade&quot;] * i[&quot;preco&quot;] for i in nota[&quot;itens&quot;])
+    if abs(soma - nota[&quot;total&quot;]) &gt; 0.01:
+        r.append(f&quot;total {nota[&#x27;total&#x27;]} != {soma:.2f}&quot;)
+    if date.fromisoformat(nota[&quot;vencimento&quot;]) &lt; date.fromisoformat(nota[&quot;emissao&quot;]):
+        r.append(&quot;vencimento antes da emissão&quot;)
+    return r
+
+nota = {&quot;emissao&quot;: &quot;2026-03-10&quot;, &quot;vencimento&quot;: &quot;2026-04-10&quot;, &quot;total&quot;: 1500.0,
+        &quot;itens&quot;: [{&quot;quantidade&quot;: 3, &quot;preco&quot;: 49.90}, {&quot;quantidade&quot;: 1, &quot;preco&quot;: 1350.30}]}
+print(problemas(nota) or &quot;ok&quot;)
+print(problemas({**nota, &quot;total&quot;: 150.0, &quot;vencimento&quot;: &quot;2026-03-01&quot;}))</code></pre>
+      <p class="conclusao">O 150 em vez de 1.500 do mundo anterior seria barrado aqui, sem nenhuma IA. Em sistema de verdade, prefira <code>Decimal</code> para dinheiro.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Forma, <strong>coerência</strong> e <strong>evidência</strong>. As duas últimas são código comum e pegam o que o esquema deixa passar.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m03-4">Jogar “Válido e errado”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Valid and wrong</summary>
+      <p>After the model, the answer goes through three sieves. <strong>Form</strong>: is it JSON, does it have the fields? <strong>Consistency</strong>: do the parts agree with each other? <strong>Evidence</strong>: is this really in the document?</p>
+      <p>The last two are ordinary code: add up items and compare with the total, check that the due date comes after the issue date, look for the quoted passage in the original text.</p>
+      <p>Ask for each value to come with the <strong>literal passage</strong> it came from. Then code checks that the passage exists in the document and that the value is inside it.</p>
+      <p>It does not guarantee the model understood, but it knocks out pure invention, and gives the human reviewer a place to look.</p>
+    <p>Form, <strong>consistency</strong> and <strong>evidence</strong>. The last two are ordinary code and catch what the schema lets through.</p>
+    <p><a href="../../?lang=en#/licao/m03-4">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../saida-estruturada-json-schema-llm/">Saída estruturada: JSON Schema com modelos de linguagem</a></li><li>Depois: <a href="../versionar-prompt-teste-de-regressao/">Versão de prompt e teste de regressão, na prática</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

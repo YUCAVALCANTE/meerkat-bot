@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Quando usar IA, regra ou busca no seu app · Meerkat.bot</title>
+<meta name="description" content="Um critério prático para decidir entre regra, busca e modelo de linguagem, com casos reais e exercício em Python.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/quando-usar-ia-regra-ou-busca/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/quando-usar-ia-regra-ou-busca/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Quando usar IA, regra ou busca no seu app · Meerkat.bot">
+<meta property="og:description" content="Um critério prático para decidir entre regra, busca e modelo de linguagem, com casos reais e exercício em Python.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/quando-usar-ia-regra-ou-busca/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Quando usar IA, regra ou busca no seu app","description":"Um critério prático para decidir entre regra, busca e modelo de linguagem, com casos reais e exercício em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/quando-usar-ia-regra-ou-busca/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Regra, busca ou modelo?"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Quando usar IA, regra ou busca no seu app","item":"https://yucavalcante.com/meerkat-bot/aulas/quando-usar-ia-regra-ou-busca/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m01-2">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 01</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 01 · O posto de triagem</p>
+      <h1>Quando usar IA, regra ou busca no seu app</h1>
+      <p class="lead">Um critério prático para decidir entre regra, busca e modelo de linguagem, com casos reais e exercício em Python.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m01.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>A escada</h3>
+      <p>Comece sempre pelo degrau mais baixo que resolve. <strong>Regra</strong>: a resposta sai de um dado exato ou de uma conta. <strong>Busca</strong>: a resposta já está escrita em algum documento. <strong>Modelo</strong>: é preciso interpretar ou escrever linguagem que ninguém previu.</p>
+      <p>Cada degrau acima custa mais, demora mais, varia mais e dá mais trabalho para testar. Suba quando o de baixo falhar em pedidos reais, não porque parece moderno.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">degrau</th><th scope="col">tempo</th><th scope="col">custo por mil</th><th scope="col">mesma entrada, mesma saída?</th></tr></thead><tbody><tr><td>regra</td><td>1 ms</td><td>~0</td><td>sempre</td></tr><tr><td>busca</td><td>50 ms</td><td>muito baixo</td><td>sempre</td></tr><tr><td>modelo</td><td>1 a 10 s</td><td>de centavos a reais</td><td>quase nunca</td></tr></tbody></table></div>
+      <h3>O pedido engana</h3>
+      <p>A síndica do Condomínio Acácia pediu “uma IA que calcule a multa por atraso”. Já comecei a escrever o prompt!</p>
+      <p>A multa é 2% mais juros por dia. É uma conta: três linhas de código, sempre certa. Um modelo acertaria quase sempre, e “quase sempre” em boleto é processo.</p>
+  </section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Dona Ocre quer ver a regra antes do modelo. Muitos clientes da Loja Duna mandam só o código do pedido, no formato <code>DU-</code> e três números. Complete a expressão que acha o código e trate quem não mandou nenhum.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import re
+
+status_pedido = {&quot;DU-118&quot;: &quot;sai amanhã&quot;, &quot;DU-204&quot;: &quot;entregue&quot;}
+
+def rastreio(mensagem):
+    achado = re.search(r&quot;\bDU-\d{3}\b&quot;, mensagem.upper())
+    if achado is None:
+        return None  # a regra não sabe: passa adiante
+    return status_pedido.get(achado.group(), &quot;pedido não encontrado&quot;)
+
+for mensagem in [&quot;cadê o du-118?&quot;, &quot;DU-999&quot;, &quot;minha barraca chegou rasgada&quot;]:
+    print(mensagem, &quot;-&gt;&quot;, rastreio(mensagem))</code></pre>
+      <p class="conclusao">A regra devolve <code>None</code> quando não sabe. Esse detalhe é ouro: é o que permite passar o pedido para o próximo degrau em vez de responder errado.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Suba a escada só quando precisar: <strong>regra</strong> para dado exato, <strong>busca</strong> para texto que já existe, <strong>modelo</strong> para linguagem imprevista.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p><a class="btn" href="../../#/licao/m01-2">Jogar “Regra, busca ou modelo?”</a></p>
+  </section>
+  <details lang="en"><summary>In English: Rule, search or model?</summary>
+      <p>Always start on the lowest rung that solves it. <strong>Rule</strong>: the answer comes from an exact piece of data or a calculation. <strong>Search</strong>: the answer is already written in some document. <strong>Model</strong>: someone has to interpret or write language nobody planned for.</p>
+      <p>Each rung up costs more, takes longer, varies more and is harder to test. Climb when the lower one fails on real requests, not because it looks modern.</p>
+      <p>The Acacia Building manager asked for “an AI that works out the late fee”. I&#x27;ve already started on the prompt!</p>
+      <p>The fee is 2% plus daily interest. It is arithmetic: three lines of code, always right. A model would be right almost always, and “almost always” on a bill is a lawsuit.</p>
+    <p>Climb the ladder only when needed: <strong>rule</strong> for exact data, <strong>search</strong> for existing text, <strong>model</strong> for unplanned language.</p>
+    <p><a href="../../?lang=en#/licao/m01-2">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../o-que-e-uma-aplicacao-com-ia/">O que é uma aplicação com IA: modelo, contexto e código</a></li><li>Depois: <a href="../custo-do-erro-em-ia-revisao-humana/">Quanto custa o erro de uma IA e quando ter revisão humana</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>
