@@ -74,9 +74,11 @@ export function exercicioCodigo(c) {
   async function executar() {
     if (ocupado || c.feito()) return;
     ocupado = true; principal.disabled = true; c.limparRetorno();
+    corpo.closest('.foco')?.classList.add('trabalha'); // quem ajuda confere a folha enquanto o código roda
     progresso.textContent = L('Preparando o Python… na primeira vez, demora um pouco.', 'Getting Python ready… the first time takes a moment.');
     const r = await rodar({ antes: ex.antes ? tx(ex.antes) : '', codigo: ed.valor, verifica: tx(ex.verifica).map(v => v.teste) }, () => { progresso.textContent = L('Rodando…', 'Running…'); });
     ocupado = false;
+    document.querySelector('.foco.trabalha')?.classList.remove('trabalha');
     if (!corpo.isConnected) return;
     progresso.textContent = '';
     principal.disabled = false;

@@ -2,6 +2,8 @@
 // À esquerda fica o cartaz do mundo com quem fala (ou o painel do turno, quando há código); à direita, a folha impressa.
 // Pistas em três degraus, "Revisar conceito" sempre à mão. Errou de primeira? A explicação aparece e a pergunta volta
 // uma vez no fim. Nas missões de código, o Python roda no navegador e cada verificação que falha explica o motivo.
+import { oiDaTela } from './espera.js';
+import { andarilho } from './caminho.js';
 import { t, tx, L } from './i18n.js';
 import { h, limpar, anunciar, rico, fala, icone, bicho, cena, reagir, posar, tabelaDados } from './ui.js';
 import { criarBancada } from './bancadas.js';
@@ -59,7 +61,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   if (!revisao) ev('licao_inicio', { licao: def.id });
 
   // topo da tela focada
-  const barra = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da lição', 'Lesson progress'), 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i'), h('img', { class: 'foco-anda', src: 'img/bichos/andando.webp', alt: '', width: 62, height: 42 }));
+  const barra = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da lição', 'Lesson progress'), 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('i'), andarilho('foco-anda'));
   const contador = h('span', { class: 'foco-cont' });
   const sair = () => { if (!revisao && !fim) E.salvarPasso(def.id, pos); opts.aoSair?.(); };
   const topo = h('header', { class: 'foco-topo' },
@@ -89,6 +91,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   if ((def.exercicios || []).some(x => x.tipo === 'codigo')) preparar();
   limpar(raiz).append(tela);
   document.body.classList.add('em-foco');
+  oiDaTela(tela, () => [...lado.querySelectorAll('.lado-bicho .vivo'), ...palco.querySelectorAll('.fala-bicho')], b => reagir(b, 'feliz'));
 
   let acaoPrincipal = () => {};
   principal.addEventListener('click', () => acaoPrincipal());
@@ -99,10 +102,25 @@ export function abrirLicao(def, raiz, opts = {}) {
 
   // os três ajudantes já ficam prontos: ninguém aparece atrasado no meio da lição
   ['meerkat', 'tico', 'ocre'].forEach(b => ['corpo', 'cabeca'].forEach(p => { const i = new Image(); i.src = `img/bichos/${b}-${p}.webp`; i.decode?.().catch(() => {}); }));
-  const reage = tipo => tela.querySelectorAll('.lado-bicho .vivo, .fala-bicho').forEach(b => { reagir(b, tipo); posar(b, tipo); });
+  const reage = tipo => { pararDeOlhar(); tela.querySelectorAll('.lado-bicho .vivo, .fala-bicho').forEach(b => { reagir(b, tipo); posar(b, tipo); }); };
+  // a cabeça de quem está ao lado acompanha a opção marcada: sobe para as de cima, desce para as de baixo
+  function olhar(alvo) {
+    tela.querySelectorAll('.lado-bicho .vivo').forEach(b => {
+      const r = b.getBoundingClientRect(), o = alvo.getBoundingClientRect();
+      if (!r.width) return;
+      const graus = Math.max(-11, Math.min(11, (r.top + r.height * .15 - (o.top + o.height / 2)) / 18));
+      b.style.setProperty('--olhar', `${graus.toFixed(1)}deg`); b.classList.add('olhando');
+    });
+  }
+  const pararDeOlhar = () => tela.querySelectorAll('.olhando').forEach(b => b.classList.remove('olhando'));
   function atualizarBarra() {
     const total = fila.length;
     const p = Math.round((Math.min(pos, total) / total) * 100);
+    // o suricato da barra dá os passos enquanto o progresso avança
+    if (String(p) !== barra.style.getPropertyValue('--p') && p > 0) {
+      const anda = barra.querySelector('.foco-anda');
+      anda.classList.add('andando'); clearTimeout(anda._t); anda._t = setTimeout(() => anda.classList.remove('andando'), 1100);
+    }
     barra.style.setProperty('--p', p);
     barra.setAttribute('aria-valuenow', String(p));
     const novos = fila.filter(x => !x.repetida).length;
@@ -125,7 +143,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   }
 
   function mostrar() {
-    limparRetorno(); limpar(aux); principal.parentNode.querySelectorAll('.foco-btn').forEach(x => { if (x !== principal) x.remove(); });
+    pararDeOlhar(); limparRetorno(); limpar(aux); principal.parentNode.querySelectorAll('.foco-btn').forEach(x => { if (x !== principal) x.remove(); });
     atualizarBarra();
     const passo = fila[pos];
     tela.classList.remove('com-codigo', 'com-bancada', 'rodou');
@@ -221,6 +239,7 @@ export function abrirLicao(def, raiz, opts = {}) {
         escolhida = i; som('clique');
         botoes.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
         principal.disabled = false;
+        olhar(botoes[i]);
       }
       botoes.forEach((b, k) => { b.tabIndex = k === 0 ? 0 : -1; });
       corpo.append(grupo);
