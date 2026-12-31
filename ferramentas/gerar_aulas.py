@@ -150,7 +150,7 @@ def pagina(m, d, todas):
     <p>{rico(d["diario"]["pt"])}</p>
   </section>
   <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
-    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem conta e sem chave de API.</p>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem chave de API e com a primeira missão sem conta.</p>
     <p><a class="btn" href="{jogar}">Jogar “{e(d["titulo"]["pt"])}”</a></p>
   </section>
   <details lang="en"><summary>In English: {e(d["titulo"]["en"])}</summary>
