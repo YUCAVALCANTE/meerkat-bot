@@ -817,7 +817,7 @@
   }
  },
  "jogar": {
-  "pt": "O jogo completo está no ar: abre no navegador, em português e inglês, sem instalar nada, sem conta obrigatória e sem chave de API.",
+  "pt": "O jogo completo está no ar: abre no navegador, em português e inglês, sem instalar nada, sem chave de API e com a primeira missão sem conta.",
   "en": "The full game is live: it opens in your browser, in Portuguese and English, with nothing to install, no required account and no API key."
  }
 }
