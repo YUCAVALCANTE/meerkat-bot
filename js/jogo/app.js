@@ -1,6 +1,7 @@
 // Meerkat.bot: entrada do jogo. O endereço raiz abre o jogo: o cartaz da savana com o suricato de vigia no cupinzeiro
 // e a oficina de serigrafia da colônia, com os dez mundos impressos e pendurados em quatro varais. Mundo ainda fechado
 // é um cartaz de uma tinta só. Telas: #/, #/licao/<id>, #/revisao, #/caderno, #/colecao, #/diagnostico, #/certificado.
+import { trilha, animarTrilha } from './caminho.js';
 import { t, tx, L, setLang, getLang } from './i18n.js';
 import { h, anunciar, limpar, rico, icone, bicho, cena, reagir } from './ui.js';
 import * as E from './estado.js';
@@ -169,6 +170,7 @@ function telaInicio() {
     quadro,
     h('div', { class: 'oficina' }, varais),
     rodape());
+  animarTrilha(raiz);
 }
 
 // Um mundo é um cartaz recém-impresso, preso no varal: a cena, o título e as lições como carimbos na barra do papel
@@ -177,7 +179,8 @@ function cartaz(m, prox) {
   const aberta = ids.some(liberada), aqui = ids.includes(prox), fim = completo(m);
   const nn = m.numero, rot = v => v ? L('Fechar as lições', 'Hide the lessons') : L('Ver as lições', 'Show the lessons');
   const lista = h('ol', { class: 'marcos', id: `marcos-${nn}` }, ids.map(id => marco(id, id === prox)));
-  const li = h('li', { class: `cartaz tom-${m.lugar} ${aberta ? 'aberto' : 'fechado'} ${aqui ? 'aqui expandido' : ''} ${fim ? 'completo' : ''}` },
+  const li = h('li', { class: `cartaz tom-${m.lugar} ${aberta ? 'aberto' : 'fechado'} ${aqui ? 'aqui expandido' : ''} ${fim ? 'completo' : ''}`, 'data-mundo': nn },
+    aberta || fim ? trilha(n / ids.length, aqui) : null,
     h('span', { class: 'corda', 'aria-hidden': 'true' }), h('span', { class: 'prendedor', 'aria-hidden': 'true' }), h('span', { class: 'prendedor pr-d', 'aria-hidden': 'true' }),
     h('div', { class: 'cartaz-arte' }, cena(m.lugar)), fim ? h('span', { class: 'carimbo-mini', 'aria-hidden': 'true' }, L('impresso', 'printed')) : null,
     h('div', { class: 'cartaz-pe' }, h('div', {},
