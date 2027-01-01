@@ -8,6 +8,7 @@ import { t, tx, L } from './i18n.js';
 import { h, limpar, anunciar, rico, fala, icone, bicho, cena, reagir, posar, tabelaDados } from './ui.js';
 import { criarBancada } from './bancadas.js';
 import { som } from './audio.js';
+import { vozDoBicho } from './voz.js';
 import * as E from './estado.js';
 import { trecho } from './editor.js';
 import { exercicioCodigo } from './codigo.js';
@@ -393,6 +394,7 @@ export function abrirLicao(def, raiz, opts = {}) {
       def.diario ? h('aside', { class: 'fim-diario' }, h('p', { class: 'termo-rot' }, L('Para o caderno', 'For your notebook')), rico(def.diario)) : null,
       avisoNovas(novas)));
     setTimeout(() => { som(nDepois > nAntes ? 'nivel' : novas.length ? 'conquista' : 'fim'); som('prensa'); reagir(guia, 'festa'); }, 120);
+    setTimeout(() => { if (guia.isConnected) vozDoBicho(); }, 2400); // depois da música, o bicho comemora
     anunciar(L('Lição concluída.', 'Lesson complete.'));
     palco.querySelector('h2').focus({ preventScroll: true });
     if (opts.proxima || opts.certificado) aux.append(h('button', { class: 'btn alt mini', type: 'button', onclick: () => opts.aoSair?.() }, t('voltarMapa')));
