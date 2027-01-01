@@ -57,6 +57,13 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>RAG</dt><dd>Geração aumentada por busca: responder com base em trechos recuperados na hora, em vez de confiar na memória do modelo.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Monte o pedido de um RAG: cada trecho entre marcas <code>&lt;doc id=&quot;...&quot;&gt;</code>, a instrução de responder só pelos trechos, citar o id e dizer “Não sei” quando não estiver lá.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>docs = {
+    &quot;R-12&quot;: &quot;Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h. Domingo e feriado, proibidas.&quot;,
+    &quot;R-20&quot;: &quot;A piscina funciona das 7h às 22h. Convidados só com o morador presente.&quot;,
+    &quot;R-31&quot;: &quot;Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.&quot;,
+}</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client, embed, cosine, log_search
 
 SISTEMA = &quot;Responda só com o que está nos trechos. Cite a fonte pelo id. Se a resposta não estiver neles, diga: Não sei.&quot;

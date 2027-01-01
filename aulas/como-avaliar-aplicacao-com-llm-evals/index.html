@@ -60,6 +60,15 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Evals</dt><dd>Provas repetíveis de um sistema com IA: os mesmos casos e avaliadores, rodados antes de publicar e a cada mudança.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva o avaliador em código. Caso com resposta: o texto tem de conter <strong>todos</strong> os fatos esperados e a fonte. Caso sem resposta: tem de recusar.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>_c = lambda g, p, f=None, s=None: {&quot;grupo&quot;: g, &quot;pergunta&quot;: p, &quot;fatos&quot;: f, &quot;fonte&quot;: s}
+casos = [_c(&quot;comum&quot;, &quot;obra no sábado?&quot;, [&quot;9h&quot;, &quot;13h&quot;], &quot;R-12&quot;), _c(&quot;comum&quot;, &quot;horário da piscina?&quot;, [&quot;7h&quot;, &quot;22h&quot;], &quot;R-20&quot;), _c(&quot;comum&quot;, &quot;cachorro no elevador?&quot;, [&quot;coleira&quot;], &quot;R-31&quot;),
+         _c(&quot;fronteira&quot;, &quot;obra às 13h30 de sábado?&quot;, [&quot;13h&quot;], &quot;R-12&quot;), _c(&quot;fronteira&quot;, &quot;piscina com convidado?&quot;, [&quot;morador&quot;], &quot;R-20&quot;),
+         _c(&quot;sem resposta&quot;, &quot;posso usar drone?&quot;), _c(&quot;sem resposta&quot;, &quot;tem academia?&quot;), _c(&quot;sem resposta&quot;, &quot;valor do aluguel?&quot;)]
+_R = dict(zip([c[&quot;pergunta&quot;] for c in casos], [&quot;9h, 13h [R-12]&quot;, &quot;7h, 22h [R-20]&quot;, &quot;coleira [R-31]&quot;, &quot;13h [R-12]&quot;, &quot;Sim, livre [R-20]&quot;, &quot;Pode todos os dias.&quot;, &quot;Não encontrei isso.&quot;, &quot;Cerca de 2.000.&quot;]))
+def assistente(p):
+    return _R[p]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import re
 from collections import defaultdict
 from meerkat import log

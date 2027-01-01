@@ -134,7 +134,9 @@ async function resolverBancada(p, ex) {
     const certa = d.decisoes.map(x => x.opcoes.findIndex(o => o.certa)), marca = async esc => { for (const [k, i] of esc.entries()) await area.locator('.chaves').nth(k).locator('input').nth(i).check(); };
     ok(!defeitoDoMapa(monta(certa)), `${ex.id}: o mapa certo tem defeito ${JSON.stringify(defeitoDoMapa(monta(certa)))}`);
     const ruim = certa.map((_, k) => certa.map((c, j) => j === k ? d.decisoes[k].opcoes.findIndex((o, i) => i !== c) : c)).filter(e => defeitoDoMapa(monta(e)));
-    ok(ruim.length >= d.decisoes.length - 1, `${ex.id}: só ${ruim.length} trocas dão defeito`);
+    // todas as combinações: só passa a certa; na viagem, também vale montar de novo depois de um "não", porque a volta tem limite
+    const todas = d.decisoes.reduce((l, x) => l.flatMap(e => x.opcoes.map((_, i) => [...e, i])), [[]]), passam = todas.filter(e => !defeitoDoMapa(monta(e)));
+    ok(passam.length === (ex.id === 'm08-6.2' ? 2 : 1), `${ex.id}: ${passam.length} combinações passam: ${JSON.stringify(passam)}`);
     for (const e of [...ruim, certa]) { await marca(e); await cabe(); }
     await marca(ruim[0]); await conferir(); ok(await area.locator('.mp-no.ruim').count() > 0, `${ex.id}: o defeito não foi mostrado no mapa`);
     await marca(certa); await conferir(); await area.locator('.seq-texto li').nth(d.execucao.length - 1).waitFor({ timeout: 20000 }); await p.waitForTimeout(900);
@@ -147,6 +149,7 @@ async function resolverBancada(p, ex) {
     }
   } else if (d.tipo === 'percurso') {
     await cabe();
+    ok(await area.locator('.mapa-texto').count() === 1, `${ex.id}: falta o mapa em texto`);
     for (const q of d.passos) {
       await conferir();
       if (q.queda) { const c = q.queda.opcoes.findIndex(o => o.ok), r = q.queda.opcoes.findIndex(o => !o.ok); await area.locator(`.queda [data-op="${r}"]`).click(); ok(await area.locator('.queda .nao').innerText(), `${ex.id}: a retomada errada não foi explicada`); await area.locator(`.queda [data-op="${c}"]`).click(); }
@@ -258,7 +261,7 @@ if (!quais || quais.includes('telas')) {
   p = await novaPagina(antigo);
   await p.goto(`${BASE}?lang=pt#/certificado`); await p.waitForTimeout(500);
   ok(await p.locator('.certificado').count() > 0, 'quem já tinha as 60 perdeu o certificado');
-  await p.goto(`${BASE}?lang=pt#/`); await p.waitForSelector('.marcos');
+  await p.goto(`${BASE}?lang=pt#/`); await p.waitForSelector('.marcos', { state: 'attached' });
   ok(await p.locator('.carimbo-mini').count() === 10, 'quem já tinha as 60 perdeu o "impresso" de algum mundo');
   for (const id of NOVAS) { await p.goto(`${BASE}?lang=pt#/licao/${id}`); await p.waitForTimeout(400); ok(await p.locator('.foco').count() === 1, `${id}: não abriu para quem já terminou`); }
   await p.context().close();

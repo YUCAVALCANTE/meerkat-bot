@@ -56,6 +56,14 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Complete a busca: descarte o que não é vigente ou não é para o público de quem pergunta, e devolva os <code>k</code> melhores com a nota.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>acervo = [
+    {&quot;id&quot;: &quot;P-2024&quot;, &quot;texto&quot;: &quot;A piscina funciona das 7h às 20h para nadar.&quot;, &quot;vigente&quot;: False, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;P-2026&quot;, &quot;texto&quot;: &quot;A piscina funciona das 7h às 22h. Convidados com o morador.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;P-EQ&quot;, &quot;texto&quot;: &quot;Piscina, equipe: cloro às 5h, chave do cofre com a administração.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;O-1&quot;, &quot;texto&quot;: &quot;Obras de segunda a sexta, das 8h às 17h.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine, log_search
 
 indice = [{**d, &quot;vetor&quot;: embed(d[&quot;texto&quot;])} for d in acervo]

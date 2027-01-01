@@ -56,6 +56,18 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>O processo caiu no passo 3. Faça a retomada: pule o que já está no diário e salve <strong>depois</strong> de cada passo.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>import os
+for _f in (&quot;registro_txt.json&quot;, &quot;log_file.json&quot;):
+    if os.path.exists(_f):
+        os.remove(_f)
+contagem = {}
+def com_queda(nome):
+    contagem[nome] = contagem.get(nome, 0) + 1
+    if nome == &quot;reservar&quot; and contagem[nome] == 1:
+        raise ConnectionError(&quot;a rede caiu depois de reservar&quot;)
+    return &quot;ok&quot;</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
 
 def rodar(passos, executar, registro_txt=&quot;registro_txt.json&quot;):

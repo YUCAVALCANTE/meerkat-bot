@@ -613,7 +613,7 @@ def com_queda(nome):
                       (("Reservar o mais barato", "Book the cheapest"), [seta("aprovar", "reservar", ("não", "no"))]),
                       (("Encerrar sem gastar", "End without spending"), [seta("aprovar", "fim", ("não", "no"))], "certa"),
                       (("Montar de novo", "Build again"), [seta("aprovar", "montar", ("não", "no"))])]),
-                  (("Quantas vezes dá para refazer", "How many times it may redo"), [
+                  (("Quantas vezes dá para montar", "How many times it may build"), [
                       (("Até ficar bom", "Until it is good"), []),
                       (("No máximo 3", "3 at most"), [], "limite", "certa")])],
                   [(["pedido"], ("Olinda, 2 noites, teto de 500.", "Olinda, 2 nights, ceiling of 500.")), (["hosp", "transp"], ("saíram juntas: hostel por 460 ou 180, ônibus por 120.", "went out together: hostel for 460 or 180, bus for 120.")), (["montar"], ("escolheu o hostel de 460.", "picked the 460 hostel.")),
@@ -654,7 +654,7 @@ def com_queda(nome):
                        (("De montar o roteiro", "From building the itinerary"), ("Montar lê o transporte, e esse dado não está no estado. O roteiro sairia sem ônibus, ou com um inventado.", "Building reads the transport, and that is not in the state. The itinerary would have no bus, or an invented one.")),
                        (("De pesquisar transporte", "From searching transport"), ("só o transporte rodou de novo. A hospedagem veio do estado salvo.", "only transport ran again. The lodging came from the saved state."), 1)])),
                   ("montar", ("hostel de 460 e ônibus.", "460 hostel and bus."), {"roteiro": ("hostel de 460 + ônibus", "460 hostel + bus")}, None),
-                  ("conferir", ("580 passa de 500. Volta 1 de 3.", "580 is over 500. Trip back 1 of 3."), {"total": ("580, estourou", "580, over")}, None),
+                  ("conferir", ("580 passa de 500. Tentativa 1 de 3.", "580 is over 500. Attempt 1 of 3."), {"total": ("580, estourou", "580, over")}, None),
                   ("montar", ("Hostel do Alto, 180, e ônibus.", "Hostel do Alto, 180, and bus."), {"roteiro": ("Hostel do Alto + ônibus", "Hostel do Alto + bus")}, None),
                   ("conferir", ("300. Coube.", "300. It fits."), {"total": ("300, coube", "300, fits")}, None),
                   ("aprovar", ("a Lia leu “300, Hostel do Alto” e disse sim.", "Lia read “300, Hostel do Alto” and said yes."), {"sim": ("para 300, Hostel do Alto", "for 300, Hostel do Alto")}, None),

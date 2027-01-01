@@ -56,6 +56,11 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Calcule a fundamentação e <strong>diagnostique</strong> cada caso: se o trecho certo não foi recuperado, o problema é da busca; se foi e há afirmação sem apoio, é da geração.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>_c = lambda certo, ach, af, ok: {&quot;certo&quot;: certo, &quot;achados&quot;: ach.split(), &quot;afirmacoes&quot;: [x == &quot;1&quot; for x in af], &quot;correta&quot;: ok}
+casos = [_c(&quot;a&quot;, &quot;a b&quot;, &quot;11&quot;, True), _c(&quot;b&quot;, &quot;c d&quot;, &quot;0&quot;, False), _c(&quot;c&quot;, &quot;c a&quot;, &quot;110&quot;, False), _c(&quot;d&quot;, &quot;a b&quot;, &quot;10&quot;, False), _c(&quot;e&quot;, &quot;e&quot;, &quot;1&quot;, False), _c(&quot;f&quot;, &quot;g h&quot;, &quot;00&quot;, False), _c(&quot;g&quot;, &quot;g&quot;, &quot;111&quot;, True),
+         _c(&quot;h&quot;, &quot;a c&quot;, &quot;1&quot;, False), _c(&quot;i&quot;, &quot;i b&quot;, &quot;01&quot;, False), _c(&quot;j&quot;, &quot;j&quot;, &quot;11&quot;, True), _c(&quot;k&quot;, &quot;l m&quot;, &quot;0&quot;, False), _c(&quot;l&quot;, &quot;l&quot;, &quot;10&quot;, False), _c(&quot;m&quot;, &quot;m a&quot;, &quot;1&quot;, False), _c(&quot;n&quot;, &quot;n&quot;, &quot;11&quot;, True)]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from collections import Counter
 
 def apoio(caso):

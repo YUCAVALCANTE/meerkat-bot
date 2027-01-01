@@ -60,7 +60,9 @@ export function defeitoDoMapa({ nos, inicio, fim, sensivel, juntos, setas, limit
   for (const n of nos) if (ate[n.id] && n.id !== fim && (!alcance(n.id, setas)[fim] || setas.some(a => a.de === n.id && !a.para))) return { tipo: 'beco', caminho: ate[n.id], no: n.id };
   for (const n of nos) if (!ate[n.id]) return { tipo: 'solto', caminho: [n.id], no: n.id };
   for (const n of nos) {
-    const antes = nos.filter(x => x.id !== n.id && alcance(x.id, setas)[n.id]).flatMap(x => x.escreve || []);
+    // só vale o que foi escrito antes da primeira passagem: a seta de volta que sai da própria etapa não conta
+    const ida = setas.filter(a => a.de !== n.id), a1 = alcance(inicio, ida);
+    const antes = nos.filter(x => x.id !== n.id && a1[x.id] && alcance(x.id, ida)[n.id]).flatMap(x => x.escreve || []);
     const falta = (n.le || []).find(k => !antes.includes(k));
     if (falta) return { tipo: 'semdado', caminho: ate[n.id], no: n.id, falta };
   }

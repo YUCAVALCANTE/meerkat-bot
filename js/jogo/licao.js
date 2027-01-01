@@ -99,6 +99,13 @@ export function abrirLicao(def, raiz, opts = {}) {
     if (e.key === 'Enter' && !e.shiftKey && document.activeElement?.tagName === 'INPUT' && document.activeElement.type === 'text') { e.preventDefault(); if (!principal.disabled) acaoPrincipal(); }
   };
   tela.addEventListener('keydown', teclas);
+  // clique duplo: nas bancadas, o botão seguinte nasce no lugar do que acabou de ser apertado. O segundo clique não vale para ele
+  let ultimoClique = 0;
+  tela.addEventListener('click', e => {
+    if (!tela.classList.contains('com-bancada') || !e.target.closest('.btn')) return;
+    if (e.detail > 1 && e.timeStamp - ultimoClique < 400) { e.stopPropagation(); e.preventDefault(); return; }
+    ultimoClique = e.timeStamp;
+  }, true);
 
   // os três ajudantes já ficam prontos: ninguém aparece atrasado no meio da lição
   ['meerkat', 'tico', 'ocre'].forEach(b => ['corpo', 'cabeca'].forEach(p => { const i = new Image(); i.src = `img/bichos/${b}-${p}.webp`; i.decode?.().catch(() => {}); }));
@@ -187,7 +194,7 @@ export function abrirLicao(def, raiz, opts = {}) {
     // detalhe = em que ponto a pessoa errou (ex.: "ordenar:3/5"); vai junto da resposta errada,
     // nunca como tipo 'erro', que é reservado a falhas do jogo e soa o alarme da checagem diária
     const registrar = (ok, detalhe) => {
-      perguntas += passo.repetida ? 0 : 1;
+      if (!passo.repetida && !passo.contada) { perguntas++; passo.contada = true; }
       if (!passo.repetida && ok && !errouAqui) acertosDePrimeira++;
       ev('resposta', { licao: def.id, exercicio: ex.id, acertou: ok, detalhe: ok ? undefined : detalhe || 'resposta' });
       opts.revisao?.aoResponder?.(ex, ok && !errouAqui && !passo.repetida);

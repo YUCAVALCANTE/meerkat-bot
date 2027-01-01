@@ -57,6 +57,13 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Embedding</dt><dd>Vetor que representa o sentido de um texto, aprendido por um modelo a partir de muitos textos.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Ache o documento mais próximo de cada pergunta. O índice guarda o vetor de cada documento; a pergunta passa pelo <strong>mesmo</strong> <code>embed</code>.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>docs = {
+    &quot;obras&quot;: &quot;Obras são permitidas de segunda a sexta, das 8h às 17h, e no sábado, das 9h às 13h.&quot;,
+    &quot;piscina&quot;: &quot;A piscina funciona das 7h às 22h. Convidados só com o morador presente.&quot;,
+    &quot;animais&quot;: &quot;Animais de estimação circulam no colo ou na coleira pelo elevador de serviço.&quot;,
+}</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine
 
 indice = {id: embed(texto) for id, texto in docs.items()}

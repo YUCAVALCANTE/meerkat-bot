@@ -56,6 +56,15 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva a queda em degraus: tenta o modelo; se ele falhar, devolve o trecho da busca; se a busca também falhar, devolve o contato. E conta em que degrau parou.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>from meerkat import ServerError
+_ok = lambda p: &quot;Renovação: até 2 vezes, se ninguém reservou.&quot;
+def _sem_busca(p):
+    raise ConnectionError(&quot;index offline&quot;)
+def _sem_modelo(p, t):
+    raise ServerError(&quot;service overloaded&quot;)
+cenarios = [(&quot;normal&quot;, _ok, lambda p, t: &quot;Sim, até 2 vezes [B-02].&quot;), (&quot;modelo fora&quot;, _ok, _sem_modelo), (&quot;tudo fora&quot;, _sem_busca, _sem_modelo)]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import APIError, log
 
 CONTATO = &quot;Estamos com um problema. Balcão: ramal 20, das 9h às 19h.&quot;

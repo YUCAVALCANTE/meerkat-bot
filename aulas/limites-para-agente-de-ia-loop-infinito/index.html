@@ -56,6 +56,16 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Ponha os freios no laço: teto de gasto e repetição (a mesma chamada pela <strong>terceira</strong> vez). Cada parada devolve o motivo.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>from meerkat import Client
+FERRAMENTAS = [{&quot;name&quot;: &quot;buscar_na_web&quot;, &quot;description&quot;: &quot;x&quot;, &quot;input_schema&quot;: {&quot;type&quot;: &quot;object&quot;}}]
+def executar(nome, args):
+    return &quot;3 resultados: Hostel do Alto, 90 por noite; Casa Azul, 120; Pouso, lotado&quot;
+def _novo(q):
+    b = lambda t: {&quot;tool&quot;: &quot;buscar_na_web&quot;, &quot;input&quot;: {&quot;q&quot;: t}}
+    return Client(script={&quot;bom&quot;: [b(&quot;hostel olinda&quot;), &quot;Hostel do Alto, 90 por noite.&quot;], &quot;teimoso&quot;: [b(&quot;hostel&quot;)] * 60, &quot;curioso&quot;: [b(f&quot;hostel {i}&quot;) for i in range(60)]}[q])
+bom, teimoso, curioso = _novo(&quot;bom&quot;), _novo(&quot;teimoso&quot;), _novo(&quot;curioso&quot;)</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
 from collections import Counter
 

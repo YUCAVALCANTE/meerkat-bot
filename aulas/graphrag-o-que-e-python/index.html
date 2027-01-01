@@ -61,6 +61,13 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>GraphRAG</dt><dd>RAG que busca em um mapa de entidades e relações tirado dos documentos. A resposta vem de um caminho, com a fonte de cada passo.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Com 4.000 fichas, quem tira as ligações é um modelo, e ele erra. Aceite uma ligação só se a ficha citada <strong>existir</strong> e trouxer <strong>os dois nomes</strong>. O resto vai para revisão.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>fichas = {
+    &quot;F1&quot;: &quot;A empresa Duna faz a obra da piscina.&quot;,
+    &quot;F2&quot;: &quot;A obra da piscina é responsabilidade do Bloco B.&quot;,
+    &quot;F5&quot;: &quot;O síndico do Bloco A é Beto.&quot;,
+}</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
 from meerkat import Client
 

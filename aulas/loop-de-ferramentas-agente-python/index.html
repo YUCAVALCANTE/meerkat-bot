@@ -56,6 +56,17 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva o laço completo: execute todos os pedidos de cada volta, devolva cada resultado com seu id e pare quando não houver pedido ou quando acabarem as voltas.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>from meerkat import Client
+_P = {&quot;T-40&quot;: {&quot;preco&quot;: 320, &quot;unidades&quot;: 6}, &quot;T-65&quot;: {&quot;preco&quot;: 540, &quot;unidades&quot;: 1}}
+FERRAMENTAS = [{&quot;name&quot;: &quot;consultar_estoque&quot;, &quot;description&quot;: &quot;x&quot;, &quot;input_schema&quot;: {&quot;type&quot;: &quot;object&quot;}}]
+def executar(nome, args):
+    return _P.get(args.get(&quot;sku&quot;), {&quot;erro&quot;: f&quot;{args.get(&#x27;sku&#x27;)} não existe; barracas: T-40, T-65&quot;})
+cliente = Client(script=[
+    {&quot;tools&quot;: [{&quot;tool&quot;: &quot;consultar_estoque&quot;, &quot;input&quot;: {&quot;sku&quot;: &quot;T-40&quot;}}, {&quot;tool&quot;: &quot;consultar_estoque&quot;, &quot;input&quot;: {&quot;sku&quot;: &quot;T-60&quot;}}]},
+    {&quot;tool&quot;: &quot;consultar_estoque&quot;, &quot;input&quot;: {&quot;sku&quot;: &quot;T-65&quot;}},
+    &quot;A T-40 sai por 320 e há 6. A T-60 não existe; a mais próxima é a T-65, por 540, com 1 unidade.&quot;])</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
 from meerkat import log_tool
 

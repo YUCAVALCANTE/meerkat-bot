@@ -56,6 +56,13 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Ponha os dois porteiros: se a melhor nota for menor que <code>corte</code>, devolva a saída honesta <strong>sem</strong> chamar o modelo; se o modelo disser que não sabe, use a mesma saída.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>docs = {
+    &quot;R-12&quot;: &quot;Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h. Domingo e feriado, proibidas.&quot;,
+    &quot;R-20&quot;: &quot;A piscina funciona das 7h às 22h. Convidados só com o morador presente.&quot;,
+    &quot;R-31&quot;: &quot;Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.&quot;,
+}</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client, embed, cosine
 
 SISTEMA = &quot;Responda só pelos trechos, cite a fonte e, se não estiver neles, diga: Não sei.&quot;

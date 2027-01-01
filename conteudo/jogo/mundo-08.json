@@ -2263,8 +2263,8 @@
       },
       {
        "rotulo": {
-        "pt": "Quantas vezes dá para refazer",
-        "en": "How many times it may redo"
+        "pt": "Quantas vezes dá para montar",
+        "en": "How many times it may build"
        },
        "opcoes": [
         {
@@ -3263,8 +3263,8 @@
       {
        "no": "conferir",
        "texto": {
-        "pt": "580 passa de 500. Volta 1 de 3.",
-        "en": "580 is over 500. Trip back 1 of 3."
+        "pt": "580 passa de 500. Tentativa 1 de 3.",
+        "en": "580 is over 500. Attempt 1 of 3."
        },
        "escreve": {
         "total": {

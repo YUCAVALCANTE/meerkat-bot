@@ -337,6 +337,7 @@ dialog { border: 4px solid var(--azul); background: var(--papel); color: var(--a
 .varal .cartazes { margin-top: 2rem; }
 
 /* ---------- bancadas de mapa: pontos e setas impressos na folha ---------- */
+.queda-rot:focus { outline: none; }
 .bancada-mapa { align-items: start; } .mapa-folha { min-width: 0; background: var(--branco); border: 2.5px solid var(--azul); box-shadow: 8px 9px 0 var(--tom); padding: .8rem .8rem .6rem; }
 .mapa-svg { display: block; width: 100%; max-width: 440px; height: auto; margin-inline: auto; }
 .mp-tinta { fill: var(--k); } .mp-chapa { fill: none; stroke: var(--azul); stroke-width: 2.5; } .mp-nome { font: 700 18px var(--texto); fill: var(--azul); } .mp-tipo { font: 700 15.5px var(--mono); fill: var(--azul); }
@@ -359,4 +360,6 @@ dialog { border: 4px solid var(--azul); background: var(--papel); color: var(--a
 .estado-caixa { background: var(--creme); padding: .7rem 1rem; border-radius: var(--torto2); } .estado-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem .9rem; margin: 0; } .estado-dl dt { font-weight: 700; } .estado-dl dd { margin: 0; font-family: var(--mono); font-size: .93rem; }
 .sem-movimento .mp-nova, .sem-movimento .seq-texto li:last-child { animation: none; }
 @media (min-width: 1101px) { .bancada-mapa { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .bancada-mapa .mapa-folha { position: sticky; top: 84px; grid-column: 2; grid-row: 1 / span 2; } .mapa-le { grid-column: 1; } .bancada-mapa:has(.mapa-le) { grid-template-rows: auto 1fr; } .mapa-svg { max-width: none; max-height: max(660px, 100vh - 215px); } }
-@media (max-width: 700px) { .mapa-folha { padding: .5rem .3rem; } .ligar-campos { grid-template-columns: minmax(0, 1fr); } .laudos { gap: .9rem; } .mapa-texto, .mapa-estado, .mapa-legenda { margin-inline: .5rem; } .bancada-mapa .chaves-ops { display: grid; } }
+@media (max-width: 700px) { .mapa-folha { padding: .5rem .3rem; } .ligar-campos { grid-template-columns: minmax(0, 1fr); } .laudos { gap: .9rem; } .mapa-texto, .mapa-estado, .mapa-legenda { margin-inline: .5rem; } .bancada-mapa .chaves-ops { display: grid; } .texto-maior .mapa-rolo { overflow-x: auto; } .texto-maior .mapa-svg { width: 480px; max-width: none; } }
+
+@media (max-width: 360px) { .bancada-mapa .mapa-folha { margin-inline: -16px -10px; padding-inline: 0; } }
