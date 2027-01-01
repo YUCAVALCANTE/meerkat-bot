@@ -222,6 +222,9 @@ export function abrirLicao(def, raiz, opts = {}) {
       tela.classList.add('respondida');
       const alvo = corpo.querySelector('.opcoes, .campo');
       if (alvo && matchMedia('(max-width: 900px)').matches) scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().bottom + scrollY - (innerHeight - rodape.offsetHeight) + 14) });
+      // e o fim da saída do código, que é do que o retorno fala, não fica atrás da faixa
+      const saida = tela.querySelector('.saida pre');
+      if (!alvo && saida && matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => { const falta = saida.getBoundingClientRect().bottom - (innerHeight - rodape.offsetHeight) + 14; if (falta > 0) scrollTo({ top: scrollY + falta }); });
     };
     const errou = (fb, detalhe) => {
       erros++;

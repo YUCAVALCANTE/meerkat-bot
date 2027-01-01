@@ -324,6 +324,8 @@ function classificar(def, ctx) {
       const msg = vazias ? L(`${certas} de ${total} certas; faltam ${vazias} sem resposta.`, `${certas} of ${total} correct; ${vazias} still unanswered.`)
         : L(`${certas} de ${total} certas. As marcadas têm uma explicação embaixo.`, `${certas} of ${total} correct. The marked ones have an explanation underneath.`);
       limpar(ret).append(h('p', {}, msg));
+      // quem confere no fim da lista vê o primeiro item que pede atenção
+      (linhas.find(l => l.fs.classList.contains('errado')) || linhas.find(l => !l.fs.querySelector('input:checked'))).fs.scrollIntoView({ block: 'nearest' });
       ctx.aoErro?.(`classificar:${certas}/${total}`);
     }
   } }, t('conferir'));

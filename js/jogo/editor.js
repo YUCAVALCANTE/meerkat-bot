@@ -39,8 +39,9 @@ export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
     const [a, b] = i >= 0 ? [i, i + 3] : [area.selectionStart, area.selectionEnd];
     // uma peça ao lado da outra não pode grudar: textoand, notachou
     const antes = area.value.slice(0, a), depois = area.value.slice(b), palavra = /^(and|or|not|in|is|if|else)\b/;
-    const e1 = /[\w\])"']$/.test(antes) && (/^\w/.test(txt) || (/\b(and|or|not|in|is|if|else)$/.test(antes) && /^["'([]/.test(txt))) ? ' ' : '';
-    const e2 = /\w$/.test(txt) && /^\w/.test(depois) || (/[\w\])"']$/.test(txt) && palavra.test(depois)) ? ' ' : '';
+    const aspas = (antes.split('\n').pop().match(/"/g) || []).length % 2; // dentro de aspas, a peça entra como está
+    const e1 = aspas ? '' : /[\w\])"']$/.test(antes) && (/^\w/.test(txt) || (/\b(and|or|not|in|is|if|else)$/.test(antes) && /^["'([]/.test(txt))) ? ' ' : '';
+    const e2 = !aspas && (/\w$/.test(txt) && /^\w/.test(depois) || (/[\w\])"']$/.test(txt) && palavra.test(depois))) ? ' ' : '';
     area.setRangeText(e1 + txt + e2, a, b, 'end'); som('clique'); pintar(); mostrarTrecho(a, a + txt.length);
   };
   // no celular a folha rola para o lado: a peça que acabou de entrar tem de ficar à vista

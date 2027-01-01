@@ -3938,8 +3938,8 @@
      },
      {
       "texto": {
-       "pt": "Resumo: lê o contrato, resume e manda por e-mail, sempre nessa mesma ordem",
-       "en": "Summary: read the contract, summarise it and email it, always in that same order"
+       "pt": "Resumo: lê o contrato, resume e manda para o gerente, sempre nessa mesma ordem",
+       "en": "Summary: read the contract, summarise it and send it to the manager, always in that same order"
       },
       "ok": false,
       "fb": {

@@ -37,8 +37,8 @@ Article 14. Rubble must be removed by the resident, in closed bags, using the se
 NOS6 = nos_([
     ("duna", ("Empresa Duna", "Duna company"), "empresa", 95, 38), ("serra", ("Empresa Serra", "Serra company"), "empresa", 305, 38),
     ("piscina", ("Obra da piscina", "Pool works"), "obra", 95, 136), ("telhado", ("Obra do telhado", "Roof works"), "obra", 305, 136),
-    ("blocob", ("Bloco B", "Block B"), "lugar", 95, 234), ("blocoa", ("Bloco A", "Block A"), "lugar", 305, 318),
-    ("ana", ("Ana", "Ana"), "gente", 95, 344), ("beto", ("Beto", "Beto"), "gente", 305, 416)])
+    ("blocob", ("Bloco B", "Block B"), "lugar", 95, 234), ("blocoa", ("Bloco A", "Block A"), "lugar", 305, 332),
+    ("ana", ("Ana", "Ana"), "gente", 95, 360), ("beto", ("Beto", "Beto"), "gente", 305, 432)])
 SETAS6 = [seta("duna", "piscina", ("faz", "is doing"), "F1"), seta("piscina", "blocob", ("fica a cargo de", "belongs to"), "F2"), seta("blocob", "ana", ("gerido por", "managed by"), "F3"),
           seta("blocob", "blocoa", ("vizinho de", "next to"), "F4"), seta("blocoa", "beto", ("gerido por", "managed by"), "F5"), seta("serra", "telhado", ("faz", "is doing"), "F6")]
 

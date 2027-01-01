@@ -44,6 +44,6 @@ export function painelTurno() {
     mais.querySelector('summary').textContent = L(`Mais ${evs.length - LIMITE} eventos`, `${evs.length - LIMITE} more events`);
     const ch = evs.filter(e => e.tipo === 'chamada'), custo = ch.reduce((a, e) => a + e.custo, 0);
     const fa = evs.filter(e => e.tipo === 'erro').length;
-    soma.textContent = L(`${ch.length} ${ch.length === 1 ? 'resposta' : 'respostas'}${fa ? ` · ${fa} ${fa === 1 ? 'falha' : 'falhas'}` : ''} · ${f(custo, 5)} créditos · ${f(r.segundos, 1)} s`, `${ch.length} ${ch.length === 1 ? 'reply' : 'replies'}${fa ? ` · ${fa} ${fa === 1 ? 'failure' : 'failures'}` : ''} · ${f(custo, 5)} credits · ${f(r.segundos, 1)} s`);
+    soma.textContent = L(`${ch.length} ${ch.length === 1 ? 'resposta' : 'respostas'}${fa ? ` · ${fa} ${fa === 1 ? 'falha' : 'falhas'}` : ''} · ${f(custo, 5)} créditos · ${f(r.segundos, 1)}\u00a0s`, `${ch.length} ${ch.length === 1 ? 'reply' : 'replies'}${fa ? ` · ${fa} ${fa === 1 ? 'failure' : 'failures'}` : ''} · ${f(custo, 5)} credits · ${f(r.segundos, 1)}\u00a0s`);
   } };
 }

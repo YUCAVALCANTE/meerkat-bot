@@ -69,7 +69,7 @@ function desenho(crus, { altura, classe = '', janela = false } = {}) {
   const svg = s('svg', { viewBox: `0 0 ${LARG} ${alt}`, class: `mapa-svg ${classe}`, style: `--alt:${Math.round(alt * .82)}px`, 'aria-hidden': 'true' }, s('defs', {}, s('pattern', { id: `${id}-ret`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, s('circle', { cx: 3, cy: 3, r: 1.35, class: 'mp-ponto' }))), gs, gn, gr);
   // com texto maior no celular, o mapa fica mais largo que a folha e rola para o lado
   // janela: no celular, o mapa das etapas fica preso no alto, numa janela que acompanha a seta que está sendo escolhida
-  const rola = document.documentElement.classList.contains('texto-maior') || (janela && noCelular()) ? { tabindex: '0', role: 'group', 'aria-label': L('Desenho do mapa', 'Map drawing') } : {};
+  const rola = document.documentElement.classList.contains('texto-maior') || (janela && preso()) ? { tabindex: '0', role: 'group', 'aria-label': L('Desenho do mapa', 'Map drawing') } : {};
   const legenda = nos.some(n => n.sensivel) ? h('p', { class: 'mapa-legenda' }, s('svg', { viewBox: '-15 -15 30 30', class: 'mapa-cadeado', 'aria-hidden': 'true' }, cadeado(0, 0)), L('Cadeado: gasta ou publica, então pede um sim antes.', 'Padlock: it spends or publishes, so it needs a yes first.')) : null;
   const el = h('div', { class: 'mapa-desenho' }, h('div', { class: 'mapa-rolo', ...rola }, svg), janela ? null : legenda);
   // quando o mapa rola para o lado, o ponto em que a pessoa está fica no meio
@@ -105,12 +105,13 @@ const trilhaTxt = (nos, ids) => ids.map(i => nomeDe(nos, i)).join(' → ');
 const emTexto = (nos, setas, nota) => h('details', { class: 'mapa-texto' }, h('summary', {}, L('Ler o mapa em texto', 'Read the map as text')),
   h('ul', {}, setas.map(a => h('li', {}, nomeDe(nos, a.de), a.rot ? ` (${tx(a.rot)})` : '', ' → ', a.para ? nomeDe(nos, a.para) : '?', a.ficha ? ` [${a.ficha}]` : '')), nota ? h('li', {}, nota) : null));
 const noCelular = () => matchMedia('(max-width: 1100px)').matches;
+const preso = () => matchMedia('(max-width: 1100px) and (min-height: 600px)').matches; // igual ao css: só prende o mapa no alto quando sobra tela para as escolhas
 const mostrarMapa = el => { if (noCelular()) el.scrollIntoView({ behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth', block: 'center' }); };
 
 // ---------- Ligar: tirar de cada ficha quem liga com quem ----------
 export function ligar(def, ctx) {
   let k = 0, feita = false;
-  const ret = areaRet(), setas = def.prontas.map(a => ({ ...a })), mapa = desenho(def.nos), mesa = h('div', { class: 'ligar-mesa' }), cont = h('p', { class: 'cancela-cont', role: 'status' }), lista = h('ul', { class: 'ligar-lista' });
+  const ret = areaRet(), setas = def.prontas.map(a => ({ ...a })), mapa = desenho(def.nos, { janela: true }), mesa = h('div', { class: 'ligar-mesa' }), cont = h('p', { class: 'cancela-cont', role: 'status' }), lista = h('ul', { class: 'ligar-lista' });
   const frase = a => `${nomeDe(def.nos, a.de)} · ${tx(a.rot)} · ${nomeDe(def.nos, a.para)} [${a.ficha}]`;
   const conta = () => limpar(lista).append(setas.map(a => h('li', {}, frase(a))));
   const sel = (rotulo, ops) => { const id = `lg${rotulo.length}${k}${Math.random().toString(36).slice(2, 6)}`; const e = h('select', { id, onchange: () => som('mover') }, h('option', { value: '' }, L('escolha…', 'choose…')), ops.map(([v, x]) => h('option', { value: v }, x))); return { e, el: h('p', { class: 'ligar-campo' }, h('label', { for: id }, rotulo), e) }; };
@@ -122,7 +123,7 @@ export function ligar(def, ctx) {
     campos = [sel(L('De', 'From'), nos), sel(L('Ligação', 'Link'), def.relacoes.map(r => [r.id, tx(r.texto)])), sel(L('Para', 'To'), nos)];
     const nenhum = h('button', { class: 'btn alt mini', type: 'button', onclick: () => decidir(null) }, L('Esta ficha não liga ninguém', 'This card links nobody'));
     limpar(mesa).append(h('div', { class: 'pedido ficha-mapa' }, h('p', { class: 'pedido-rot' }, L('Ficha', 'Card'), ` ${f.id}`), rico(f.texto, 'p', { class: 'ficha-txt', tabindex: '-1' })), h('div', { class: 'ligar-campos' }, campos.map(c => c.el)), nenhum);
-    if (foco) mesa.querySelector('.ficha-txt').focus({ preventScroll: true });
+    if (foco) { mesa.querySelector('.ficha-txt').focus({ preventScroll: true }); if (noCelular()) mesa.scrollIntoView({ block: 'start' }); } // a ficha nova sempre à vista
   }
   function decidir(r) {
     if (feita) return;
@@ -135,7 +136,7 @@ export function ligar(def, ctx) {
       aviso(ret, false, trocada ? L('As pontas estão trocadas. Leia a ligação em voz alta: “de” tem de ser quem a frase diz primeiro nela.', 'The ends are swapped. Read the link aloud: “from” must be the one the link starts with.') : !r ? L('Esta ficha liga duas coisas do mapa, sim. Procure dois nomes na mesma frase.', 'This card does link two things on the map. Look for two names in the same sentence.') : f.fb);
       ctx.aoErro?.(`ligar:${f.id}`); return;
     }
-    if (c) { setas.forEach(a => { a.nova = false; }); setas.push({ de: c[0], para: c[2], rot: def.relacoes.find(x => x.id === c[1]).texto, ficha: f.id, nova: true }); mapa.pintar(setas); som('prensa'); } else som('passo');
+    if (c) { setas.forEach(a => { a.nova = false; }); setas.push({ de: c[0], para: c[2], rot: def.relacoes.find(x => x.id === c[1]).texto, ficha: f.id, nova: true }); mapa.pintar(setas); mapa.centra(c[0], c[2]); som('prensa'); } else som('passo');
     conta(); k++;
     if (k >= def.fichas.length) { feita = true; limpar(mesa); cont.textContent = L('Todas as fichas lidas', 'All cards read'); aviso(ret, true, L('Mapa pronto: cada seta sabe de que ficha saiu.', 'Map ready: every arrow knows which card it came from.')); ctx.aoMeta(); return; }
     mostrar(true);
@@ -143,7 +144,7 @@ export function ligar(def, ctx) {
   }
   const conf = conferirBtn(L('Pôr no mapa', 'Put on the map'), () => decidir(campos.map(c => c.e.value)));
   mapa.pintar(setas); conta(); mostrar();
-  return { el: h('div', { class: 'bancada-mapa banc-duas' }, h('div', { class: 'mapa-controles' }, cont, mesa, h('p', { class: 'medidor-rot' }, L('Ligações no mapa', 'Links on the map')), lista), h('div', { class: 'mapa-folha' }, mapa.el)), conf, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-mapa banc-duas com-janela' }, h('div', { class: 'mapa-controles' }, cont, mesa, h('p', { class: 'medidor-rot' }, L('Ligações no mapa', 'Links on the map')), lista), h('div', { class: 'mapa-folha' }, mapa.el)), conf, ret, pronta: () => feita };
 }
 
 // ---------- Andar: seguir as ligações até a resposta, com limite de saltos ----------
@@ -203,11 +204,11 @@ export function etapas(def, ctx) {
     const faltam = esc.filter(i => i < 0).length;
     if (faltam) { aviso(ret, false, faltam === 1 ? L('Falta decidir uma seta.', 'One arrow is still undecided.') : L(`Faltam ${faltam} setas por decidir.`, `${faltam} arrows are still undecided.`)); return; }
     const d = defeitoDoMapa(montado());
-    if (d) { som('erro'); mapa.marcar(d.caminho, 'ruim'); if (noCelular()) mapa.centra(...d.caminho.slice(-2)); else mostrarMapa(mapa.el); aviso(ret, false, oQueFalta(def, d)); ctx.aoErro?.(`etapas:${d.tipo}`); return; }
+    if (d) { som('erro'); mapa.marcar(d.caminho, 'ruim'); if (preso()) mapa.centra(...d.caminho.slice(-2)); else mostrarMapa(mapa.el); aviso(ret, false, oQueFalta(def, d)); ctx.aoErro?.(`etapas:${d.tipo}`); return; }
     feita = true; cs.forEach(x => { x.disabled = true; }); rodar();
   });
   async function rodar() {
-    conf.disabled = true; caixaSeq.hidden = false; if (!noCelular()) mostrarMapa(mapa.el); limpar(ret);
+    conf.disabled = true; caixaSeq.hidden = false; if (!preso()) mostrarMapa(mapa.el); limpar(ret);
     for (const p of def.execucao) {
       if (!mapa.el.isConnected) return;
       mapa.acender(p.nos); mapa.feitos(p.nos); seq.append(h('li', {}, h('b', {}, p.nos.map(i => nomeDe(def.nos, i)).join(' + ')), ': ', rico(p.texto, 'span'))); som('passo'); if (noCelular()) seq.lastChild.scrollIntoView({ block: 'nearest' }); await espera(620);
@@ -234,7 +235,7 @@ export function defeitos(def, ctx) {
     limpar(folha).append(mapa.el, emTexto(m.nos, m.setas, m.nota ? tx(m.nota) : null));
     const botoes = Object.entries(LAUDOS).map(([id, r]) => h('button', { class: 'btn alt laudo', type: 'button', 'data-laudo': id, onclick: () => decidir(id) }, L(...r)));
     limpar(mesa).append(h('p', { class: 'andar-pergunta', tabindex: '-1' }, tx(m.titulo)), m.nota ? rico(m.nota) : null, h('div', { class: 'laudos', role: 'group', 'aria-label': L('O seu laudo', 'Your verdict') }, botoes), volta);
-    if (foco) { mesa.querySelector('.andar-pergunta').focus({ preventScroll: true }); mesa.scrollIntoView({ block: 'start' }); } // a regra da volta tem de ser lida antes do desenho
+    if (foco) { mesa.querySelector('.andar-pergunta').focus({ preventScroll: true }); (noCelular() ? mesa : el).scrollIntoView({ block: 'start' }); } // a regra da volta tem de ser lida antes do desenho
     function decidir(id) {
       const ok = id === m.certa; fila.shift(); botoes.forEach(b => { b.disabled = true; if (b.dataset.laudo === m.certa) b.classList.add('era'); });
       const d = defeitoDoMapa(m); if (d) mapa.marcar(d.caminho, 'ruim');
@@ -254,7 +255,8 @@ export function defeitos(def, ctx) {
 export function percurso(def, ctx) {
   let k = 0, feita = false, caido = false;
   const ret = areaRet(), mapa = desenho(def.nos), seq = h('ol', { class: 'seq-texto' }), estado = h('dl', { class: 'estado-dl' }), queda = h('div', { class: 'queda', 'aria-live': 'polite' }), guardado = {};
-  const pintarEstado = () => limpar(estado).append(Object.entries(guardado).map(([a, v]) => [h('dt', {}, tx(def.dados[a])), h('dd', {}, tx(v))]), Object.keys(guardado).length ? null : [h('dt', {}, L('vazio', 'empty')), h('dd', {}, L('nada rodou ainda', 'nothing has run yet'))]);
+  const caixa = h('div', { class: 'estado-caixa', tabindex: '0', role: 'group', 'aria-label': L('Estado salvo', 'Saved state') }, h('p', { class: 'medidor-rot' }, L('Estado salvo', 'Saved state')), estado);
+  const pintarEstado = () => { limpar(estado).append(Object.entries(guardado).map(([a, v]) => [h('dt', {}, tx(def.dados[a])), h('dd', {}, tx(v))]), Object.keys(guardado).length ? null : [h('dt', {}, L('vazio', 'empty')), h('dd', {}, L('nada rodou ainda', 'nothing has run yet'))]); caixa.scrollTop = caixa.scrollHeight; }; // a linha nova fica à vista na caixa presa
   const conf = conferirBtn(L('Próxima etapa', 'Next step'), () => {
     if (feita || caido) return;
     const p = def.passos[k];
@@ -274,5 +276,5 @@ export function percurso(def, ctx) {
     queda.querySelector('.queda-rot').focus({ preventScroll: true }); queda.scrollIntoView({ block: noCelular() ? 'start' : 'nearest' });
   }
   mapa.pintar(def.setas); pintarEstado();
-  return { el: h('div', { class: 'bancada-mapa banc-duas com-estado' }, h('div', { class: 'mapa-controles' }, h('div', { class: 'seq' }, h('p', { class: 'medidor-rot' }, L('O que já rodou', 'What has run')), seq), queda, h('div', { class: 'estado-caixa', tabindex: '0', role: 'group', 'aria-label': L('Estado salvo', 'Saved state') }, h('p', { class: 'medidor-rot' }, L('Estado salvo', 'Saved state')), estado)), h('div', { class: 'mapa-folha' }, mapa.el, emTexto(def.nos, def.setas))), conf, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-mapa banc-duas com-estado' }, h('div', { class: 'mapa-controles' }, h('div', { class: 'seq' }, h('p', { class: 'medidor-rot' }, L('O que já rodou', 'What has run')), seq), queda, caixa), h('div', { class: 'mapa-folha' }, mapa.el, emTexto(def.nos, def.setas))), conf, ret, pronta: () => feita };
 }

@@ -277,6 +277,15 @@ if (!quais || quais.includes('telas')) {
   ok(/Passo 2\//.test(await p.locator('.foco-cont').innerText()), 'o clique duplo pulou um passo');
   await p.context().close();
 
+  // as peças montam a resposta certa: dentro de aspas entram sem espaço, e palavras vizinhas não grudam
+  for (const [id, n, pecas, quer] of [['m01-1', 4, ['user'], '"role": "user"'], ['m06-6', 5, ['r["origem"] in texto', 'and', 'r["destino"] in texto'], 'r["origem"] in texto and r["destino"] in texto']]) {
+    const c = comConcluidas(IDS.indexOf(id)); p = await novaPagina({ ...c, licoes: { ...c.licoes, [id]: { concluida: false, passo: n } } });
+    await p.goto(`${BASE}?lang=pt#/licao/${id}`); await p.waitForSelector('.ed-area');
+    for (const t of pecas) await p.locator('.peca').getByText(t, { exact: true }).first().click();
+    ok((await p.locator('.ed-area').inputValue()).includes(quer), `${id}: as peças não montaram ${quer}`);
+    await p.context().close();
+  }
+
   // diagnóstico num navegador limpo: acertar tudo libera o mundo 01
   p = await novaPagina();
   await p.goto(`${BASE}?lang=pt#/diagnostico/02`); await p.waitForSelector('.foco-btn', { state: 'attached' });
