@@ -214,7 +214,8 @@ function orcamento(def, ctx) {
     const r = conta();
     if (okC(r) && okQ(r) && okS(r)) { feita = true; cs.forEach(x => { x.disabled = true; }); aviso(ret, true, L('As três metas cumpridas juntas.', 'All three targets met together.')); ctx.aoMeta(); return; }
     som('erro');
-    aviso(ret, false, !okQ(r) ? L('A economia comeu a qualidade. Um corte barato que derruba acertos sai caro no atendimento.', 'The savings ate the quality. A cheap cut that drops correct answers gets expensive in support.')
+    aviso(ret, false, !okQ(r) && !okC(r) ? L('Está caro e ainda acerta pouco. Comece pelo que se repete em toda chamada e troque uma escolha de cada vez, olhando as três barras.', 'It is expensive and still gets too little right. Start with what repeats on every call and change one choice at a time, watching all three bars.')
+      : !okQ(r) ? L('A economia comeu a qualidade. Um corte barato que derruba acertos sai caro no atendimento.', 'The savings ate the quality. A cheap cut that drops correct answers gets expensive in support.')
       : !okC(r) ? L('Qualidade boa, conta alta. Veja o que se repete em toda chamada: é ali que o corte não dói.', 'Good quality, high bill. Look at what repeats on every call: that is where cutting does not hurt.')
         : L('Custo e qualidade no lugar, mas a pessoa espera demais. Procure a escolha que soma segundos sem somar acertos.', 'Cost and quality in place, but people wait too long. Look for the choice that adds seconds without adding correct answers.'));
     ctx.aoErro?.(`orcamento:${esc.join('')}`);

@@ -260,6 +260,7 @@ export function percurso(def, ctx) {
     Object.assign(guardado, p.escreve || {}); mapa.feitos([p.no]); seq.append(h('li', {}, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); pintarEstado(); som('passo'); k++;
     if (k >= def.passos.length) { feita = true; aviso(ret, true, tx(def.pronto)); ctx.aoMeta(); }
   });
+  conf.classList.add('passo-a-passo'); // botão feito para apertar várias vezes seguidas
   function perguntar(p) {
     const fb = h('div', { class: 'cancela-volta', hidden: true });
     limpar(queda).append(h('p', { class: 'queda-rot', tabindex: '-1' }, icone('errado'), L('O processo caiu', 'The process crashed')), rico(p.queda.pergunta), h('div', { class: 'laudos' }, p.queda.opcoes.map((o, i) => h('button', { class: 'btn alt laudo', type: 'button', 'data-op': i, onclick: e => {

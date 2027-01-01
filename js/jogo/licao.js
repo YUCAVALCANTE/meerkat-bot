@@ -93,17 +93,20 @@ export function abrirLicao(def, raiz, opts = {}) {
   document.body.classList.add('em-foco');
   oiDaTela(tela, () => [...lado.querySelectorAll('.lado-bicho .vivo'), ...palco.querySelectorAll('.fala-bicho')], b => reagir(b, 'feliz'));
 
-  let acaoPrincipal = () => {};
+  let acaoPrincipal = () => {}, mudou = performance.now(); // quando o botão principal mudou de função pela última vez
   principal.addEventListener('click', () => acaoPrincipal());
   const teclas = e => {
     if (e.key === 'Enter' && !e.shiftKey && document.activeElement?.tagName === 'INPUT' && document.activeElement.type === 'text') { e.preventDefault(); if (!principal.disabled) acaoPrincipal(); }
   };
   tela.addEventListener('keydown', teclas);
-  // clique duplo: nas bancadas, o botão seguinte nasce no lugar do que acabou de ser apertado. O segundo clique não vale para ele
-  let ultimoClique = 0;
+  // clique duplo: muitas vezes o botão seguinte nasce no lugar do que acabou de ser apertado. Uma sequência de cliques
+  // que começou antes de a tela mudar não vale para o botão novo; só um clique novo, depois de uma pausa, vale
+  let sequencia = -1, ultimoClique = 0;
   tela.addEventListener('click', e => {
-    if (!tela.classList.contains('com-bancada') || !e.target.closest('.btn')) return;
-    if (e.detail > 1 && e.timeStamp - ultimoClique < 400) { e.stopPropagation(); e.preventDefault(); return; }
+    if (!e.target.closest('.btn')) return;
+    if (e.detail <= 1) sequencia = e.timeStamp;
+    const noMapa = tela.classList.contains('com-bancada') && !e.target.closest('.passo-a-passo') && e.timeStamp - ultimoClique < 400;
+    if (e.detail > 1 && (mudou > sequencia || noMapa)) { e.stopPropagation(); e.preventDefault(); return; }
     ultimoClique = e.timeStamp;
   }, true);
 
@@ -134,7 +137,7 @@ export function abrirLicao(def, raiz, opts = {}) {
     contador.textContent = fim ? '' : pos >= novos ? L('Mais uma chance', 'One more chance') : L(`Passo ${pos + 1}/${novos}`, `Step ${pos + 1}/${novos}`);
   }
   function botao(texto, fn, { desligado = false } = {}) {
-    principal.hidden = false; principal.textContent = texto; principal.disabled = desligado; acaoPrincipal = fn;
+    principal.hidden = false; principal.textContent = texto; principal.disabled = desligado; acaoPrincipal = fn; mudou = performance.now();
   }
   function limparRetorno() { rodape.classList.remove('ok', 'nao'); tela.classList.remove('respondida'); limpar(retornoEl); }
   function mostrarRetorno(ok, titulo, ...linhas) {

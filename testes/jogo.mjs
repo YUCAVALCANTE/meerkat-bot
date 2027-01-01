@@ -271,6 +271,12 @@ if (!quais || quais.includes('telas')) {
   ok(await p.locator('.foco').count() === 1, 'a lição nova por fazer trancou a seguinte');
   await p.context().close();
 
+  // clique duplo no botão de baixo anda um passo só: o segundo clique não vale para o botão que nasceu no lugar
+  p = await novaPagina(comConcluidas(IDS.indexOf(NOVAS[1])));
+  await p.goto(`${BASE}?lang=pt#/licao/${NOVAS[1]}`); await p.waitForSelector('.foco-btn'); await p.locator('.foco-btn').dblclick(); await p.waitForTimeout(150);
+  ok(/Passo 2\//.test(await p.locator('.foco-cont').innerText()), 'o clique duplo pulou um passo');
+  await p.context().close();
+
   // diagnóstico num navegador limpo: acertar tudo libera o mundo 01
   p = await novaPagina();
   await p.goto(`${BASE}?lang=pt#/diagnostico/02`); await p.waitForSelector('.foco-btn', { state: 'attached' });
