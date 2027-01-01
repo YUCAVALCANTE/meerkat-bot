@@ -57,6 +57,13 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>RAG</dt><dd>Geração aumentada por busca: responder com base em trechos recuperados na hora, em vez de confiar na memória do modelo.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Monte o pedido de um RAG: cada trecho entre marcas <code>&lt;doc id=&quot;...&quot;&gt;</code>, a instrução de responder só pelos trechos, citar o id e dizer “Não sei” quando não estiver lá.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>docs = {
+    &quot;R-12&quot;: &quot;Obras são permitidas de segunda a sexta, das 8h às 17h. No sábado, das 9h às 13h. Domingo e feriado, proibidas.&quot;,
+    &quot;R-20&quot;: &quot;A piscina funciona das 7h às 22h. Convidados só com o morador presente.&quot;,
+    &quot;R-31&quot;: &quot;Animais de estimação circulam no colo ou na coleira, pelo elevador de serviço.&quot;,
+}</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import Client, embed, cosine, log_search
 
 SISTEMA = &quot;Responda só com o que está nos trechos. Cite a fonte pelo id. Se a resposta não estiver neles, diga: Não sei.&quot;
@@ -91,7 +98,7 @@ print(responder(&quot;posso pousar um drone na sacada?&quot;))</code></pre>
     <p>RAG = search, assemble, answer <strong>only from the passages</strong>, cite, and be allowed to say “I don&#x27;t know”. A small, stable library fits whole in the context.</p>
     <p><a href="../../?lang=en#/licao/m06-1">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../recall-at-k-mrr-avaliar-busca/">Recall@k e MRR: como avaliar uma busca semântica</a></li><li>Depois: <a href="../chunking-rag-como-dividir-documentos/">Chunking: como dividir documentos para RAG</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../recall-at-k-mrr-avaliar-busca/">Recall@k e MRR: como avaliar uma busca semântica</a></li><li>Depois: <a href="../chunking-rag-como-dividir-documentos/">Chunking: como dividir documentos para RAG</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

@@ -265,6 +265,52 @@ def m10(k="c0"):
     return moldura(k, s, "#f7e3c0")
 
 
+# ---------- as duas lições de mapa: uma folha impressa, esticada entre dois paus ----------
+def _folha(k, x, y, w, h):
+    pano = f"M{x} {y + 4} L{x + w * .5} {y} L{x + w} {y + 5} L{x + w - 3} {y + h} L{x + w * .46} {y + h - 4} L{x + 3} {y + h + 2}Z"
+    paus = "".join(ret(px, y - 20, 13, h + 74, MAD, 2, f'stroke="{AZUL}" stroke-width="2.2"') for px in (x - 20, x + w + 8))
+    cordas = t(f"M{x - 8} {y + 2} L{x + 6} {y + 12} M{x + w + 9} {y + 2} L{x + w - 6} {y + 13} M{x - 8} {y + h - 2} L{x + 7} {y + h - 8} M{x + w + 9} {y + h} L{x + w - 8} {y + h - 8}", w=2.4)
+    return camada(k, f'<path d="{pano}" transform="translate(7 8)" fill="{AZUL}" opacity=".55"/>' + paus + f(pano, BRANCO), 0, 0, 1, "normal") + chave(k, t(pano, w=2.4) + cordas)
+
+
+def _no(x, y, w, h, c, r):
+    return ret(x - w / 2 + 4, y - h / 2 + 5, w, h, c, r), ret(x - w / 2, y - h / 2, w, h, "none", r, f'stroke="{AZUL}" stroke-width="2.8"')
+
+
+def _seta(d, x, y, rumo="b", c=AZUL, w=3.4):
+    gira = {"b": 0, "e": 90, "c": 180, "d": -90}[rumo]
+    return t(d, c, w) + f'<path d="M0 0 L-8 -13 H8Z" fill="{c}" transform="translate({x} {y}) rotate({gira})"/>'
+
+
+def m06_6(k="c66"):
+    """Quem liga com quem: três pontos, duas setas e, presa em cada seta, a ficha que prova a ligação."""
+    s = sol(k, 96, 84, 42, CREME, "#f3c9c0") + chao(k, 236)
+    s += _folha(k, 150, 52, 286, 236)
+    nos = [_no(212, 104, 84, 44, AREIA, 3), _no(294, 176, 84, 44, ROSA, 12), _no(376, 248, 84, 44, VERDE, 22)]
+    casa = f("M196 112 V98 L212 88 L228 98 V112Z", AZUL) + ret(208, 102, 8, 10, AREIA)
+    onda = t("M270 170 q6 -6 12 0 t12 0 t12 0 t12 0 M270 182 q6 -6 12 0 t12 0 t12 0 t12 0", AZUL, 3.2)
+    gente = ci(376, 241, 7, AZUL) + f("M361 264 C361 249 391 249 391 264Z", AZUL)
+    s += camada(k, "".join(a for a, _ in nos), 1, 1, 1, "normal")
+    s += chave(k, "".join(b for _, b in nos) + casa + onda + gente + _seta("M254 104 H294 V138", 294, 152) + _seta("M336 176 H376 V210", 376, 224))
+    ficha = lambda x, y, g: f'<g transform="translate({x} {y}) rotate({g})">' + ret(4, 5, 54, 34, AZUL) + ret(0, 0, 54, 34, CREME, 0, f'stroke="{AZUL}" stroke-width="2.2"') + t("M8 11 h36 M8 19 h26 M8 27 h32", AZUL, 2.6) + ci(27, 0, 5, CORAL) + "</g>"
+    s += camada(k, ficha(316, 84, 5) + ficha(250, 226, -6), 0, 0, 1, "normal") + chave(k, t("M320 112 Q310 126 297 128 M303 232 Q346 222 373 197", CORAL, 2.2))
+    s += poe(esquilo(k), 92, 366, .74, True) + poe(suricato(k), 494, 388, .66) + camada(k, capim(24, 330) + capim(262, 378) + capim(376, 396) + capim(20, 398))
+    return moldura(k, s)
+
+
+def m08_6(k="c86"):
+    """O trabalho em etapas: abre em duas, junta, volta uma vez (coral) e só segue depois de uma pessoa (verde)."""
+    s = sol(k, 82, 92, 44) + camada(k, f(duna(214, 12, -12), ROSA), -2, 1) + camada(k, f(duna(262, 10, -10), AREIA), 3, 2) + camada(k, retic(k, duna(330), op=.22))
+    s += _folha(k, 176, 48, 250, 268)
+    nos = [_no(300, 78, 70, 30, ROSA, 10), _no(244, 134, 70, 30, AREIA, 2), _no(356, 134, 70, 30, AREIA, 2), _no(300, 190, 70, 30, ROSA, 10), _no(300, 242, 70, 30, VERDE, 15)]
+    s += camada(k, "".join(a for a, _ in nos), 1, 1, 1, "normal")
+    setas = _seta("M290 93 C288 108 244 100 244 110", 244, 118) + _seta("M310 93 C312 108 356 100 356 110", 356, 118) + _seta("M244 149 C244 164 284 158 286 166", 287, 174) + _seta("M356 149 C356 164 316 158 314 166", 313, 174) + _seta("M300 205 V216", 300, 226) + _seta("M300 257 V274", 300, 286)
+    s += chave(k, "".join(b for _, b in nos) + setas + ci(300, 237, 5, AZUL) + f("M289 253 C289 242 311 242 311 253Z", AZUL) + ci(300, 298, 9, AZUL))
+    s += camada(k, _seta("M335 242 H402 V190 H350", 338, 190, "e", CORAL, 4.4), 0, 0, 1, "normal")
+    s += cupim(k, 496, 412, 352, 40) + poe(suricato4(k), 92, 384, .7, True) + poe(calau(k), 496, 352, .7) + camada(k, capim(24, 398) + capim(250, 392) + capim(372, 380) + capim(540, 404))
+    return moldura(k, s)
+
+
 def monte_lado(k="ml"):
     """O cupinzeiro onde o bicho pousa nas telas de lição: topo largo, base que some atrás da barra de baixo."""
     s = cupim(k, 270, 470, 26, 118)
@@ -287,3 +333,4 @@ def chao_licao(k="cl", frente=False):
 
 
 CENAS = {f"m{i:02d}": fn for i, fn in enumerate((m01, m02, m03, m04, m05, m06, m07, m08, m09, m10), 1)}
+CENAS |= {"m06-6": m06_6, "m08-6": m08_6}

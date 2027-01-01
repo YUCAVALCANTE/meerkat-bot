@@ -56,6 +56,14 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Complete a busca: descarte o que não é vigente ou não é para o público de quem pergunta, e devolva os <code>k</code> melhores com a nota.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>acervo = [
+    {&quot;id&quot;: &quot;P-2024&quot;, &quot;texto&quot;: &quot;A piscina funciona das 7h às 20h para nadar.&quot;, &quot;vigente&quot;: False, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;P-2026&quot;, &quot;texto&quot;: &quot;A piscina funciona das 7h às 22h. Convidados com o morador.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;P-EQ&quot;, &quot;texto&quot;: &quot;Piscina, equipe: cloro às 5h, chave do cofre com a administração.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;equipe&quot;]},
+    {&quot;id&quot;: &quot;O-1&quot;, &quot;texto&quot;: &quot;Obras de segunda a sexta, das 8h às 17h.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;morador&quot;, &quot;equipe&quot;]},
+]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine, log_search
 
 indice = [{**d, &quot;vetor&quot;: embed(d[&quot;texto&quot;])} for d in acervo]
@@ -87,7 +95,7 @@ print(buscar(&quot;até que horas posso nadar?&quot;, &quot;equipe&quot;))</code
     <p>Vector <strong>plus</strong> record. Filter version and permission <strong>before</strong> the cut, redo only what changed and measure what approximate search loses.</p>
     <p><a href="../../?lang=en#/licao/m05-3">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../similaridade-de-cosseno-python/">Similaridade de cosseno em Python, à mão</a></li><li>Depois: <a href="../busca-hibrida-bm25-embeddings-rrf/">Busca híbrida: BM25, embeddings e fusão RRF em Python</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../similaridade-de-cosseno-python/">Similaridade de cosseno em Python, à mão</a></li><li>Depois: <a href="../busca-hibrida-bm25-embeddings-rrf/">Busca híbrida: BM25, embeddings e fusão RRF em Python</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

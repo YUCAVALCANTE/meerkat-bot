@@ -15,6 +15,8 @@ sys.path.insert(0, str(AQUI))
 
 RAIZ = AQUI.parent
 DEST = RAIZ / "conteudo" / "jogo"
+# Quantas lições e missões o certificado pede. Lição nova (nova=True) não aumenta este número: quem já terminou continua com o curso concluído.
+MINIMO = 60
 # --so 07 gera só o mundo 07 (para quem está escrevendo um mundo enquanto outros escrevem os deles)
 SO = sys.argv[sys.argv.index("--so") + 1] if "--so" in sys.argv else None
 MODULOS = [importlib.import_module(f"mundos.m{n:02d}") for n in range(1, 11) if (AQUI / "mundos" / f"m{n:02d}.py").exists() and (SO is None or int(SO) == n)]
@@ -27,7 +29,7 @@ def embaralhar_respostas(licoes):
     """
     sorte = random.Random("meerkat-bot")
     fila = []
-    for u in licoes:
+    for u in sorted(licoes, key=lambda u: u.get("nova", False)):  # as lições que entraram depois ficam por último: nas antigas, nada muda de lugar
         for ex in u["exercicios"]:
             if ex["tipo"] != "escolha":
                 continue
@@ -75,7 +77,7 @@ def montar():
         for i, u in enumerate([*m.LICOES, m.DESAFIO], 1):
             u = {"id": f"m{no}-{'missao' if i > len(m.LICOES) else i}", "mundo": no, "tipo": "desafio" if i > len(m.LICOES) else "licao", **u}
             u.pop("seo", None)
-            if (RAIZ / "img" / "cenas" / f"{u['id']}.svg").exists():
+            if (RAIZ / "img" / "cenas" / f"{u['id']}.webp").exists():
                 u["figura"] = u["id"]
             for k, ex in enumerate(u["exercicios"], 1):
                 ex["id"] = f"{u['id']}.{k}"
@@ -127,6 +129,7 @@ def main():
     if "--relatorio" in sys.argv:
         return
     conferir_padrao(licoes)
+    assert sum(not u.get("nova") for u in licoes) == MINIMO, "as lições do certificado são as que não têm nova=True"
     enxuto = lambda d: json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n"
     arqs = {DEST / "mundos.json": enxuto({"versao": 1, "mundos": mundos})}
     for m in mundos:
@@ -140,8 +143,8 @@ def main():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(txt, encoding="utf-8")
     esq = RAIZ / "supabase" / "esquema.sql"
-    if conferir and f"'licoes', 'concluida', {len(licoes)})" not in esq.read_text(encoding="utf-8"):
-        ruins.append(f"supabase/esquema.sql: o mínimo do certificado deve ser {len(licoes)}")
+    if conferir and f"'licoes', 'concluida', {MINIMO})" not in esq.read_text(encoding="utf-8"):
+        ruins.append(f"supabase/esquema.sql: o mínimo do certificado deve ser {MINIMO}")
     if ruins:
         sys.exit("Conteúdo desatualizado (rode python3 ferramentas/gerar_conteudo.py):\n  " + "\n  ".join(ruins))
     print("conteúdo em dia" if conferir else f"{len(mundos)} mundos, {len(licoes)} lições e missões, {sum(len(u['exercicios']) for u in licoes)} exercícios")

@@ -56,6 +56,15 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva a queda em degraus: tenta o modelo; se ele falhar, devolve o trecho da busca; se a busca também falhar, devolve o contato. E conta em que degrau parou.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>from meerkat import ServerError
+_ok = lambda p: &quot;Renovação: até 2 vezes, se ninguém reservou.&quot;
+def _sem_busca(p):
+    raise ConnectionError(&quot;index offline&quot;)
+def _sem_modelo(p, t):
+    raise ServerError(&quot;service overloaded&quot;)
+cenarios = [(&quot;normal&quot;, _ok, lambda p, t: &quot;Sim, até 2 vezes [B-02].&quot;), (&quot;modelo fora&quot;, _ok, _sem_modelo), (&quot;tudo fora&quot;, _sem_busca, _sem_modelo)]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import APIError, log
 
 CONTATO = &quot;Estamos com um problema. Balcão: ramal 20, das 9h às 19h.&quot;
@@ -91,7 +100,7 @@ for nome, b, g in cenarios:
     <p>A limits page that <strong>guides</strong>, a stepped fallback and a door that opens gradually, with a way back. Catch the vendor&#x27;s error, not your own.</p>
     <p><a href="../../?lang=en#/licao/m10-3">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../custo-por-conversa-resolvida-cascata-modelos/">Custo por conversa resolvida e cascata de modelos</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../custo-por-conversa-resolvida-cascata-modelos/">Custo por conversa resolvida e cascata de modelos</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

@@ -5,15 +5,16 @@
 import { t, tx, L, getLang } from './i18n.js';
 import { h, s, anunciar, limpar, rico, tabelaDados, icone } from './ui.js';
 import { som } from './audio.js';
+import { ligar, andar, etapas, defeitos, percurso } from './mapas.js';
 import { fmt, confusao, recortar, vaoDe, contaOrcamento, recallHibrida, ordemHibrida } from './logica.js';
 
 const f = (x, c = 0) => fmt(x, c, getLang());
 const pc = x => `${f(x * 100, 0)}%`;
 let serial = 0;
-const espera = ms => new Promise(r => setTimeout(r, document.documentElement.classList.contains('sem-movimento') ? 0 : ms));
-const areaRet = () => h('div', { class: 'retorno-area', 'aria-live': 'polite' });
-const aviso = (ret, ok, ...txt) => limpar(ret).append(txt.filter(Boolean).map(x => x instanceof Node ? x : rico(x, 'p', { class: ok ? 'ok' : null })));
-const conferirBtn = (rotulo, fn) => h('button', { class: 'btn primario foco-btn', type: 'button', onclick: fn }, rotulo || t('conferir'));
+export const espera = ms => new Promise(r => setTimeout(r, document.documentElement.classList.contains('sem-movimento') ? 0 : ms));
+export const areaRet = () => h('div', { class: 'retorno-area', 'aria-live': 'polite' });
+export const aviso = (ret, ok, ...txt) => limpar(ret).append(txt.filter(Boolean).map(x => x instanceof Node ? x : rico(x, 'p', { class: ok ? 'ok' : null })));
+export const conferirBtn = (rotulo, fn) => h('button', { class: 'btn primario foco-btn', type: 'button', onclick: fn }, rotulo || t('conferir'));
 // Controle deslizante com rótulo e valor à vista (o valor também vai para o leitor de tela pelo <output>)
 function deslizante(rotulo, { min, max, passo, inicial }, formato, aoMudar) {
   const id = `dz${++serial}`;
@@ -25,7 +26,7 @@ function deslizante(rotulo, { min, max, passo, inicial }, formato, aoMudar) {
   return { el: h('div', { class: 'deslizante' }, h('label', { for: id }, rotulo), inp, out), inp };
 }
 // Uma escolha entre poucas opções, em chaves lado a lado
-function chaves(rotulo, opcoes, inicial, aoMudar) {
+export function chaves(rotulo, opcoes, inicial, aoMudar) {
   const nome = `ch${++serial}`;
   return h('fieldset', { class: 'chaves' }, h('legend', {}, rotulo), h('div', { class: 'chaves-ops' }, opcoes.map((o, i) =>
     h('label', { class: 'chave' }, h('input', { type: 'radio', name: nome, value: i, checked: i === inicial, onchange: () => { som('mover'); aoMudar(i); } }), h('span', {}, o)))));
@@ -213,7 +214,8 @@ function orcamento(def, ctx) {
     const r = conta();
     if (okC(r) && okQ(r) && okS(r)) { feita = true; cs.forEach(x => { x.disabled = true; }); aviso(ret, true, L('As três metas cumpridas juntas.', 'All three targets met together.')); ctx.aoMeta(); return; }
     som('erro');
-    aviso(ret, false, !okQ(r) ? L('A economia comeu a qualidade. Um corte barato que derruba acertos sai caro no atendimento.', 'The savings ate the quality. A cheap cut that drops correct answers gets expensive in support.')
+    aviso(ret, false, !okQ(r) && !okC(r) ? L('Está caro e ainda acerta pouco. Comece pelo que se repete em toda chamada e troque uma escolha de cada vez, olhando as três barras.', 'It is expensive and still gets too little right. Start with what repeats on every call and change one choice at a time, watching all three bars.')
+      : !okQ(r) ? L('A economia comeu a qualidade. Um corte barato que derruba acertos sai caro no atendimento.', 'The savings ate the quality. A cheap cut that drops correct answers gets expensive in support.')
       : !okC(r) ? L('Qualidade boa, conta alta. Veja o que se repete em toda chamada: é ali que o corte não dói.', 'Good quality, high bill. Look at what repeats on every call: that is where cutting does not hurt.')
         : L('Custo e qualidade no lugar, mas a pessoa espera demais. Procure a escolha que soma segundos sem somar acertos.', 'Cost and quality in place, but people wait too long. Look for the choice that adds seconds without adding correct answers.'));
     ctx.aoErro?.(`orcamento:${esc.join('')}`);
@@ -322,10 +324,12 @@ function classificar(def, ctx) {
       const msg = vazias ? L(`${certas} de ${total} certas; faltam ${vazias} sem resposta.`, `${certas} of ${total} correct; ${vazias} still unanswered.`)
         : L(`${certas} de ${total} certas. As marcadas têm uma explicação embaixo.`, `${certas} of ${total} correct. The marked ones have an explanation underneath.`);
       limpar(ret).append(h('p', {}, msg));
+      // quem confere no fim da lista vê o primeiro item que pede atenção
+      (linhas.find(l => l.fs.classList.contains('errado')) || linhas.find(l => !l.fs.querySelector('input:checked'))).fs.scrollIntoView({ block: 'nearest' });
       ctx.aoErro?.(`classificar:${certas}/${total}`);
     }
   } }, t('conferir'));
-  return { el: h('div', { class: 'bancada-classificar banc-duas' }, h('div', {}, h('p', { class: 'cl-ajuda' }, L('Marque uma opção em cada ficha.', 'Mark one option on each card.')), ...linhas.map(l => l.fs)), ctx.ilustra?.()), conf: conferir, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-classificar banc-duas' }, h('div', {}, h('p', { class: 'cl-ajuda' }, L('Marque uma opção em cada item.', 'Mark one option for each item.')), ...linhas.map(l => l.fs)), ctx.ilustra?.()), conf: conferir, ret, pronta: () => feita };
 }
 
 // Ordenar: pôr os passos na sequência certa, com os botões ↑ ↓ ou arrastando. def.cartoes vem na ordem CERTA.
@@ -406,5 +410,5 @@ function ordenar(def, ctx) {
     h('div', { class: 'banc-duas' }, lista, ctx.ilustra?.())), conf: conferir, ret, pronta: () => feita };
 }
 
-const TIPOS = { tabela, rastro, contexto, recorte, aprovar, orcamento, hibrida, limiar, classificar, ordenar };
+const TIPOS = { tabela, rastro, contexto, recorte, aprovar, orcamento, hibrida, limiar, classificar, ordenar, ligar, andar, etapas, defeitos, percurso };
 export const criarBancada = (def, ctx) => TIPOS[def.tipo](def, ctx);

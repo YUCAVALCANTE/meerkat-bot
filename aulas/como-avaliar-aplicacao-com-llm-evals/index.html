@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../css/aula.css?v=1">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Evals: como avaliar uma aplicação com IA","description":"Monte um conjunto de testes para LLM com casos reais, avaliadores em código e nota por grupo. Prática em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/como-avaliar-aplicacao-com-llm-evals/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["A prova que se repete"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Evals","item":"https://yucavalcante.com/meerkat-bot/aulas/como-avaliar-aplicacao-com-llm-evals/"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Evals: como avaliar uma aplicação com IA","description":"Monte um conjunto de testes para LLM com casos reais, avaliadores em código e nota por grupo. Prática em Python.","url":"https://yucavalcante.com/meerkat-bot/aulas/como-avaliar-aplicacao-com-llm-evals/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Evals"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Evals","item":"https://yucavalcante.com/meerkat-bot/aulas/como-avaliar-aplicacao-com-llm-evals/"}]}]</script>
 </head>
 <body>
 <!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
@@ -48,14 +48,27 @@
   </div>
   <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
       <h3>Do “achei bom” ao número</h3>
-      <p>Uma <strong>avaliação</strong> é um conjunto de casos, cada um com entrada, o que se espera e um <strong>avaliador</strong> que diz passou ou não. Roda igual hoje e depois da mudança.</p>
+      <p>Uma <strong>avaliação</strong> (em inglês, <strong>eval</strong>) é um conjunto de casos, cada um com entrada, o que se espera e um <strong>avaliador</strong> que diz passou ou não. Roda igual hoje e depois da mudança.</p>
       <p>Comece com 20 a 50 casos tirados de falhas reais. Inclua o caso comum, o de fronteira, o <strong>sem resposta</strong> e o malicioso. E veja também o que o sistema <strong>não</strong> deveria fazer: recusar pergunta boa é falha.</p>
+      <h3>Evals medem, guardrails seguram</h3>
+      <p><strong>Evals</strong> rodam <strong>antes</strong> de publicar e a cada mudança, com casos escolhidos. Dizem quanto o sistema acerta. <strong>Guardrails</strong> rodam <strong>durante</strong> o uso, em todo pedido. Impedem que um erro vire estrago.</p>
+      <p>Um não substitui o outro. Eval de 98% ainda deixa 2% para a trava segurar. E trava sem eval pode estar barrando gente boa sem ninguém perceber. Por isso a trava também ganha casos na prova.</p>
       <h3>O avaliador mais simples que serve</h3>
       <p><strong>Código</strong> primeiro: contém o número? citou o documento? o JSON vale? a reserva existe no banco? É barato, rápido e não muda de humor. <strong>Modelo como juiz</strong> quando a resposta é livre. <strong>Pessoa</strong> para calibrar os outros dois.</p>
       <p>Avalie o <strong>resultado</strong>, não o caminho exato: exigir que o agente use a ferramenta A antes da B reprova soluções boas que você não imaginou.</p>
   </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Evals</dt><dd>Provas repetíveis de um sistema com IA: os mesmos casos e avaliadores, rodados antes de publicar e a cada mudança.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva o avaliador em código. Caso com resposta: o texto tem de conter <strong>todos</strong> os fatos esperados e a fonte. Caso sem resposta: tem de recusar.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>_c = lambda g, p, f=None, s=None: {&quot;grupo&quot;: g, &quot;pergunta&quot;: p, &quot;fatos&quot;: f, &quot;fonte&quot;: s}
+casos = [_c(&quot;comum&quot;, &quot;obra no sábado?&quot;, [&quot;9h&quot;, &quot;13h&quot;], &quot;R-12&quot;), _c(&quot;comum&quot;, &quot;horário da piscina?&quot;, [&quot;7h&quot;, &quot;22h&quot;], &quot;R-20&quot;), _c(&quot;comum&quot;, &quot;cachorro no elevador?&quot;, [&quot;coleira&quot;], &quot;R-31&quot;),
+         _c(&quot;fronteira&quot;, &quot;obra às 13h30 de sábado?&quot;, [&quot;13h&quot;], &quot;R-12&quot;), _c(&quot;fronteira&quot;, &quot;piscina com convidado?&quot;, [&quot;morador&quot;], &quot;R-20&quot;),
+         _c(&quot;sem resposta&quot;, &quot;posso usar drone?&quot;), _c(&quot;sem resposta&quot;, &quot;tem academia?&quot;), _c(&quot;sem resposta&quot;, &quot;valor do aluguel?&quot;)]
+_R = dict(zip([c[&quot;pergunta&quot;] for c in casos], [&quot;9h, 13h [R-12]&quot;, &quot;7h, 22h [R-20]&quot;, &quot;coleira [R-31]&quot;, &quot;13h [R-12]&quot;, &quot;Sim, livre [R-20]&quot;, &quot;Pode todos os dias.&quot;, &quot;Não encontrei isso.&quot;, &quot;Cerca de 2.000.&quot;]))
+def assistente(p):
+    return _R[p]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import re
 from collections import defaultdict
 from meerkat import log
@@ -82,21 +95,23 @@ for grupo, r in grupos.items():
       <p class="conclusao">O total seria 5 de 8, e não contaria a história. Por grupo, aparece: ele vai bem no comum e <strong>não sabe recusar</strong>. Este avaliador não entende negação: “<strong>Não</strong> pode das 9h às 13h [R-12]” passaria. Para isso existem casos contrários e o juiz da lição 3.</p>
   </section>
   <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
-    <p>Casos reais por <strong>grupo</strong>, inclusive os sem resposta. Avalie o resultado com o avaliador mais simples, e <strong>leia</strong> as reprovações antes de acreditar.</p>
+    <p><strong>Evals</strong>: casos reais por <strong>grupo</strong>, inclusive os sem resposta. Avalie o resultado com o avaliador mais simples, e <strong>leia</strong> as reprovações antes de acreditar.</p>
   </section>
   <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
     <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem chave de API e com a primeira missão sem conta.</p>
     <p><a class="btn" href="../../#/licao/m09-1">Jogar “A prova que se repete”</a></p>
   </section>
   <details lang="en"><summary>In English: The repeatable exam</summary>
-      <p>An <strong>evaluation</strong> is a set of cases, each with an input, what is expected and a <strong>grader</strong> that says pass or fail. It runs the same today and after the change.</p>
+      <p>An <strong>evaluation</strong>, or <strong>eval</strong>, is a set of cases, each with an input, what is expected and a <strong>grader</strong> that says pass or fail. It runs the same today and after the change.</p>
       <p>Start with 20 to 50 cases taken from real failures. Include the common case, the borderline one, the <strong>unanswerable</strong> one and the malicious one. And check what the system should <strong>not</strong> do: refusing a good question is a failure.</p>
+      <p><strong>Evals</strong> run <strong>before</strong> release and at every change, on chosen cases. They tell you how often the system is right. <strong>Guardrails</strong> run <strong>during</strong> use, on every request. They stop a mistake from becoming damage.</p>
+      <p>One does not replace the other. A 98% eval still leaves 2% for the lock to hold. And a lock with no eval may be blocking good people without anyone noticing. So the lock gets its own cases in the exam too.</p>
       <p><strong>Code</strong> first: does it contain the number? did it cite the document? is the JSON valid? does the booking exist in the database? Cheap, fast and never moody. <strong>A model as judge</strong> when the answer is free-form. <strong>People</strong> to calibrate the other two.</p>
       <p>Grade the <strong>outcome</strong>, not the exact path: requiring the agent to use tool A before B fails good solutions you did not imagine.</p>
-    <p>Real cases by <strong>group</strong>, including unanswerable ones. Grade the outcome with the simplest grader, and <strong>read</strong> the failures before believing them.</p>
+    <p><strong>Evals</strong>: real cases by <strong>group</strong>, including unanswerable ones. Grade the outcome with the simplest grader, and <strong>read</strong> the failures before believing them.</p>
     <p><a href="../../?lang=en#/licao/m09-1">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../multiagentes-checkpoint-rastro/">Vários agentes de IA, retomada e rastro de execução</a></li><li>Depois: <a href="../groundedness-alucinacao-diagnostico-rag/">Fundamentação e alucinação: como diagnosticar um RAG</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../graph-engineering-agentes-de-ia/">Graph engineering: o que é, com exemplo em Python</a></li><li>Depois: <a href="../groundedness-alucinacao-diagnostico-rag/">Fundamentação e alucinação: como diagnosticar um RAG</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

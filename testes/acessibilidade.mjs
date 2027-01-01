@@ -111,7 +111,7 @@ for (const [modo, opts] of TELAS) {
   await auditar(p, 'lição: número com pistas abertas');
   await p.getByRole('button', { name: 'Revisar conceito' }).click(); await auditar(p, 'lição: janela "Revisar conceito"'); await p.keyboard.press('Escape');
 
-  for (const tipo of ['classificar', 'ordenar', 'rastro', 'contexto', 'recorte', 'aprovar', 'orcamento', 'hibrida', 'limiar']) {
+  for (const tipo of ['classificar', 'ordenar', 'rastro', 'contexto', 'recorte', 'aprovar', 'orcamento', 'hibrida', 'limiar', 'ligar', 'andar', 'etapas', 'defeitos', 'percurso']) {
     const a = achar(tipo);
     await abrir(`#/licao/${a.id}`, estado(a));
     if (a.ex.previsao) {

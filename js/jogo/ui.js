@@ -99,13 +99,13 @@ export function retorno(tipo, titulo, ...texto) {
 }
 
 // Tabela simples de dados Valor null aparece como "sem registro".
-export function tabelaDados({ colunas, linhas, legenda }) {
+export function tabelaDados({ colunas, linhas, legenda, empilha }) {
   return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(legenda) || L('Tabela de dados', 'Data table') },
-    h('table', { class: 'tab-dados' },
+    h('table', { class: `tab-dados${empilha ? ' tab-empilha' : ''}` },
       legenda ? h('caption', {}, tx(legenda)) : null,
       h('thead', {}, h('tr', {}, colunas.map(c => h('th', { scope: 'col' }, tx(c))))),
-      h('tbody', {}, linhas.map(l => h('tr', {}, l.map(v => v == null
+      h('tbody', {}, linhas.map(l => h('tr', {}, l.map((v, i) => v == null
         ? h('td', { class: 'nulo' }, h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'visualmente-oculto' }, L('sem registro', 'no record')))
-        : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? String(v).replace('.', L(',', '.')) : tx(v))))))));
+        : h('td', { class: typeof v === 'number' ? 'num' : null, 'data-col': empilha && i ? tx(colunas[i]) : null }, typeof v === 'number' ? String(v).replace('.', L(',', '.')) : tx(v))))))));
 }
 export { L };

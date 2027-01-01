@@ -7,7 +7,7 @@ import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
 import { calcularConquistas, seloSVG } from './conquistas.js';
 
-export const cursoCompleto = C => C.ordem.every(id => E.estado().licoes[id]?.concluida);
+export const cursoCompleto = C => C.base.every(id => E.estado().licoes[id]?.concluida);
 const dataLonga = ms => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
 
 const MOTIVOS = {
@@ -19,8 +19,8 @@ const MOTIVOS = {
 
 export function telaCertificado(C, raiz) {
   const st = E.estado();
-  const total = C.ordem.length;
-  const feitas = C.ordem.filter(id => st.licoes[id]?.concluida).length;
+  const total = C.base.length;
+  const feitas = C.base.filter(id => st.licoes[id]?.concluida).length;
   const voltar = h('a', { class: 'voltar', href: '#/' }, '← ', t('voltarMapa'));
   const titulo = L('Certificado', 'Certificate');
 
@@ -40,7 +40,7 @@ export function telaCertificado(C, raiz) {
     return;
   }
 
-  const quando = Math.max(...C.ordem.map(id => st.licoes[id].concluidaEm || Date.now()));
+  const quando = Math.max(...C.base.map(id => st.licoes[id].concluidaEm || Date.now()));
   const nomeTxt = h('span', { class: 'cert-nome' });
   const nomeAtual = () => (st.ajustes.nome?.trim() || nomeUsuario() || '').slice(0, 80);
   const pintarNome = () => { nomeTxt.textContent = st.certificado?.nome || nomeAtual() || L('(seu nome)', '(your name)'); };

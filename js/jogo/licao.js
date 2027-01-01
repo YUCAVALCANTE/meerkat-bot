@@ -82,7 +82,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   // quem fala aparece grande na frente do cartaz do mundo
   let quemLado = null;
   // cada tipo de bancada tem o seu ajudante: a mentora nas decisões, o aprendiz na arrumação
-  const quemFala = (x, tipo) => x.quem || ({ aprovar: 'ocre', limiar: 'ocre', orcamento: 'ocre', ordenar: 'tico', classificar: 'tico', contexto: 'tico' })[tipo] || def.quem || 'meerkat';
+  const quemFala = (x, tipo) => x.quem || ({ aprovar: 'ocre', limiar: 'ocre', orcamento: 'ocre', ordenar: 'tico', classificar: 'tico', contexto: 'tico', ligar: 'tico', etapas: 'ocre', defeitos: 'ocre' })[tipo] || def.quem || 'meerkat';
   function porLado(quem) {
     if (quemLado === quem && lado.querySelector('.foco-cena')) return;
     quemLado = quem;
@@ -94,12 +94,22 @@ export function abrirLicao(def, raiz, opts = {}) {
   document.body.classList.add('em-foco');
   oiDaTela(tela, () => [...lado.querySelectorAll('.lado-bicho .vivo'), ...palco.querySelectorAll('.fala-bicho')], b => reagir(b, 'feliz'));
 
-  let acaoPrincipal = () => {};
+  let acaoPrincipal = () => {}, mudou = performance.now(); // quando o botão principal mudou de função pela última vez
   principal.addEventListener('click', () => acaoPrincipal());
   const teclas = e => {
     if (e.key === 'Enter' && !e.shiftKey && document.activeElement?.tagName === 'INPUT' && document.activeElement.type === 'text') { e.preventDefault(); if (!principal.disabled) acaoPrincipal(); }
   };
   tela.addEventListener('keydown', teclas);
+  // clique duplo: muitas vezes o botão seguinte nasce no lugar do que acabou de ser apertado. Uma sequência de cliques
+  // que começou antes de a tela mudar não vale para o botão novo; só um clique novo, depois de uma pausa, vale
+  let sequencia = -1, ultimoClique = 0;
+  tela.addEventListener('click', e => {
+    if (!e.target.closest('.btn')) return;
+    if (e.detail <= 1) sequencia = e.timeStamp;
+    const noMapa = tela.classList.contains('com-bancada') && !e.target.closest('.passo-a-passo') && e.timeStamp - ultimoClique < 400;
+    if (e.detail > 1 && (mudou > sequencia || noMapa)) { e.stopPropagation(); e.preventDefault(); return; }
+    ultimoClique = e.timeStamp;
+  }, true);
 
   // os três ajudantes já ficam prontos: ninguém aparece atrasado no meio da lição
   ['meerkat', 'tico', 'ocre'].forEach(b => ['corpo', 'cabeca'].forEach(p => { const i = new Image(); i.src = `img/bichos/${b}-${p}.webp`; i.decode?.().catch(() => {}); }));
@@ -128,7 +138,7 @@ export function abrirLicao(def, raiz, opts = {}) {
     contador.textContent = fim ? '' : pos >= novos ? L('Mais uma chance', 'One more chance') : L(`Passo ${pos + 1}/${novos}`, `Step ${pos + 1}/${novos}`);
   }
   function botao(texto, fn, { desligado = false } = {}) {
-    principal.hidden = false; principal.textContent = texto; principal.disabled = desligado; acaoPrincipal = fn;
+    principal.hidden = false; principal.textContent = texto; principal.disabled = desligado; acaoPrincipal = fn; mudou = performance.now();
   }
   function limparRetorno() { rodape.classList.remove('ok', 'nao'); tela.classList.remove('respondida'); limpar(retornoEl); }
   function mostrarRetorno(ok, titulo, ...linhas) {
@@ -136,6 +146,9 @@ export function abrirLicao(def, raiz, opts = {}) {
     const rosto = bicho(quemLado || 'meerkat', 'ret-bicho'); posar(rosto, ok ? 'feliz' : 'erro');
     limpar(retornoEl).append(rosto, h('div', { class: 'ret-icone', 'aria-hidden': 'true' }, icone(ok ? 'certo' : 'errado')),
       h('div', { class: 'ret-txt', tabindex: '0', role: 'group', 'aria-label': L('Resultado', 'Result') }, h('p', { class: 'ret-titulo' }, titulo), ...linhas.filter(Boolean).map(x => x instanceof Node ? x : rico(x))));
+    // texto maior que a faixa: a beira de baixo some aos poucos, para mostrar que ainda há o que ler
+    const txt = retornoEl.querySelector('.ret-txt'), ver = () => txt.classList.toggle('tem-mais', txt.scrollHeight - txt.scrollTop - txt.clientHeight > 6);
+    txt.addEventListener('scroll', ver, { passive: true }); requestAnimationFrame(ver);
   }
   function avancar() {
     pos++;
@@ -172,6 +185,7 @@ export function abrirLicao(def, raiz, opts = {}) {
       const ult = nPista === pistas.length - 1;
       pistasEl.append(h('div', { class: `pista ${ult ? 'pista-exemplo' : ''}` }, h('p', { class: 'pista-rot' }, ult ? L('Exemplo resolvido', 'Worked example') : L(`Pista ${nPista + 1}`, `Hint ${nPista + 1}`)), rico(pistas[nPista])));
       nPista++; pistasUsadas++; som('clique');
+      pistasEl.lastChild.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' });
       btnPista.textContent = L(`Ver pista (${nPista}/${pistas.length})`, `Show hint (${nPista}/${pistas.length})`);
       btnPista.disabled = nPista >= pistas.length;
       ev('resposta', { licao: def.id, exercicio: ex.id, detalhe: `pista${nPista}` });
@@ -188,7 +202,7 @@ export function abrirLicao(def, raiz, opts = {}) {
     // detalhe = em que ponto a pessoa errou (ex.: "ordenar:3/5"); vai junto da resposta errada,
     // nunca como tipo 'erro', que é reservado a falhas do jogo e soa o alarme da checagem diária
     const registrar = (ok, detalhe) => {
-      perguntas += passo.repetida ? 0 : 1;
+      if (!passo.repetida && !passo.contada) { perguntas++; passo.contada = true; }
       if (!passo.repetida && ok && !errouAqui) acertosDePrimeira++;
       ev('resposta', { licao: def.id, exercicio: ex.id, acertou: ok, detalhe: ok ? undefined : detalhe || 'resposta' });
       opts.revisao?.aoResponder?.(ex, ok && !errouAqui && !passo.repetida);
@@ -209,6 +223,9 @@ export function abrirLicao(def, raiz, opts = {}) {
       tela.classList.add('respondida');
       const alvo = corpo.querySelector('.opcoes, .campo');
       if (alvo && matchMedia('(max-width: 900px)').matches) scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().bottom + scrollY - (innerHeight - rodape.offsetHeight) + 14) });
+      // e o fim da saída do código, que é do que o retorno fala, não fica atrás da faixa
+      const saida = tela.querySelector('.saida pre');
+      if (!alvo && saida && matchMedia('(max-width: 900px)').matches) requestAnimationFrame(() => { const falta = saida.getBoundingClientRect().bottom - (innerHeight - rodape.offsetHeight) + 14; if (falta > 0) scrollTo({ top: scrollY + falta }); });
     };
     const errou = (fb, detalhe) => {
       erros++;

@@ -37,7 +37,20 @@ export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
   const inserir = txt => {
     const i = area.value.indexOf('___');
     const [a, b] = i >= 0 ? [i, i + 3] : [area.selectionStart, area.selectionEnd];
-    area.setRangeText(txt, a, b, 'end'); som('clique'); pintar();
+    // uma peça ao lado da outra não pode grudar: textoand, notachou
+    const antes = area.value.slice(0, a), depois = area.value.slice(b), palavra = /^(and|or|not|in|is|if|else)\b/;
+    const aspas = (antes.split('\n').pop().match(/"/g) || []).length % 2; // dentro de aspas, a peça entra como está
+    const e1 = aspas ? '' : /[\w\])"']$/.test(antes) && (/^\w/.test(txt) || (/\b(and|or|not|in|is|if|else)$/.test(antes) && /^["'([]/.test(txt))) ? ' ' : '';
+    const e2 = !aspas && (/\w$/.test(txt) && /^\w/.test(depois) || (/[\w\])"']$/.test(txt) && palavra.test(depois))) ? ' ' : '';
+    area.setRangeText(e1 + txt + e2, a, b, 'end'); som('clique'); pintar(); mostrarTrecho(a, a + txt.length);
+  };
+  // no celular a folha rola para o lado: a peça que acabou de entrar tem de ficar à vista
+  const mostrarTrecho = (a, b) => {
+    const folha = cores.closest('.ed-folha'), antes = area.value.slice(0, a).split('\n'), linha = cores.children[antes.length - 1];
+    if (!folha || !linha || folha.scrollWidth <= folha.clientWidth) return;
+    const r = document.createRange(); r.selectNodeContents(linha);
+    const letra = r.getBoundingClientRect().width / linha.textContent.length, x = linha.offsetLeft + antes.at(-1).length * letra, larg = (b - a) * letra;
+    folha.scrollLeft = Math.max(0, Math.min(x - 48, x + larg + 24 - folha.clientWidth > x - 48 ? x - 48 : x + larg + 24 - folha.clientWidth));
   };
   area.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) { // mantém o recuo da linha de cima

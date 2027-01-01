@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Graph engineering: o que é, com exemplo em Python · Meerkat.bot</title>
+<meta name="description" content="Desenhe as etapas de um agente de IA com nós, setas e estado: desvio, paralelo, limite de voltas, aprovação humana e retomada, em Python puro.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/graph-engineering-agentes-de-ia/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/graph-engineering-agentes-de-ia/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Graph engineering: o que é, com exemplo em Python · Meerkat.bot">
+<meta property="og:description" content="Desenhe as etapas de um agente de IA com nós, setas e estado: desvio, paralelo, limite de voltas, aprovação humana e retomada, em Python puro.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/graph-engineering-agentes-de-ia/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Graph engineering: o que é, com exemplo em Python","description":"Desenhe as etapas de um agente de IA com nós, setas e estado: desvio, paralelo, limite de voltas, aprovação humana e retomada, em Python puro.","url":"https://yucavalcante.com/meerkat-bot/aulas/graph-engineering-agentes-de-ia/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["Graph engineering"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"Graph engineering","item":"https://yucavalcante.com/meerkat-bot/aulas/graph-engineering-agentes-de-ia/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m08-6">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 08 · Quem pode dar o próximo passo</p>
+      <h1>Graph engineering: o que é, com exemplo em Python</h1>
+      <p class="lead">Desenhe as etapas de um agente de IA com nós, setas e estado: desvio, paralelo, limite de voltas, aprovação humana e retomada, em Python puro.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m08-6.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>O caminho vira desenho</h3>
+      <p>Fluxo, freio, aprovação, diário: você já tem todas as peças deste mundo. Falta <strong>desenhar</strong> como elas se encaixam, antes de escrever o código. Cada etapa é um <strong>nó</strong>. Cada passagem é uma <strong>seta</strong>. Os dados que andam juntos são o <strong>estado</strong>.</p>
+      <p>Em 2026 isso ganhou o nome de <strong>graph engineering</strong>. O nome é novo; a ideia, não: fluxograma e máquina de estados têm décadas. Bibliotecas como o LangGraph já trazem nós, setas e estado prontos. Aqui você faz em Python puro, para ver o que há dentro.</p>
+      <h3>Três tipos de seta</h3>
+      <p>A seta também decide quem espera quem. E ela pode voltar: reprovou, refaz. Toda volta precisa de <strong>limite</strong>, senão o mapa vira um carrossel cobrado por token.</p>
+      <p>Cada nó tem <strong>uma</strong> responsabilidade. Quem precisa entender ou escrever texto é o modelo. Conta, consulta e reserva são funções comuns: mais baratas e sempre iguais.</p>
+      <div class="rolagem" tabindex="0" role="region" aria-label="Tabela"><table><thead><tr><th scope="col">seta</th><th scope="col">quando</th><th scope="col">na viagem da Lia</th></tr></thead><tbody><tr><td>direta</td><td>sempre vai</td><td>montou, confere</td></tr><tr><td>condicional</td><td>depende do estado</td><td>coube no teto? senão, refaz</td></tr><tr><td>paralela</td><td>partes independentes, que depois se juntam</td><td>hospedagem e transporte</td></tr></tbody></table></div>
+      <h3>Dois mapas, dois trabalhos</h3>
+      <p>Não confunda com o GraphRAG do mundo 06. Aquele mapa organiza o <strong>conhecimento</strong> que o agente consulta: pessoas, lugares, obras. Este organiza o <strong>trabalho</strong> do agente: o que fazer, em que ordem, e quando parar.</p>
+      <p>E não desenhe por desenhar. Três passos em fila são três linhas de código. Um laço só, com freio, é o laço que você já escreveu. O mapa se paga quando há <strong>desvio, volta, espera por gente ou partes em paralelo</strong>.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Graph engineering</dt><dd>Desenhar o trabalho de um agente como um mapa: nós com uma tarefa só, setas que dizem para onde ir e um estado que todos leem e escrevem.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>O mesmo mapa, em Python puro: um dicionário com as setas e um laço que anda por ele. Complete a seta <strong>condicional</strong>, o <strong>limite</strong> de visitas e o passo seguinte.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>import json
+RODOU = []  # o que rodou, na ordem
+
+def pesquisa(e):
+    e[&quot;hostel&quot;] = [460, 180]
+def roteiro(e):  # na primeira vez pega o mais bonito; depois, o mais barato
+    e[&quot;escolhido&quot;] = e[&quot;hostel&quot;][min(e[&quot;visitas&quot;].get(&quot;roteiro&quot;, 0), 1)]
+def conferir(e):
+    e[&quot;total&quot;] = e[&quot;escolhido&quot;] + 120
+def aprovar(e):
+    e[&quot;sim&quot;] = e[&quot;lia&quot;]
+def reserva(e):
+    e[&quot;feita&quot;] = True
+
+def _anota(nome, f):
+    def g(e):
+        RODOU.append(nome)
+        f(e)
+    return g
+etapas = {n: _anota(n, f) for n, f in {&quot;pesquisa&quot;: pesquisa, &quot;roteiro&quot;: roteiro, &quot;conferir&quot;: conferir, &quot;aprovar&quot;: aprovar, &quot;reserva&quot;: reserva}.items()}
+
+def novo(teto, lia=True):
+    RODOU.clear()
+    return {&quot;teto&quot;: teto, &quot;lia&quot;: lia, &quot;visitas&quot;: {}}
+def _cai(nome):
+    def g(e):
+        raise ConnectionError(&quot;caiu&quot;)
+    return {**etapas, nome: g}
+
+def derruba_e_retoma():
+    salvos = []
+    try:
+        rodar(_cai(&quot;aprovar&quot;), novo(500), salvos.append)
+        print(&quot;não chegou ao sim:&quot;, RODOU)
+        return
+    except ConnectionError:
+        print(&quot;caiu em:&quot;, json.loads(salvos[-1])[&quot;onde&quot;], &quot;·&quot;, &quot;já tinha rodado:&quot;, len(RODOU))
+    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)
+    print(&quot;retomou:&quot;, r, RODOU[-2:], &quot;· pesquisas:&quot;, RODOU.count(&quot;pesquisa&quot;))
+def _retomada():
+    salvos = []
+    try:
+        rodar(_cai(&quot;aprovar&quot;), novo(500), salvos.append)
+    except ConnectionError:
+        pass
+    antes = list(RODOU)
+    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)
+    return r == &quot;fim&quot; and antes == RODOU[:len(antes)] and RODOU.count(&quot;pesquisa&quot;) == 1 and RODOU[-2:] == [&quot;aprovar&quot;, &quot;reserva&quot;]</code></pre>
+      <p>A solução:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>mapa = {
+    &quot;pesquisa&quot;: &quot;roteiro&quot;,
+    &quot;roteiro&quot;: &quot;conferir&quot;,
+    &quot;conferir&quot;: lambda e: &quot;aprovar&quot; if e[&quot;total&quot;] &lt;= e[&quot;teto&quot;] else &quot;roteiro&quot;,
+    &quot;aprovar&quot;: lambda e: &quot;reserva&quot; if e[&quot;sim&quot;] else &quot;fim&quot;,
+    &quot;reserva&quot;: &quot;fim&quot;,
+}
+
+def rodar(etapas, estado, salvar, limite=3):
+    onde = estado.get(&quot;onde&quot;, &quot;pesquisa&quot;)  # retoma de onde parou
+    while onde != &quot;fim&quot;:
+        visitas = estado[&quot;visitas&quot;]
+        if visitas.get(onde, 0) &gt;= limite:
+            return &quot;limite&quot;
+        etapas[onde](estado)
+        visitas[onde] = visitas.get(onde, 0) + 1
+        saida = mapa[onde]
+        onde = saida(estado) if callable(saida) else saida
+        estado[&quot;onde&quot;] = onde
+        salvar(json.dumps(estado))
+    return &quot;fim&quot;
+
+diario = []
+print(rodar(etapas, novo(500), diario.append), RODOU)
+print(rodar(etapas, novo(200), diario.append), RODOU)
+derruba_e_retoma()  # cai antes do sim e continua do diário</code></pre>
+      <p class="conclusao">Veja na saída: o processo caiu antes do sim e retomou. A pesquisa não rodou de novo, porque o diário guarda o estado <strong>e o lugar</strong>. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>Nó com <strong>uma</strong> tarefa, seta com destino escrito, estado salvo a cada passo. Revise no papel: todo caminho <strong>termina</strong>, toda volta tem <strong>limite</strong>, nada sensível sem <strong>sim</strong>.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem chave de API e com a primeira missão sem conta.</p>
+    <p><a class="btn" href="../../#/licao/m08-6">Jogar “O mapa das etapas”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The map of steps</summary>
+      <p>Workflow, brakes, approval, log: you already have every part from this world. What is left is to <strong>draw</strong> how they fit together, before writing the code. Each step is a <strong>node</strong>. Each passage is an <strong>arrow</strong>. The data travelling along is the <strong>state</strong>.</p>
+      <p>In 2026 this got the name <strong>graph engineering</strong>. The name is new; the idea is not: flowcharts and state machines are decades old. Libraries such as LangGraph come with nodes, arrows and state ready-made. Here you do it in plain Python, to see what is inside.</p>
+      <p>An arrow also decides who waits for whom. And it can go back: rejected, redo. Every way back needs a <strong>limit</strong>, or the map becomes a merry-go-round charged by the token.</p>
+      <p>Each node has <strong>one</strong> responsibility. Whatever has to understand or write text is the model. Sums, lookups and bookings are ordinary functions: cheaper and always the same.</p>
+      <p>Do not mix it up with GraphRAG from world 06. That map organises the <strong>knowledge</strong> the agent looks up: people, places, works. This one organises the agent&#x27;s <strong>work</strong>: what to do, in what order, and when to stop.</p>
+      <p>And do not draw for the sake of it. Three steps in a row are three lines of code. A single loop with brakes is the loop you already wrote. The map pays off when there are <strong>branches, ways back, waits for people or parallel parts</strong>.</p>
+    <p>A node with <strong>one</strong> job, an arrow with a written destination, state saved at every step. Review on paper: every path <strong>ends</strong>, every way back has a <strong>limit</strong>, nothing sensitive without a <strong>yes</strong>.</p>
+    <p><a href="../../?lang=en#/licao/m08-6">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../multiagentes-checkpoint-rastro/">Vários agentes de IA, retomada e rastro de execução</a></li><li>Depois: <a href="../como-avaliar-aplicacao-com-llm-evals/">Evals: como avaliar uma aplicação com IA</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

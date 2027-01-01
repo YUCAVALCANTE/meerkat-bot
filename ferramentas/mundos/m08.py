@@ -1,9 +1,10 @@
 """Mundo 08 · Agents: fluxo ou agente, laço com limites, planejamento e erro composto, aprovação amarrada, vários agentes e retomada."""
-from base import P, b_aprovar, b_classificar, b_ordenar, b_rastro, banca, codigo, escolha, glossario, ideia, licao, numero, ops
+from base import P, b_aprovar, b_classificar, b_defeitos, b_etapas, b_ordenar, b_percurso, b_rastro, banca, codigo, escolha, glossario, ideia, licao, nos_, numero, ops, seta
 
 glossario({"FERRAMENTAS": "TOOLS", "max_passos": "max_steps", "aprovadas": "approved", "pendente": "pending", "assinar": "sign", "pesquisar": "search_web", "compras": "purchases", "fim": "finish", "mais": "extra", "modelo": "model", "qual": "which", "caro": "pricey", "troca": "switched", "teimoso": "stubborn", "curioso": "curious", "bom": "good", "contagem": "count", "com_queda": "crashing", "registro_txt": "log_file", "avisar": "notify", "comparar": "compare", "reservar": "hold_item", "fazer": "do_task", "executar_plano": "run_plan", "onibus": "bus", "clima": "weather", "passeios": "tours", "mala": "packing", "mostrada": "shown", "minutos": "minutes", "rota": "route", "classe": "label", "atender": "attend", "buscar_na_web": "search_web", "agente": "agent", "agentes": "agents", "rodar": "run", "gasto": "spent", "teto": "ceiling", "vistos": "seen", "assinatura": "fingerprint", "parou": "stopped", "executar": "run_tool", "acao": "action", "acoes": "actions",
            "aprovar": "approve", "aprovacoes": "approvals", "comprar": "buy", "resumo_da_acao": "action_digest", "valido": "valid", "validade": "expires", "agora": "now", "feitos": "done", "estado": "state", "salvar": "save", "salvo": "saved",
-           "tarefa": "task", "tarefas": "tasks", "plano": "plan", "depende": "needs", "pronto": "ready", "prontas": "ready_tasks", "rastro": "trace", "roteiro": "itinerary", "orcamento": "budget", "itens": "items", "voltas": "rounds", "repetida": "repeated", "classificar": "classify", "fluxo": "workflow", "rotas": "routes", "conferente": "checker"})
+           "tarefa": "task", "tarefas": "tasks", "plano": "plan", "depende": "needs", "pronto": "ready", "prontas": "ready_tasks", "rastro": "trace", "roteiro": "itinerary", "orcamento": "budget", "itens": "items", "voltas": "rounds", "repetida": "repeated", "classificar": "classify", "fluxo": "workflow", "rotas": "routes", "conferente": "checker",
+           "mapa": "graph", "etapas": "nodes", "onde": "where", "visitas": "visits", "pesquisa": "research", "reserva": "booking", "RODOU": "RAN", "novo": "fresh", "diario": "log_lines", "escolhido": "chosen", "feita": "booked", "sim": "yes", "salvos": "saves", "derruba_e_retoma": "crash_and_resume"})
 
 MUNDO = {"numero": "08", "nome": "Agents", "lugar": "m08", "ato": 3,
          "titulo": P("Quem pode dar o próximo passo", "Who may take the next step"),
@@ -11,6 +12,125 @@ MUNDO = {"numero": "08", "nome": "Agents", "lugar": "m08", "ato": 3,
                        "An agent chooses the next step on its own. It is powerful, costly and hard to predict. We start by asking whether you need one and, if so, where it has to stop."),
          "competencia": P("Decidir entre fluxo e agente, limitar passos e gasto, amarrar aprovações humanas à ação exata e retomar um trabalho interrompido",
                           "Decide between workflow and agent, cap steps and spending, tie human approvals to the exact action and resume interrupted work")}
+
+# ---------- o mapa das etapas (graph engineering) ----------
+DADOS8 = {"pedido": ("o pedido", "the request"), "hosp": ("a hospedagem", "the lodging"), "transp": ("o transporte", "the transport"), "roteiro": ("o roteiro", "the itinerary"), "total": ("o total", "the total"), "sim": ("o sim", "the yes"), "reserva": ("a reserva", "the booking")}
+NOS8 = nos_([
+    ("pedido", ("Ler o pedido", "Read the request"), "modelo", 200, 40, {"escreve": ["pedido"]}),
+    ("hosp", ("Pesquisar hospedagem", "Search lodging"), "codigo", 95, 145, {"le": ["pedido"], "escreve": ["hosp"]}),
+    ("transp", ("Pesquisar transporte", "Search transport"), "codigo", 305, 145, {"le": ["pedido"], "escreve": ["transp"]}),
+    ("montar", ("Montar o roteiro", "Build the itinerary"), "modelo", 200, 255, {"le": ["hosp", "transp"], "escreve": ["roteiro"]}),
+    ("conferir", ("Conferir o total", "Check the total"), "codigo", 200, 360, {"le": ["roteiro"], "escreve": ["total"]}),
+    ("aprovar", ("Pedir o sim", "Ask for the yes"), "pessoa", 200, 465, {"le": ["roteiro", "total"], "escreve": ["sim"]}),
+    ("reservar", ("Reservar", "Book"), "codigo", 200, 570, {"le": ["roteiro", "sim"], "escreve": ["reserva"], "sensivel": True}),
+    ("fim", ("Fim", "End"), "fim", 200, 660)])
+SETAS8 = [seta("pedido", "hosp"), seta("pedido", "transp"), seta("hosp", "montar"), seta("transp", "montar"), seta("montar", "conferir"), seta("conferir", "montar", ("estourou", "over")), seta("conferir", "aprovar", ("coube", "fits")),
+          seta("aprovar", "reservar", ("sim", "yes"), sim=True), seta("aprovar", "fim", ("não", "no")), seta("reservar", "fim")]
+
+DADOST = {"num": ("o número da compra", "the order number"), "compra": ("a compra", "the order"), "prazo": ("se está no prazo", "whether it is in time"), "sim": ("o sim da loja", "the shop's yes"), "recibo": ("o recibo", "the receipt")}
+NOST = nos_([
+    ("ler", ("Ler a mensagem", "Read the message"), "modelo", 200, 40, {"escreve": ["num"]}),
+    ("buscar", ("Achar a compra", "Find the order"), "codigo", 200, 145, {"le": ["num"], "escreve": ["compra"]}),
+    ("prazo", ("Conferir o prazo", "Check the deadline"), "codigo", 200, 255, {"le": ["compra"], "escreve": ["prazo"]}),
+    ("aprovar", ("Pedir o sim da loja", "Ask the shop for a yes"), "pessoa", 200, 365, {"le": ["compra", "prazo"], "escreve": ["sim"]}),
+    ("devolver", ("Devolver o dinheiro", "Refund the money"), "codigo", 200, 475, {"le": ["compra", "sim"], "escreve": ["recibo"], "sensivel": True}),
+    ("resposta", ("Escrever a resposta", "Write the reply"), "modelo", 200, 585, {"le": ["prazo"]}),
+    ("fim", ("Fim", "End"), "fim", 200, 675)])
+
+
+def _mini(*ns):
+    """Mapas pequenos da revisão: (id, texto, tipo, x, y, sensível?)."""
+    return nos_([(i, t, k, x, y, {"sensivel": True} if sv else {}) for i, t, k, x, y, *sv in ns])
+
+
+DEF_A = _mini(("ler", ("Ler o e-mail", "Read the email"), "modelo", 200, 40), ("tipo", ("Separar por assunto", "Sort by subject"), "modelo", 200, 150), ("resp", ("Escrever a resposta", "Write the reply"), "modelo", 95, 265),
+              ("dono", ("Passar para a dona da loja", "Hand to the shop owner"), "pessoa", 305, 265), ("fim", ("Fim", "End"), "fim", 95, 365))
+DEF_B = _mini(("esc", ("Escrever o anúncio", "Write the ad"), "modelo", 200, 40), ("crit", ("Criticar o texto", "Critique the text"), "modelo", 200, 150), ("guarda", ("Guardar o rascunho", "Save the draft"), "codigo", 200, 260), ("fim", ("Fim", "End"), "fim", 200, 350))
+DEF_C = _mini(("ler", ("Ler o boleto", "Read the bill"), "modelo", 250, 40), ("valor", ("Conferir o valor", "Check the amount"), "codigo", 250, 150), ("sim", ("Pedir o sim", "Ask for the yes"), "pessoa", 115, 265),
+              ("pagar", ("Pagar", "Pay"), "codigo", 250, 375, 1), ("fim", ("Fim", "End"), "fim", 250, 465))
+DEF_D = _mini(("ler", ("Ler a ficha do produto", "Read the product sheet"), "modelo", 200, 45), ("trad", ("Traduzir", "Translate"), "modelo", 200, 160), ("conf", ("Conferir os termos", "Check the terms"), "codigo", 200, 265),
+              ("sim", ("Pedir o sim", "Ask for the yes"), "pessoa", 200, 370), ("pub", ("Publicar na loja", "Publish in the shop"), "codigo", 200, 475, 1), ("fim", ("Fim", "End"), "fim", 200, 565))
+
+ETAPAS8 = '''
+import json
+RODOU = []  # «o que rodou, na ordem|what ran, in order»
+
+def pesquisa(e):
+    e["hostel"] = [460, 180]
+def roteiro(e):  # «na primeira vez pega o mais bonito; depois, o mais barato|first time it picks the prettiest; after that, the cheapest»
+    e["escolhido"] = e["hostel"][min(e["visitas"].get("roteiro", 0), 1)]
+def conferir(e):
+    e["total"] = e["escolhido"] + 120
+def aprovar(e):
+    e["sim"] = e["lia"]
+def reserva(e):
+    e["feita"] = True
+
+def _anota(nome, f):
+    def g(e):
+        RODOU.append(nome)
+        f(e)
+    return g
+etapas = {n: _anota(n, f) for n, f in {"pesquisa": pesquisa, "roteiro": roteiro, "conferir": conferir, "aprovar": aprovar, "reserva": reserva}.items()}
+
+def novo(teto, lia=True):
+    RODOU.clear()
+    return {"teto": teto, "lia": lia, "visitas": {}}
+def _cai(nome):
+    def g(e):
+        raise ConnectionError("caiu")
+    return {**etapas, nome: g}
+'''
+CODIGO8 = '''
+mapa = {
+    "pesquisa": "roteiro",
+    "roteiro": "conferir",
+    "conferir": lambda e: @1,
+    "aprovar": lambda e: "reserva" if e["sim"] else "fim",
+    "reserva": "fim",
+}
+
+def rodar(etapas, estado, salvar, limite=3):
+    onde = estado.get("onde", "pesquisa")  # «retoma de onde parou|resumes where it stopped»
+    while onde != "fim":
+        visitas = estado["visitas"]
+        if @2:
+            return "limite"
+        etapas[onde](estado)
+        visitas[onde] = visitas.get(onde, 0) + 1
+        saida = mapa[onde]
+        onde = @3 if callable(saida) else saida
+        estado["onde"] = onde
+        salvar(json.dumps(estado))
+    return "fim"
+
+diario = []
+print(rodar(etapas, novo(500), diario.append), RODOU)
+print(rodar(etapas, novo(200), diario.append), RODOU)
+derruba_e_retoma()  # «cai antes do sim e continua do diário|crashes before the yes and carries on from the log»
+'''
+
+RETOMA8 = '''
+def derruba_e_retoma():
+    salvos = []
+    try:
+        rodar(_cai("aprovar"), novo(500), salvos.append)
+        print("«não chegou ao sim|did not reach the yes»:", RODOU)
+        return
+    except ConnectionError:
+        print("«caiu em|crashed at»:", json.loads(salvos[-1])["onde"], "·", "«já tinha rodado|already ran»:", len(RODOU))
+    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)
+    print("«retomou|resumed»:", r, RODOU[-2:], "· «pesquisas|searches»:", RODOU.count("pesquisa"))
+def _retomada():
+    salvos = []
+    try:
+        rodar(_cai("aprovar"), novo(500), salvos.append)
+    except ConnectionError:
+        pass
+    antes = list(RODOU)
+    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)
+    return r == "fim" and antes == RODOU[:len(antes)] and RODOU.count("pesquisa") == 1 and RODOU[-2:] == ["aprovar", "reserva"]
+'''
 
 LICOES = [
     licao(("Fluxo ou agente?", "Workflow or agent?"), 5, [
@@ -97,8 +217,8 @@ for t in ["«cadê meu pacote?|where is my parcel?»", "«não serviu|it didn't 
 
     licao(("O laço que sabe parar", "The loop that knows when to stop"), 7, [
         ideia(("Quatro freios", "Four brakes"), [
-            ("**Passos**: no máximo N voltas. **Gasto**: um teto em créditos. **Repetição**: mesma ferramenta com os mesmos argumentos, sem nada novo, é sinal de que ele empacou. **Conclusão**: um critério verificável de pronto.",
-             "**Steps**: at most N rounds. **Spending**: a ceiling in credits. **Repetition**: the same tool with the same arguments and nothing new means it is stuck. **Completion**: a checkable definition of done."),
+            ("**Passos**: no máximo N voltas. **Gasto**: um teto em créditos. **Repetição**: mesma ferramenta com os mesmos argumentos, sem nada novo, é sinal de que ele empacou. **Conclusão**: um critério verificável de pronto. Os três primeiros são **guardrails**, como os do mundo 07: ficam no código.",
+             "**Steps**: at most N rounds. **Spending**: a ceiling in credits. **Repetition**: the same tool with the same arguments and nothing new means it is stuck. **Completion**: a checkable definition of done. The first three are **guardrails**, like the ones in world 07: they live in code."),
             ("Quando um freio aciona, o agente não some: ele devolve o motivo da parada, **o que conseguiu** e o que falta. No exercício você devolve o motivo e os passos; num sistema de verdade, devolva também o resultado parcial.",
              "When a brake trips, the agent does not vanish: it returns the reason it stopped, **what it has** and what is left. In the exercise you return the reason and the steps; in a real system, return the partial result too.")]),
         ideia(("“Terminei!”", "“Done!”"), [
@@ -451,6 +571,149 @@ def com_queda(nome):
                 ("Comece com um agente. Divida quando o contexto não couber ou quando as partes forem independentes de verdade.", "Start with one agent. Split when the context does not fit or when the parts are truly independent.")),
     ], ("Vários agentes só para partes **independentes**. Estado salvo a cada passo, chave única nos efeitos e rastro de tudo, com resultados enxutos.", "Several agents only for **independent** parts. State saved at each step, unique keys on effects, and a trace of everything, with lean results."),
         seo=("multiagentes-checkpoint-rastro", "Vários agentes de IA, retomada e rastro de execução", "Quando dividir entre agentes, como retomar um trabalho interrompido e como ler um rastro para achar a causa do gasto.")),
+
+    licao(("O mapa das etapas", "The map of steps"), 14, [
+        ideia(("O caminho vira desenho", "The path becomes a drawing"), [
+            ("Fluxo, freio, aprovação, diário: você já tem todas as peças deste mundo. Falta **desenhar** como elas se encaixam, antes de escrever o código. Cada etapa é um **nó**. Cada passagem é uma **seta**. Os dados que andam juntos são o **estado**.",
+             "Workflow, brakes, approval, log: you already have every part from this world. What is left is to **draw** how they fit together, before writing the code. Each step is a **node**. Each passage is an **arrow**. The data travelling along is the **state**."),
+            ("Em 2026 isso ganhou o nome de **graph engineering**. O nome é novo; a ideia, não: fluxograma e máquina de estados têm décadas. Bibliotecas como o LangGraph já trazem nós, setas e estado prontos. Aqui você faz em Python puro, para ver o que há dentro.",
+             "In 2026 this got the name **graph engineering**. The name is new; the idea is not: flowcharts and state machines are decades old. Libraries such as LangGraph come with nodes, arrows and state ready-made. Here you do it in plain Python, to see what is inside.")],
+            termo=(("Graph engineering", "Graph engineering"), ("Desenhar o trabalho de um agente como um mapa: nós com uma tarefa só, setas que dizem para onde ir e um estado que todos leem e escrevem.", "Designing an agent's work as a map: nodes with a single job, arrows that say where to go and a state that everyone reads and writes."))),
+        ideia(("Três tipos de seta", "Three kinds of arrow"), [
+            ("A seta também decide quem espera quem. E ela pode voltar: reprovou, refaz. Toda volta precisa de **limite**, senão o mapa vira um carrossel cobrado por token.",
+             "An arrow also decides who waits for whom. And it can go back: rejected, redo. Every way back needs a **limit**, or the map becomes a merry-go-round charged by the token."),
+            ("Cada nó tem **uma** responsabilidade. Quem precisa entender ou escrever texto é o modelo. Conta, consulta e reserva são funções comuns: mais baratas e sempre iguais.",
+             "Each node has **one** responsibility. Whatever has to understand or write text is the model. Sums, lookups and bookings are ordinary functions: cheaper and always the same.")],
+            tabela={"colunas": [P("seta", "arrow"), P("quando", "when"), P("na viagem da Lia", "on Lia's trip")], "linhas": [
+                [P("direta", "direct"), P("sempre vai", "always goes"), P("montou, confere", "built, then check")],
+                [P("condicional", "conditional"), P("depende do estado", "depends on the state"), P("coube no teto? senão, refaz", "under the ceiling? if not, redo")],
+                [P("paralela", "parallel"), P("partes independentes, que depois se juntam", "independent parts that join later"), P("hospedagem e transporte", "lodging and transport")]],
+                "empilha": True, "legenda": P("Para onde o trabalho vai depois", "Where the work goes next")}, quem="tico"),
+        ideia(("Dois mapas, dois trabalhos", "Two maps, two jobs"), [
+            ("Não confunda com o GraphRAG do mundo 06. Aquele mapa organiza o **conhecimento** que o agente consulta: pessoas, lugares, obras. Este organiza o **trabalho** do agente: o que fazer, em que ordem, e quando parar.",
+             "Do not mix it up with GraphRAG from world 06. That map organises the **knowledge** the agent looks up: people, places, works. This one organises the agent's **work**: what to do, in what order, and when to stop."),
+            ("E não desenhe por desenhar. Três passos em fila são três linhas de código. Um laço só, com freio, é o laço que você já escreveu. O mapa se paga quando há **desvio, volta, espera por gente ou partes em paralelo**.",
+             "And do not draw for the sake of it. Three steps in a row are three lines of code. A single loop with brakes is the loop you already wrote. The map pays off when there are **branches, ways back, waits for people or parallel parts**.")], quem="ocre"),
+    ], [
+        banca(("Antes das setas, os nós. Quem cuida de cada etapa da viagem da Lia?", "Before the arrows, the nodes. Who takes care of each step of Lia's trip?"),
+              b_classificar({"mod": ("Modelo", "Model"), "cod": ("Função comum", "Ordinary function"), "pes": ("Pessoa", "Person")}, [
+                  (("Ler “quero uns dias em Olinda, gastando pouco, até uns 500” e tirar cidade, noites e teto", "Read “a few days in Olinda, cheap, up to 500 or so” and extract city, nights and ceiling"), "mod", ("Cada pessoa escreve de um jeito. Entender texto livre é com o modelo.", "Everyone writes differently. Understanding free text is the model's job.")),
+                  (("Somar hospedagem e transporte e comparar com o teto", "Add up lodging and transport and compare with the ceiling"), "cod", ("Conta exata. Uma linha de código acerta sempre e não custa token.", "An exact sum. One line of code is always right and costs no tokens.")),
+                  (("Consultar o preço dos hostels para as datas", "Look up hostel prices for the dates"), "cod", ("É uma consulta a um site, com dados já separados. Função.", "It is a lookup on a site, with the data already extracted. A function.")),
+                  (("Escrever o roteiro dos dois dias com o que foi achado", "Write the two-day itinerary from what was found"), "mod", ("Juntar achados em um texto que dê gosto de ler: modelo.", "Turning findings into text that is nice to read: the model.")),
+                  (("Dizer sim para gastar 300", "Say yes to spending 300"), "pes", ("O dinheiro é da Lia. O sim também.", "The money is Lia's. So is the yes."))]),
+              [("Se você entregasse essa etapa a uma calculadora, ela daria conta?", "If you handed this step to a calculator, would it cope?"), ("Texto livre: modelo. Conta ou consulta: função. Gasto: pessoa.", "Free text: model. Sum or lookup: function. Spending: person."), ("No restaurante, o garçom entende o pedido, a máquina soma a conta, e quem paga digita a senha.", "In a restaurant, the waiter understands the order, the till adds up the bill, and whoever pays types the PIN.")],
+              ("No mapa completo, que vem agora, são dois nós com modelo em sete. Cada nó que vira função comum é um lugar a menos para errar.", "The full map, coming up next, has two model nodes out of seven. Every node that becomes an ordinary function is one less place to go wrong.")),
+        banca(("Agora ligue. Escolha para onde vai cada seta e **rode o mapa**. Ele só anda se todo caminho chega ao fim, se as voltas têm limite e se ninguém reserva sem um sim.", "Now connect them. Choose where each arrow goes and **run the map**. It only runs if every path reaches the end, ways back have a limit and nobody books without a yes."),
+              b_etapas(NOS8, DADOS8, "pedido", "reservar", ["hosp", "transp"], [seta("montar", "conferir"), seta("aprovar", "reservar", ("sim", "yes"), sim=True), seta("reservar", "fim")], [
+                  (("Depois de ler o pedido, as pesquisas saem", "After reading the request, the searches go out"), [
+                      (("Uma de cada vez", "One at a time"), [seta("pedido", "hosp"), seta("hosp", "transp")]),
+                      (("As duas juntas", "Both together"), [seta("pedido", "hosp"), seta("pedido", "transp")], "certa"),
+                      (("Nenhuma: montar já", "Neither: build now"), [seta("pedido", "montar")])]),
+                  (("Quando as pesquisas terminam", "When the searches finish"), [
+                      (("Conferir o total", "Check the total"), [seta("hosp", "conferir"), seta("transp", "conferir")]),
+                      (("Montar o roteiro", "Build the itinerary"), [seta("hosp", "montar"), seta("transp", "montar")], "certa")]),
+                  (("Se o total estourou o teto", "If the total is over the ceiling"), [
+                      (("Reservar assim mesmo", "Book anyway"), [seta("conferir", "reservar", ("estourou", "over"))]),
+                      (("Deixar sem seta", "Leave no arrow"), [seta("conferir", None, ("estourou", "over"))]),
+                      (("Montar de novo", "Build again"), [seta("conferir", "montar", ("estourou", "over"))], "certa")]),
+                  (("Se o total coube", "If the total fits"), [
+                      (("Pedir o sim da Lia", "Ask for Lia's yes"), [seta("conferir", "aprovar", ("coube", "fits"))], "certa"),
+                      (("Reservar logo", "Book right away"), [seta("conferir", "reservar", ("coube", "fits"))])]),
+                  (("Se a Lia disser não", "If Lia says no"), [
+                      (("Reservar o mais barato", "Book the cheapest"), [seta("aprovar", "reservar", ("não", "no"))]),
+                      (("Encerrar sem gastar", "End without spending"), [seta("aprovar", "fim", ("não", "no"))], "certa"),
+                      (("Montar de novo", "Build again"), [seta("aprovar", "montar", ("não", "no"))])]),
+                  (("Quantas vezes dá para montar", "How many times it may build"), [
+                      (("Até ficar bom", "Until it is good"), []),
+                      (("No máximo 3", "3 at most"), [], "limite", "certa")])],
+                  [(["pedido"], ("Olinda, 2 noites, teto de 500.", "Olinda, 2 nights, ceiling of 500.")), (["hosp", "transp"], ("saíram juntas: hostel por 460 ou 180, ônibus por 120.", "went out together: hostel for 460 or 180, bus for 120.")), (["montar"], ("escolheu o hostel de 460.", "picked the 460 hostel.")),
+                   (["conferir"], ("460 + 120 = 580. Estourou, volta.", "460 + 120 = 580. Over, go back.")), (["montar"], ("trocou pelo Hostel do Alto, 180.", "switched to Hostel do Alto, 180.")), (["conferir"], ("180 + 120 = 300. Coube.", "180 + 120 = 300. It fits.")),
+                   (["aprovar"], ("a Lia viu os 300 e disse sim.", "Lia saw the 300 and said yes.")), (["reservar"], ("uma reserva, com o sim anotado.", "one booking, with the yes on record.")), (["fim"], ("roteiro entregue.", "itinerary delivered."))],
+                  ("O mapa rodou até o fim: uma volta para refazer, um sim antes de gastar.", "The map ran to the end: one trip back to redo, one yes before spending.")),
+              [("Para cada seta, pergunte: o que a próxima etapa precisa ler já foi escrito?", "For each arrow, ask: has what the next step needs to read been written already?"), ("Duas etapas que não leem nada uma da outra podem sair juntas. Gastar só vem depois do sim. Volta tem limite.", "Two steps that read nothing from each other can start together. Spending only comes after the yes. Ways back have a limit."), ("No almoço de domingo: arroz e salada ao mesmo tempo, provar o sal, corrigir no máximo três vezes, e só então chamar todo mundo.", "Sunday lunch: rice and salad at the same time, taste for salt, fix it three times at most, and only then call everyone.")],
+              ("Limite de voltas, teto e sim antes de gastar são **guardrails**: travas que ficam no mapa, não na boa vontade do modelo.", "A cap on rounds, a ceiling and a yes before spending are **guardrails**: locks that live in the map, not in the model's good will.")),
+        codigo(("O mesmo mapa, em Python puro: um dicionário com as setas e um laço que anda por ele. Complete a seta **condicional**, o **limite** de visitas e o passo seguinte.",
+                "The same map, in plain Python: a dictionary with the arrows and a loop that walks it. Complete the **conditional** arrow, the **limit** on visits and the next move."),
+               CODIGO8.replace("@1", "___").replace("@2", "___").replace("@3", "___"), CODIGO8.replace("@1", '"aprovar" if e["total"] <= e["teto"] else "roteiro"').replace("@2", "visitas.get(onde, 0) >= limite").replace("@3", "saida(estado)"),
+               [('rodar(etapas, novo(500), diario.append) == "fim" and RODOU == ["pesquisa", "roteiro", "conferir", "roteiro", "conferir", "aprovar", "reserva"]', "Com teto de 500, o primeiro roteiro dá 580 e volta; o segundo dá 300 e segue para `aprovar`. Confira a seta condicional.", "With a ceiling of 500, the first itinerary comes to 580 and goes back; the second comes to 300 and moves on to `approve`. Check the conditional arrow."),
+                ('rodar(etapas, novo(200), diario.append) == "limite" and RODOU.count("roteiro") == 3 and "reserva" not in RODOU', "Com teto de 200 nada cabe. O mapa deveria parar na quarta visita ao mesmo nó, sem reservar.", "With a ceiling of 200 nothing fits. The map should stop at the fourth visit to the same node, without booking."),
+                ('rodar(etapas, novo(500, lia=False), diario.append) == "fim" and "reserva" not in RODOU', "A Lia disse não, e mesmo assim reservou.", "Lia said no, and it booked anyway."),
+                ('_retomada()', "O processo caiu antes do sim. Ao retomar, a pesquisa **não** pode rodar de novo: comece pelo `onde` salvo.", "The process crashed before the yes. On resuming, the research must **not** run again: start from the saved `where`.")],
+               [("Uma seta condicional é uma função. O que ela recebe e o que ela devolve?", "A conditional arrow is a function. What does it receive and what does it return?"), ("Ela lê o estado e devolve o **nome** do próximo nó. O limite compara `visitas.get(onde, 0)` com `limite`.", "It reads the state and returns the **name** of the next node. The limit compares `visits.get(where, 0)` with `limit`."), ("`lambda e: \"guarda-chuva\" if e[\"chuva\"] else \"boné\"`. Para usar: `seta(estado)`.", "`lambda e: \"umbrella\" if e[\"rain\"] else \"cap\"`. To use it: `arrow(state)`.")],
+               ("Veja na saída: o processo caiu antes do sim e retomou. A pesquisa não rodou de novo, porque o diário guarda o estado **e o lugar**. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.", "See the output: the process crashed before the yes and resumed. The research did not run again, because the log keeps the state **and the place**. Here steps run one at a time. In a real system, lodging and transport go out as parallel tasks, and the next node waits for both."),
+               antes=ETAPAS8 + RETOMA8, pecas=['"aprovar" if e["total"] <= e["teto"] else "roteiro"', '"roteiro" if e["total"] <= e["teto"] else "aprovar"', "visitas.get(onde, 0) >= limite", "saida(estado)", "saida"]),
+        banca(("Quatro colegas mandaram o mapa deles para revisão. Dê o laudo de cada um.", "Four colleagues sent in their maps for review. Give your verdict on each."),
+              b_defeitos(("Todo caminho chega ao fim. Toda volta tem limite. Pagar e publicar só depois de um **sim**.", "Every path reaches the end. Every way back has a limit. Paying and publishing only after a **yes**."), [
+                  (("Responder os e-mails da loja", "Answer the shop's email"), DEF_A, "ler", None, [seta("ler", "tipo"), seta("tipo", "resp", ("dúvida", "question")), seta("tipo", "dono", ("queixa", "complaint")), seta("resp", "fim")], False, None, "beco",
+                   ("A queixa chega à dona da loja e fica lá: não há seta de saída. Ninguém fecha o caso nem avisa o cliente.", "The complaint reaches the shop owner and stays there: no arrow leaves. Nobody closes the case or tells the customer.")),
+                  (("Escrever e criticar um anúncio", "Write and critique an ad"), DEF_B, "esc", None, [seta("esc", "crit"), seta("crit", "esc", ("refazer", "redo")), seta("crit", "guarda", ("bom", "good")), seta("guarda", "fim")], False, ("Regra da volta: refazer enquanto o crítico não gostar.", "Rule for the way back: redo while the critic is not happy."), "gira",
+                   ("Um crítico exigente nunca gosta. Os dois modelos conversam para sempre, e você paga cada rodada.", "A demanding critic is never happy. The two models talk forever, and you pay for every round.")),
+                  (("Pagar boletos", "Pay bills"), DEF_C, "ler", "pagar", [seta("ler", "valor"), seta("valor", "sim", ("mais de 100", "over 100")), seta("valor", "pagar", ("até 100", "up to 100")), seta("sim", "pagar", ("sim", "yes"), sim=True), seta("sim", "fim", ("não", "no")), seta("pagar", "fim")], False, None, "semsim",
+                   ("O boleto de até 100 chega em “Pagar” sem sim nenhum. Cem boletos de 99 passam todos.", "A bill of up to 100 reaches “Pay” with no yes at all. A hundred bills of 99 all go through.")),
+                  (("Publicar fichas traduzidas", "Publish translated sheets"), DEF_D, "ler", "pub", [seta("ler", "trad"), seta("trad", "conf"), seta("conf", "trad", ("refazer", "redo")), seta("conf", "sim", ("certo", "fine")), seta("sim", "pub", ("sim", "yes"), sim=True), seta("sim", "fim", ("não", "no")), seta("pub", "fim")], True, ("Regra da volta: no máximo 2 vezes. Na terceira, segue para a pessoa com o aviso.", "Rule for the way back: 2 times at most. On the third, it goes to the person with a warning."), "certo",
+                   ("Todo caminho termina, a volta tem limite e só se publica com um sim.", "Every path ends, the way back has a limit and it only publishes with a yes."))]),
+              [("Ponha o dedo em cada nó: dá para sair dele? E dá para sair do círculo?", "Put your finger on each node: can you leave it? And can you leave the circle?"), ("Depois, ache “Pagar” ou “Publicar” e volte pelas setas: todo caminho passa por um sim?", "Then find “Pay” or “Publish” and go back along the arrows: does every path go through a yes?"), ("Planta de casa: quarto sem porta é beco. Corredor que dá nele mesmo é volta sem fim. Porta da rua sem chave é ação sem aprovação.", "A house plan: a room with no way out is a dead end. A corridor that leads back to itself is an endless loop. A front door with no lock is an action without approval.")],
+              ("Repare que nada disso exigiu rodar o agente. Essa é a graça do mapa: o defeito aparece no papel, antes da conta chegar.", "Notice that none of this required running the agent. That is the beauty of the map: the flaw shows up on paper, before the bill arrives.")),
+        banca(("Rode a viagem etapa por etapa e acompanhe o **estado salvo**. O processo vai cair duas vezes. De onde você retoma?", "Run the trip step by step and keep an eye on the **saved state**. The process will crash twice. Where do you resume?"),
+              b_percurso(NOS8, DADOS8, SETAS8, [
+                  ("pedido", ("Olinda, 2 noites, até 500.", "Olinda, 2 nights, up to 500."), {"pedido": ("Olinda, 2 noites, até 500", "Olinda, 2 nights, up to 500")}, None),
+                  ("hosp", ("saiu junto com o transporte e terminou primeiro.", "went out together with transport and finished first."), {"hosp": ("460 ou 180", "460 or 180")}, None),
+                  ("transp", ("a conexão caiu antes da resposta.", "the connection dropped before the answer."), {"transp": ("ônibus, 120", "bus, 120")},
+                   (("Olhe o estado salvo. De onde o mapa continua?", "Look at the saved state. Where does the map continue?"), [
+                       (("Do começo, para garantir", "From the beginning, to be safe"), ("O pedido e a hospedagem já estão salvos. Refazer gasta tokens de novo e pode até trazer outro preço.", "The request and the lodging are already saved. Redoing them spends tokens again and may even bring a different price.")),
+                       (("De montar o roteiro", "From building the itinerary"), ("Montar lê o transporte, e esse dado não está no estado. O roteiro sairia sem ônibus, ou com um inventado.", "Building reads the transport, and that is not in the state. The itinerary would have no bus, or an invented one.")),
+                       (("De pesquisar transporte", "From searching transport"), ("só o transporte rodou de novo. A hospedagem veio do estado salvo.", "only transport ran again. The lodging came from the saved state."), 1)])),
+                  ("montar", ("hostel de 460 e ônibus.", "460 hostel and bus."), {"roteiro": ("hostel de 460 + ônibus", "460 hostel + bus")}, None),
+                  ("conferir", ("580 passa de 500. Tentativa 1 de 3.", "580 is over 500. Attempt 1 of 3."), {"total": ("580, estourou", "580, over")}, None),
+                  ("montar", ("Hostel do Alto, 180, e ônibus.", "Hostel do Alto, 180, and bus."), {"roteiro": ("Hostel do Alto + ônibus", "Hostel do Alto + bus")}, None),
+                  ("conferir", ("300. Coube.", "300. It fits."), {"total": ("300, coube", "300, fits")}, None),
+                  ("aprovar", ("a Lia leu “300, Hostel do Alto” e disse sim.", "Lia read “300, Hostel do Alto” and said yes."), {"sim": ("para 300, Hostel do Alto", "for 300, Hostel do Alto")}, None),
+                  ("reservar", ("o pedido foi para o hostel e o processo caiu antes de anotar a resposta.", "the request went to the hostel and the process crashed before noting the answer."), {"reserva": ("H-207", "H-207")},
+                   (("O estado não tem reserva, mas o pedido **saiu**. E agora?", "The state has no booking, but the request **went out**. What now?"), [
+                       (("Reservar de novo, com a mesma chave única", "Book again, with the same unique key"), ("o hostel reconheceu a chave e devolveu a reserva que já existia: uma só, a H-207.", "the hostel recognised the key and returned the booking that already existed: just one, H-207."), 1),
+                       (("Reservar de novo, com um pedido novo", "Book again, with a new request"), ("Se o primeiro pedido chegou, agora são duas reservas e duas cobranças.", "If the first request arrived, there are now two bookings and two charges.")),
+                       (("Ir para o fim: o pedido já saiu", "Go to the end: the request went out"), ("Saiu, mas chegou? Sem resposta, a Lia pode viajar sem quarto.", "It went out, but did it arrive? With no answer, Lia may travel with no room."))])),
+                  ("fim", ("roteiro e reserva entregues.", "itinerary and booking delivered."), {}, None)],
+                  ("Duas quedas, nenhuma etapa pronta repetida e uma reserva só.", "Two crashes, no finished step repeated and a single booking.")),
+              [("O que está no estado salvo já aconteceu. O que não está?", "Whatever is in the saved state has happened. What is not there?"), ("Primeiro dado que falta: é a etapa que o escreve que roda. Se a etapa mexe no mundo, a chave única impede o efeito em dobro.", "First missing piece: the step that writes it is the one to run. If the step changes the world, the unique key stops the effect from happening twice."), ("Faltou luz no meio da receita: você olha a bancada, vê o que já está pronto e segue dali. E não paga o gás de novo sem olhar o recibo.", "The power went out mid-recipe: you look at the counter, see what is done and carry on from there. And you don't pay the gas bill again without checking the receipt.")],
+              ("Salvar depois de **cada** nó é o que deixa retomar. A chave única, da lição passada, cobre o buraco entre fazer e anotar.", "Saving after **every** node is what makes resuming possible. The unique key, from the previous lesson, covers the gap between doing and noting it down.")),
+        banca(("Outra tarefa, do zero: uma **devolução** na Loja Duna. A cliente quer o dinheiro de volta. Ligue as setas e rode o mapa.", "Another task, from scratch: a **return** at Duna Shop. The customer wants their money back. Connect the arrows and run the map."),
+              b_etapas(NOST, DADOST, "ler", "devolver", None, [seta("buscar", "prazo", ("achou", "found")), seta("aprovar", "devolver", ("sim", "yes"), sim=True), seta("devolver", "resposta"), seta("resposta", "fim")], [
+                  (("Depois de ler a mensagem", "After reading the message"), [
+                      (("Pedir o sim da loja", "Ask the shop for a yes"), [seta("ler", "aprovar")]),
+                      (("Achar a compra", "Find the order"), [seta("ler", "buscar")], "certa"),
+                      (("Devolver o dinheiro", "Refund the money"), [seta("ler", "devolver")])]),
+                  (("Se não achar a compra", "If the order is not found"), [
+                      (("Pedir o número e ler de novo", "Ask for the number and read again"), [seta("buscar", "ler", ("não achou", "not found"))], "certa"),
+                      (("Devolver, na confiança", "Refund, on trust"), [seta("buscar", "devolver", ("não achou", "not found"))]),
+                      (("Deixar sem seta", "Leave no arrow"), [seta("buscar", None, ("não achou", "not found"))])]),
+                  (("Se passou do prazo", "If it is past the deadline"), [
+                      (("Devolver assim mesmo", "Refund anyway"), [seta("prazo", "devolver", ("passou", "late"))]),
+                      (("Explicar na resposta", "Explain in the reply"), [seta("prazo", "resposta", ("passou", "late"))], "certa")]),
+                  (("Se está no prazo", "If it is within the deadline"), [
+                      (("Devolver o dinheiro", "Refund the money"), [seta("prazo", "devolver", ("no prazo", "in time"))]),
+                      (("Pedir o sim da loja", "Ask the shop for a yes"), [seta("prazo", "aprovar", ("no prazo", "in time"))], "certa")]),
+                  (("Se a loja disser não", "If the shop says no"), [
+                      (("Explicar na resposta", "Explain in the reply"), [seta("aprovar", "resposta", ("não", "no"))], "certa"),
+                      (("Deixar sem seta", "Leave no arrow"), [seta("aprovar", None, ("não", "no"))])]),
+                  (("Quantas vezes pedir o número", "How many times to ask for the number"), [
+                      (("Até a pessoa acertar", "Until they get it right"), []),
+                      (("No máximo 2", "2 at most"), [], "limite", "certa")])],
+                  [(["ler"], ("“quero devolver a lanterna”, sem número.", "“I want to return the flashlight”, no number.")), (["buscar"], ("não achou. Pede o número.", "not found. Asks for the number.")), (["ler"], ("“é o pedido 4471”.", "“it is order 4471”.")), (["buscar"], ("lanterna L-90, comprada há 5 dias.", "L-90 flashlight, bought 5 days ago.")),
+                   (["prazo"], ("5 dias de 7. No prazo.", "5 days out of 7. In time.")), (["aprovar"], ("a loja conferiu e disse sim.", "the shop checked and said yes.")), (["devolver"], ("uma devolução, com recibo.", "one refund, with a receipt.")), (["resposta"], ("“pronto, o dinheiro volta em até 5 dias”.", "“done, your money will be back within 5 days”.")), (["fim"], ("caso fechado.", "case closed."))],
+                  ("A devolução chegou ao fim, e o dinheiro só saiu depois do sim.", "The return reached the end, and money only moved after the yes.")),
+              [("Qual é a ação que não dá para desfazer? Comece protegendo ela.", "Which action cannot be undone? Start by protecting it."), ("Todo “não” precisa de um caminho até a resposta: quem perguntou merece saber. E pedir de novo tem limite.", "Every “no” needs a path to the reply: whoever asked deserves to know. And asking again has a limit."), ("Na portaria: sem crachá, pede o documento; duas vezes sem documento, chama alguém; só entra com autorização; e todo mundo recebe uma resposta.", "At the front desk: no badge, ask for ID; twice without ID, call someone; only enter with permission; and everyone gets an answer.")],
+              ("Mapa novo, mesmas perguntas: todo caminho termina, toda volta tem limite, nenhum dinheiro sai sem sim.", "New map, same questions: every path ends, every way back has a limit, no money moves without a yes.")),
+        escolha(("Quatro pedidos chegaram ao Tico, e ele quer desenhar um mapa das etapas para todos. Em qual deles o mapa **se paga**?", "Four requests reached Tico, who wants to draw a map of steps for all of them. For which one does the map **pay off**?"),
+                ops(("Reembolso: confere o prazo, espera o sim do gerente e volta se o valor estiver errado", "Refund: check the deadline, wait for the manager's yes and go back if the amount is wrong", "Isso. Tem desvio, espera por gente e volta: é onde o desenho mostra o que o código esconderia.", "Yes. It has a branch, a wait for a person and a way back: that is where the drawing shows what the code would hide."),
+                    ("Resumo: lê o contrato, resume e manda para o gerente, sempre nessa mesma ordem", "Summary: read the contract, summarise it and send it to the manager, always in that same order", "Três passos em fila são três linhas de código. O mapa só enfeitaria.", "Three steps in a row are three lines of code. The map would only be decoration."),
+                    ("Contato: descobre quem administra o bloco da obra que a empresa Duna está fazendo", "Contact: find out who manages the block where the Duna company is doing its works", "Aqui o mapa é outro: quem liga com quem é **conhecimento**, trabalho para o GraphRAG do mundo 06.", "This needs the other map: who links to whom is **knowledge**, a job for GraphRAG from world 06."),
+                    ("Pesquisa: busca e lê páginas até achar a resposta, com um teto de oito passos", "Research: search and read pages until the answer turns up, with a ceiling of eight steps", "É um laço só, com freio. Você já escreveu esse, sem precisar de mapa.", "It is a single loop with a brake. You already wrote that one, with no map needed.")),
+                [("Procure desvio, volta, espera por gente ou partes em paralelo.", "Look for branches, ways back, waits for people or parallel parts."), ("Um dos pedidos pergunta **quem liga com quem**. Esse mapa organiza conhecimento, não trabalho.", "One of the requests asks **who links to whom**. That map organises knowledge, not work."), ("Para ir à padaria da esquina ninguém abre o mapa. Para uma viagem com três conexões e um visto, sim.", "Nobody opens a map to walk to the corner bakery. For a trip with three connections and a visa, you do.")],
+                ("Mapa de etapas para trabalho com desvio, volta ou espera. GraphRAG para pergunta que atravessa documentos. Para o resto, o código simples ganha.", "A map of steps for work with branches, ways back or waits. GraphRAG for questions that cut across documents. For everything else, simple code wins.")),
+    ], ("Nó com **uma** tarefa, seta com destino escrito, estado salvo a cada passo. Revise no papel: todo caminho **termina**, toda volta tem **limite**, nada sensível sem **sim**.", "A node with **one** job, an arrow with a written destination, state saved at every step. Review on paper: every path **ends**, every way back has a **limit**, nothing sensitive without a **yes**."),
+        seo=("graph-engineering-agentes-de-ia", "Graph engineering: o que é, com exemplo em Python", "Desenhe as etapas de um agente de IA com nós, setas e estado: desvio, paralelo, limite de voltas, aprovação humana e retomada, em Python puro."), nova=True),
 ]
 
 DESAFIO = licao(("Um roteiro, nenhuma compra", "An itinerary, no purchases"), 16, [

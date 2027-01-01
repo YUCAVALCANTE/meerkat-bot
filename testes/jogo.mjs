@@ -1,17 +1,17 @@
-// Meerkat.bot · ponta a ponta: um navegador joga as 60 lições e missões até o fim, com as respostas tiradas do próprio
+// Meerkat.bot · ponta a ponta: um navegador joga as 62 lições e missões até o fim, com as respostas tiradas do próprio
 // conteúdo, inclusive o Python de verdade (Pyodide, com o modelo simulado) em cada missão de código. Confere também: errar faz a
 // pergunta voltar, XP sobe, o mapa libera em ordem, o painel do turno aparece, o projeto final dá nota e entrega os arquivos, as telas abrem, e o
 // console fica limpo. As bancadas são resolvidas com as mesmas contas do jogo (js/jogo/logica.js).
 // Uso: node testes/jogo.mjs http://localhost:8765/   (servidor na raiz do repositório)
 //   FOTOS=/pasta guarda uma captura de cada bancada e missão · CELULAR=1 joga em tela de celular
-//   MUNDOS=03,07 joga só esses mundos · PYODIDE=/pasta usa uma cópia local do Pyodide em vez da CDN · LINGUA=en joga em inglês
+//   MUNDOS=03,07 joga só esses mundos (MUNDOS=telas, só as telas) · PYODIDE=/pasta usa uma cópia local do Pyodide em vez da CDN · LINGUA=en joga em inglês
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
-const { confusao, recortar, vaoDe, contaOrcamento, recallHibrida } = await import('../js/jogo/logica.js');
+const { confusao, recortar, vaoDe, contaOrcamento, recallHibrida, defeitoDoMapa } = await import('../js/jogo/logica.js');
 const { chromium } = require('playwright');
 
 const BASE = (process.argv[2] || 'http://localhost:8765/').replace(/\/?$/, '/');
@@ -44,7 +44,7 @@ async function novaPagina(estado) {
   // 404 só conta fora de /code-fauna/ (os arquivos comuns moram no hub e não existem neste servidor local)
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) erros.push(m.text()); });
   p.on('response', r => { if (r.status() >= 400 && !new URL(r.url()).pathname.startsWith('/code-fauna/')) erros.push(`${r.status()} ${r.url()}`); });
-  p.on('pageerror', e => erros.push('PAGEERROR ' + e.message));
+  p.on('pageerror', e => erros.push('PAGEERROR ' + (e.stack || e.message).split('\n').slice(0, 4).join(' | ')));
   p.on('request', r => { if (/supabase\.co\/rest\/v1\/eventos/.test(r.url())) envios.push(r.url()); });
   if (estado) await ctx.addInitScript(e => { if (!localStorage.getItem('meerkat-bot:v1')) localStorage.setItem('meerkat-bot:v1', JSON.stringify(e)); }, estado);
   return p;
@@ -65,6 +65,8 @@ async function resolverBancada(p, ex) {
       await area.locator('.cartao-inst').nth(atuais.indexOf(certos[pos])).locator('.mover').first().click();
     }
   };
+  // nos mapas, nenhum nome ou rótulo pode sair da folha
+  const cabe = async () => { const fora = await area.locator('.mapa-svg').evaluate(m => [...m.querySelectorAll('text')].filter(x => { const q = x.getBBox(); return q.x < 0 || q.x + q.width > 400; }).map(x => x.textContent)); ok(!fora.length, `${ex.id}: saiu da folha do mapa: ${fora}`); };
   if (d.tipo === 'ordenar') { await arrumar(d.cartoes.map(c => soLetras(tx(c.texto)))); await conferir(); await p.waitForTimeout(1900); }
   else if (d.tipo === 'classificar') { for (let i = 0; i < d.itens.length; i++) await area.locator('.cl-item').nth(i).locator(`input[value="${d.itens[i].certa}"]`).check(); await conferir(); }
   else if (d.tipo === 'limiar') {
@@ -106,6 +108,51 @@ async function resolverBancada(p, ex) {
       const a = d.acoes.find(x => tx(x.nome) === nome && soLetras(tx(x.contexto)) === soLetras(ctx));
       const alvo = errou ? a.certa : ['liberar', 'pedir', 'barrar'].find(x => x !== a.certa); errou = true;
       await area.locator(`.carimbar.c-${alvo}`).click(); await area.locator('.cancela-volta .btn').click();
+    }
+  } else if (d.tipo === 'ligar') {
+    // primeiro, as pontas trocadas: a explicação aparece e a ficha continua na mesa
+    for (const [k, fi] of d.fichas.entries()) {
+      const pos = async c => { for (let i = 0; i < 3; i++) await area.locator('.ligar-campo select').nth(i).selectOption(c[i]); await conferir(); };
+      if (!fi.certa) { await area.locator('.ligar-mesa > .btn').click(); continue; }
+      if (!k) { await pos([...fi.certa].reverse().map((x, i) => i === 1 ? fi.certa[1] : x)); ok(/trocadas|swapped/.test(await p.locator('.foco-rodape').innerText()), `${ex.id}: não explicou as pontas trocadas`); }
+      await pos(fi.certa);
+    }
+    await cabe();
+    ok(await area.locator('.mp-seta').count() === d.prontas.length + d.fichas.filter(x => x.certa).length, `${ex.id}: faltou seta no mapa`);
+  } else if (d.tipo === 'andar') {
+    for (const q of d.perguntas) {
+      const fim = q.resposta ?? q.para, busca = [[q.inicio, []]]; let trilha;
+      for (let x; (x = busca.shift());) { if (x[0] === fim) { trilha = x[1]; break; } d.setas.filter(a => a.de === x[0]).forEach(a => busca.push([a.para, [...x[1], a]])); }
+      ok(trilha && trilha.length <= d.saltos, `${ex.id}: a resposta não cabe nos saltos`);
+      await area.locator('.acoes .btn').last().click(); // "não sei" cedo demais não passa
+      ok(await p.locator('.foco-rodape.nao').count() === 1, `${ex.id}: aceitou “não sei” sem andar`);
+      for (const a of trilha) await area.locator('.andar-saidas .btn', { hasText: tx(d.nos.find(n => n.id === a.para).texto) }).click();
+      if (q.resposta) await conferir(); else await area.locator('.acoes .btn').last().click();
+    }
+  } else if (d.tipo === 'etapas') {
+    const monta = esc => ({ ...d, setas: [...d.fixas, ...esc.flatMap((i, k) => d.decisoes[k].opcoes[i].setas)], limite: esc.some((i, k) => d.decisoes[k].opcoes[i].limite) });
+    const certa = d.decisoes.map(x => x.opcoes.findIndex(o => o.certa)), marca = async esc => { for (const [k, i] of esc.entries()) await area.locator('.chaves').nth(k).locator('input').nth(i).check(); };
+    ok(!defeitoDoMapa(monta(certa)), `${ex.id}: o mapa certo tem defeito ${JSON.stringify(defeitoDoMapa(monta(certa)))}`);
+    const ruim = certa.map((_, k) => certa.map((c, j) => j === k ? d.decisoes[k].opcoes.findIndex((o, i) => i !== c) : c)).filter(e => defeitoDoMapa(monta(e)));
+    // todas as combinações: só passa a certa; na viagem, também vale montar de novo depois de um "não", porque a volta tem limite
+    const todas = d.decisoes.reduce((l, x) => l.flatMap(e => x.opcoes.map((_, i) => [...e, i])), [[]]), passam = todas.filter(e => !defeitoDoMapa(monta(e)));
+    ok(passam.length === (ex.id === 'm08-6.2' ? 2 : 1), `${ex.id}: ${passam.length} combinações passam: ${JSON.stringify(passam)}`);
+    for (const e of [...ruim, certa]) { await marca(e); await cabe(); }
+    await marca(ruim[0]); await conferir(); ok(await area.locator('.mp-no.ruim').count() > 0, `${ex.id}: o defeito não foi mostrado no mapa`);
+    await marca(certa); await conferir(); await area.locator('.seq-texto li').nth(d.execucao.length - 1).waitFor({ timeout: 20000 }); await p.waitForTimeout(900);
+  } else if (d.tipo === 'defeitos') {
+    let errou = false;
+    for (let g = 0; g < d.mapas.length + 1; g++) {
+      const nome = (await area.locator('.andar-pergunta').innerText()).trim(), m = d.mapas.find(x => tx(x.titulo) === nome), achado = defeitoDoMapa(m); await cabe();
+      ok((achado?.tipo || 'certo') === m.certa, `${ex.id}: “${nome}” deveria ser ${m.certa}, a conta diz ${achado?.tipo}`);
+      await area.locator(`[data-laudo=${errou ? m.certa : m.certa === 'beco' ? 'gira' : 'beco'}]`).click(); errou = true; await conferir();
+    }
+  } else if (d.tipo === 'percurso') {
+    await cabe();
+    ok(await area.locator('.mapa-texto').count() === 1, `${ex.id}: falta o mapa em texto`);
+    for (const q of d.passos) {
+      await conferir();
+      if (q.queda) { const c = q.queda.opcoes.findIndex(o => o.ok), r = q.queda.opcoes.findIndex(o => !o.ok); await area.locator(`.queda [data-op="${r}"]`).click(); ok(await area.locator('.queda .nao').innerText(), `${ex.id}: a retomada errada não foi explicada`); await area.locator(`.queda [data-op="${c}"]`).click(); }
     }
   }
 }
@@ -188,8 +235,8 @@ await Promise.all(Array.from({ length: Math.min(3, fila.length) }, async () => {
 }));
 
 // 2. telas
-if (!quais) {
-  ok(process.env.SEM_PYTHON || paineis > 20, `o painel do turno apareceu só ${paineis} vezes`);
+if (!quais || quais.includes('telas')) {
+  ok(quais || process.env.SEM_PYTHON || paineis > 20, `o painel do turno apareceu só ${paineis} vezes`);
   let p = await novaPagina();
   await p.goto(`${BASE}?lang=pt`); await p.waitForSelector('.bilhete');
   ok(await p.locator('.voltar-cf').count() === 1, 'falta o botão "< Code Fauna" no topo');
@@ -206,6 +253,38 @@ if (!quais) {
   await p.goto(`${BASE}?lang=en#/`); await p.waitForSelector('.bilhete');
   ok(/World 01/i.test(await p.locator('.oficina').textContent()), 'a versão em inglês não traduziu o mapa');
   await p.context().close();
+
+  // quem terminou o curso antes das lições novas continua com certificado, mapa e carimbos; e a lição nova não tranca a seguinte
+  const NOVAS = IDS.filter(id => DEF[id].nova);
+  const antigo = comConcluidas(IDS.length); NOVAS.forEach(id => delete antigo.licoes[id]);
+  ok(NOVAS.length === 2 && Object.keys(antigo.licoes).length === 60, `o certificado pede 60; sem as novas sobraram ${Object.keys(antigo.licoes).length}`);
+  p = await novaPagina(antigo);
+  await p.goto(`${BASE}?lang=pt#/certificado`); await p.locator('.certificado, .diploma-espera').first().waitFor({ state: 'attached', timeout: 15000 });
+  ok(await p.locator('.certificado').count() > 0, 'quem já tinha as 60 perdeu o certificado');
+  await p.goto(`${BASE}?lang=pt#/`); await p.waitForSelector('.marcos', { state: 'attached' });
+  ok(await p.locator('.carimbo-mini').count() === 10, 'quem já tinha as 60 perdeu o "impresso" de algum mundo');
+  for (const id of NOVAS) { await p.goto(`${BASE}?lang=pt#/licao/${id}`); await p.waitForTimeout(400); ok(await p.locator('.foco').count() === 1, `${id}: não abriu para quem já terminou`); }
+  await p.context().close();
+  const meio = comConcluidas(IDS.indexOf(NOVAS[0]));
+  p = await novaPagina(meio);
+  await p.goto(`${BASE}?lang=pt#/licao/${IDS[IDS.indexOf(NOVAS[0]) + 1]}`); await p.waitForTimeout(400);
+  ok(await p.locator('.foco').count() === 1, 'a lição nova por fazer trancou a seguinte');
+  await p.context().close();
+
+  // clique duplo no botão de baixo anda um passo só: o segundo clique não vale para o botão que nasceu no lugar
+  p = await novaPagina(comConcluidas(IDS.indexOf(NOVAS[1])));
+  await p.goto(`${BASE}?lang=pt#/licao/${NOVAS[1]}`); await p.waitForSelector('.foco-btn'); await p.locator('.foco-btn').dblclick(); await p.waitForTimeout(150);
+  ok(/Passo 2\//.test(await p.locator('.foco-cont').innerText()), 'o clique duplo pulou um passo');
+  await p.context().close();
+
+  // as peças montam a resposta certa: dentro de aspas entram sem espaço, e palavras vizinhas não grudam
+  for (const [id, n, pecas, quer] of [['m01-1', 4, ['user'], '"role": "user"'], ['m06-6', 5, ['r["origem"] in texto', 'and', 'r["destino"] in texto'], 'r["origem"] in texto and r["destino"] in texto']]) {
+    const c = comConcluidas(IDS.indexOf(id)); p = await novaPagina({ ...c, licoes: { ...c.licoes, [id]: { concluida: false, passo: n } } });
+    await p.goto(`${BASE}?lang=pt#/licao/${id}`); await p.waitForSelector('.ed-area');
+    for (const t of pecas) await p.locator('.peca').getByText(t, { exact: true }).first().click();
+    ok((await p.locator('.ed-area').inputValue()).includes(quer), `${id}: as peças não montaram ${quer}`);
+    await p.context().close();
+  }
 
   // diagnóstico num navegador limpo: acertar tudo libera o mundo 01
   p = await novaPagina();

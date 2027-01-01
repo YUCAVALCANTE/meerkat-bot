@@ -39,6 +39,39 @@ export function recallHibrida({ consultas, k }, w) {
   return consultas.reduce((s, { docs }) => s + ordemHibrida(docs, w).slice(0, k).filter(d => d.relevante).length / docs.filter(d => d.relevante).length, 0) / consultas.length;
 }
 
+// ---------- mapas de etapas (graph engineering) ----------
+// Para onde dá para ir a partir de um ponto, seguindo as setas. Devolve { ponto: [caminho até ele] }.
+export function alcance(inicio, setas) {
+  const ate = { [inicio]: [inicio] }, fila = [inicio];
+  for (let x; (x = fila.shift());) for (const a of setas) if (a.de === x && a.para && !ate[a.para]) { ate[a.para] = [...ate[x], a.para]; fila.push(a.para); }
+  return ate;
+}
+// Uma volta do mapa: o primeiro caminho que sai de um ponto e chega nele de novo
+export function volta(setas) {
+  for (const a of setas) if (a.para) { const c = alcance(a.para, setas)[a.de]; if (c) return [...c, a.para]; }
+  return null;
+}
+// O primeiro defeito de um mapa, do mais grave ao mais leve, ou null. mapa = { nos: [{ id, le, escreve }], inicio, fim, sensivel, juntos, setas: [{ de, para, sim }], limite }
+//   semsim: dá para chegar na ação sensível sem passar por um sim · beco: etapa sem saída · solto: etapa aonde ninguém chega
+//   semdado: etapa que lê o que ninguém escreveu antes · fila: pesquisas independentes, uma esperando a outra · gira: volta sem limite
+export function defeitoDoMapa({ nos, inicio, fim, sensivel, juntos, setas, limite }) {
+  const ate = alcance(inicio, setas), por = Object.fromEntries(nos.map(n => [n.id, n]));
+  if (sensivel) { const c = alcance(inicio, setas.filter(a => !a.sim))[sensivel]; if (c) return { tipo: 'semsim', caminho: c, no: sensivel }; }
+  for (const n of nos) if (ate[n.id] && n.id !== fim && (!alcance(n.id, setas)[fim] || setas.some(a => a.de === n.id && !a.para))) return { tipo: 'beco', caminho: ate[n.id], no: n.id };
+  for (const n of nos) if (!ate[n.id]) return { tipo: 'solto', caminho: [n.id], no: n.id };
+  for (const n of nos) {
+    // só vale o que foi escrito antes da primeira passagem: a seta de volta que sai da própria etapa não conta
+    const ida = setas.filter(a => a.de !== n.id), a1 = alcance(inicio, ida);
+    const antes = nos.filter(x => x.id !== n.id && a1[x.id] && alcance(x.id, ida)[n.id]).flatMap(x => x.escreve || []);
+    const falta = (n.le || []).find(k => !antes.includes(k));
+    if (falta) return { tipo: 'semdado', caminho: ate[n.id], no: n.id, falta };
+  }
+  if (juntos) { const [a, b] = juntos; for (const [x, y] of [[a, b], [b, a]]) if (setas.some(s => s.de === x && s.para === y)) return { tipo: 'fila', caminho: [x, y], no: y, outro: x }; }
+  const v = volta(setas);
+  if (v && !limite) return { tipo: 'gira', caminho: v, no: por[v[0]].id };
+  return null;
+}
+
 // ---------- números digitados ----------
 // Arredonda para exibir (vírgula em PT, separador de milhar)
 export function fmt(x, casas = 1, lang = 'pt') {

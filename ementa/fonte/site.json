@@ -17,8 +17,8 @@
    "en": "AI apps, RAG and agents course syllabus · Meerkat.bot"
   },
   "desc": {
-   "pt": "Ementa do curso grátis de aplicações com IA em Python: 10 mundos, 50 lições, 9 missões e projeto final sobre chamadas, saída estruturada, conversa, busca semântica, RAG, ferramentas, MCP, agentes, avaliação e segurança.",
-   "en": "Syllabus of the free course on AI applications in Python: 10 worlds, 50 lessons, 9 missions and a final project on calls, structured output, chat, semantic search, RAG, tools, MCP, agents, evaluation and security."
+   "pt": "Ementa do curso grátis de aplicações com IA em Python: 10 mundos, 52 lições, 9 missões e projeto final sobre chamadas, saída estruturada, conversa, busca semântica, RAG, GraphRAG, ferramentas, MCP, agentes, avaliação e segurança.",
+   "en": "Syllabus of the free course on AI applications in Python: 10 worlds, 52 lessons, 9 missions and a final project on calls, structured output, chat, semantic search, RAG, GraphRAG, tools, MCP, agents, evaluation and security."
   },
   "ensina": [
    "aplicações com IA",
@@ -263,8 +263,8 @@
    "ato": 2,
    "icone": "lista",
    "comp": {
-    "pt": "RAG: divisão, recuperação, citação e abstinência",
-    "en": "RAG: chunking, retrieval, citation and abstaining"
+    "pt": "RAG e GraphRAG: divisão, recuperação, citação, abstenção e mapa de relações",
+    "en": "RAG and GraphRAG: chunking, retrieval, citation, abstaining and a map of relations"
    },
    "missao": {
     "pt": "Responder sobre um regulamento e recusar o que não tem evidência.",
@@ -282,8 +282,8 @@
    "ato": 3,
    "icone": "ferramenta",
    "comp": {
-    "pt": "Contratos, parâmetros, validação e execução restrita",
-    "en": "Contracts, parameters, validation and restricted execution"
+    "pt": "Contratos, parâmetros, validação e guardrails",
+    "en": "Contracts, parameters, validation and guardrails"
    },
    "missao": {
     "pt": "Consultar um estoque fictício e recusar a chamada inválida.",
@@ -301,8 +301,8 @@
    "ato": 3,
    "icone": "robo",
    "comp": {
-    "pt": "Planejamento, etapas, limites e aprovação humana",
-    "en": "Planning, steps, limits and human approval"
+    "pt": "Planejamento, graph engineering, limites e aprovação humana",
+    "en": "Planning, graph engineering, limits and human approval"
    },
    "missao": {
     "pt": "Organizar um roteiro sem comprar nada sem autorização.",
@@ -320,8 +320,8 @@
    "ato": 4,
    "icone": "olho",
    "comp": {
-    "pt": "Avaliação, alucinação, instruções maliciosas e privacidade",
-    "en": "Evaluation, hallucination, malicious instructions and privacy"
+    "pt": "Evals, alucinação, instruções maliciosas e privacidade",
+    "en": "Evals, hallucination, malicious instructions and privacy"
    },
    "missao": {
     "pt": "Testar o assistente com perguntas inéditas e entrada não confiável.",
@@ -538,13 +538,13 @@
    "en": "Practice in every world"
   },
   "texto": {
-   "pt": "São 188 exercícios. Você escreve Python que chama um modelo simulado e vê, no painel do turno, cada chamada, busca, ferramenta, espera e falha que o seu código provocou.",
-   "en": "There are 188 exercises. You write Python that calls a simulated model and see, on the shift panel, every call, search, tool, wait and failure your code caused."
+   "pt": "São 201 exercícios. Você escreve Python que chama um modelo simulado e vê, no painel do turno, cada chamada, busca, ferramenta, espera e falha que o seu código provocou.",
+   "en": "There are 201 exercises. You write Python that calls a simulated model and see, on the shift panel, every call, search, tool, wait and failure your code caused."
   },
   "itens": [
    {
-    "pt": "50 lições",
-    "en": "50 lessons"
+    "pt": "52 lições",
+    "en": "52 lessons"
    },
    {
     "pt": "9 missões e o projeto final",

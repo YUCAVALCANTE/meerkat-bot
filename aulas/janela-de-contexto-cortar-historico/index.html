@@ -57,6 +57,19 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Janela de contexto</dt><dd>O máximo de tokens que o modelo processa em uma chamada, somando entrada e saída.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Escreva <code>cortar</code>: agrupe as mensagens em turnos (cada turno começa em <code>user</code>) e guarde os mais recentes que cabem no limite.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>conversa = [
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Oi, sou a Lia, carteirinha 2207. Quero falar de livros.&quot;},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Oi, Lia! Qual livro você procura?&quot;},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tem algum da Conceição Evaristo?&quot;},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Temos Ponciá Vicêncio e Olhos d&#x27;água, os dois na estante de literatura brasileira.&quot;},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Olhos d&#x27;água está livre?&quot;},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;&quot;, &quot;tool_calls&quot;: [{&quot;id&quot;: &quot;c1&quot;, &quot;name&quot;: &quot;consultar&quot;, &quot;input&quot;: {&quot;titulo&quot;: &quot;Olhos d&#x27;água&quot;}}]},
+    {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: &quot;c1&quot;, &quot;content&quot;: &quot;2 exemplares livres&quot;},
+    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Sim, há 2 exemplares.&quot;},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Ótimo, guarda um para mim?&quot;},
+]</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import count_tokens
 
 def cortar(mensagens, limite):
@@ -96,7 +109,7 @@ for m in recentes:
     <p>Trim by <strong>turn</strong>, newest first, without splitting a tool call from its result. The budget includes the answer too.</p>
     <p><a href="../../?lang=en#/licao/m04-2">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../memoria-de-chatbot-historico-de-mensagens/">Por que o chatbot esquece: histórico de mensagens na API</a></li><li>Depois: <a href="../memoria-estado-estruturado-agente-ia/">Memória de assistente: resumo ou estado estruturado?</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../memoria-de-chatbot-historico-de-mensagens/">Por que o chatbot esquece: histórico de mensagens na API</a></li><li>Depois: <a href="../memoria-estado-estruturado-agente-ia/">Memória de assistente: resumo ou estado estruturado?</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

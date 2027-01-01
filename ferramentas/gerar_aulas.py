@@ -69,7 +69,8 @@ def exemplo(d):
     """Um exercício do jogo já resolvido: a missão com código, quando há; senão a primeira pergunta com explicação."""
     ex = next((x for x in d["exercicios"] if x["tipo"] == "codigo"), None)
     if ex:
-        return "\n".join([paragrafos(ex["pergunta"]), codigo(ex["solucao"]["pt"], "Solução em Python"), f'      <p class="conclusao">{rico(ex["certo"]["pt"])}</p>'])
+        pronto = ['      <p>O que já vem pronto, antes do seu código:</p>', codigo(ex["antes"]["pt"].strip(), "Código que já vem pronto")] if ex.get("antes") else []
+        return "\n".join([paragrafos(ex["pergunta"]), *pronto, *(["      <p>A solução:</p>"] if pronto else []), codigo(ex["solucao"]["pt"], "Solução em Python"), f'      <p class="conclusao">{rico(ex["certo"]["pt"])}</p>'])
     ex = next(x for x in d["exercicios"] if x["tipo"] in ("escolha", "numero"))
     r = next(o["texto"]["pt"] for o in ex["opcoes"] if o.get("ok")) if ex["tipo"] == "escolha" else str(ex["valor"]).replace(".", ",") + (" " + (ex["unidade"]["pt"] if isinstance(ex["unidade"], dict) else ex["unidade"]) if ex.get("unidade") else "")
     fb = next((o["fb"]["pt"] for o in ex.get("opcoes", []) if o.get("ok") and o.get("fb")), None) or ex["explicacao"]["pt"]

@@ -10,8 +10,8 @@ Faz parte da [Code Fauna](https://yucavalcante.com/code-fauna/). O currículo se
 
 ## O que tem
 
-- **10 mundos em 4 atos**: triagem (regra, busca ou modelo), chamadas e custo, instrução e saída estruturada, conversa e memória, busca semântica e híbrida, RAG com fonte, ferramentas e MCP, agentes com limites, avaliação e segurança, e o assistente final.
-- **50 lições, 9 missões e o projeto final, com 188 exercícios**: cartões curtos, perguntas, bancadas (rastro da falha, montar o contexto, recortar documentos, cancela de aprovação, orçamento, busca híbrida, corte) e Python de verdade no navegador (Pyodide, num worker).
+- **10 mundos em 4 atos**: triagem (regra, busca ou modelo), chamadas e custo, instrução e saída estruturada, conversa e memória, busca semântica e híbrida, RAG com fonte e GraphRAG, ferramentas e MCP, agentes com limites e graph engineering, avaliação e segurança, e o assistente final.
+- **52 lições, 9 missões e o projeto final, com 201 exercícios**: cartões curtos, perguntas, bancadas (rastro da falha, montar o contexto, recortar documentos, cancela de aprovação, orçamento, busca híbrida, corte, mapa de relações, mapa de etapas) e Python de verdade no navegador (Pyodide, num worker).
 - **Painel do turno**: cada chamada, busca, ferramenta, espera e falha que o código provocou, com tokens, custo e motivo da parada.
 - **Projeto final** com rubrica (arquitetura, fundamentação, limites, avaliação; nota mínima 75) e download de `assistente.py`, `meerkat.py` e `README.md`.
 - XP, níveis, sequência de dias, revisão espaçada, caderno de conceitos, carimbos, diagnóstico "Já sei um pouco", sons e certificado com código de validação (conta Code Fauna).
@@ -30,7 +30,7 @@ python3 -m http.server 8765               # na raiz do repositório
 npm i --no-save playwright axe-core
 mkdir -p code-fauna/js && printf '' > code-fauna/js/medicao.js   # contador comum do hub, vazio no teste local
 node testes/e2e.js http://localhost:8765/           # ementa, aulas, 404, celular, movimento reduzido
-node testes/jogo.mjs http://localhost:8765/         # joga as 60 unidades (PYODIDE=/pasta usa uma cópia local do Pyodide)
+node testes/jogo.mjs http://localhost:8765/         # joga as 62 unidades (PYODIDE=/pasta usa uma cópia local do Pyodide)
 node testes/conta.mjs http://localhost:8765/        # biblioteca de login e fluxo da conta
 node testes/acessibilidade.mjs http://localhost:8765/
 python3 testes/solucoes.py                          # roda cada solução em português e em inglês
@@ -42,7 +42,7 @@ python3 testes/solucoes.py                          # roda cada solução em por
 - Página do jogo e 404: `ferramentas/gerar_pagina.py`; ementa: `ferramentas/gerar_ementa.py` (textos em `ementa/fonte/`); aulas abertas: `ferramentas/gerar_aulas.py`.
 - Arte (cenas, bichos, ícones): `python3 ferramentas/arte/renderizar.py`.
 - Jogo: `js/jogo/`, Python no navegador: `js/python/`, estilo: `css/jogo.css`.
-- Banco (Supabase): `supabase/esquema.sql` (tabela `progresso_bot`, certificado `bot`, sigla MKT, mínimo 60).
+- Banco (Supabase): `supabase/esquema.sql` (tabela `progresso_bot`, certificado `bot`, sigla MKT, mínimo 60: as duas lições de janeiro de 2027, marcadas com `nova=True`, não contam para o certificado nem trancam o caminho).
 
 Todos os geradores têm `--conferir`, que o CI usa para barrar página desatualizada. Não edite HTML gerado à mão.
 

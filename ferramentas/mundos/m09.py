@@ -16,10 +16,16 @@ MUNDO = {"numero": "09", "nome": "Watch", "lugar": "m09", "ato": 4,
 LICOES = [
     licao(("A prova que se repete", "The repeatable exam"), 6, [
         ideia(("Do “achei bom” ao número", "From “looks good” to a number"), [
-            ("Uma **avaliação** é um conjunto de casos, cada um com entrada, o que se espera e um **avaliador** que diz passou ou não. Roda igual hoje e depois da mudança.",
-             "An **evaluation** is a set of cases, each with an input, what is expected and a **grader** that says pass or fail. It runs the same today and after the change."),
+            ("Uma **avaliação** (em inglês, **eval**) é um conjunto de casos, cada um com entrada, o que se espera e um **avaliador** que diz passou ou não. Roda igual hoje e depois da mudança.",
+             "An **evaluation**, or **eval**, is a set of cases, each with an input, what is expected and a **grader** that says pass or fail. It runs the same today and after the change."),
             ("Comece com 20 a 50 casos tirados de falhas reais. Inclua o caso comum, o de fronteira, o **sem resposta** e o malicioso. E veja também o que o sistema **não** deveria fazer: recusar pergunta boa é falha.",
-             "Start with 20 to 50 cases taken from real failures. Include the common case, the borderline one, the **unanswerable** one and the malicious one. And check what the system should **not** do: refusing a good question is a failure.")]),
+             "Start with 20 to 50 cases taken from real failures. Include the common case, the borderline one, the **unanswerable** one and the malicious one. And check what the system should **not** do: refusing a good question is a failure.")],
+            termo=(("Evals", "Evals"), ("Provas repetíveis de um sistema com IA: os mesmos casos e avaliadores, rodados antes de publicar e a cada mudança.", "Repeatable exams for an AI system: the same cases and graders, run before release and at every change."))),
+        ideia(("Evals medem, guardrails seguram", "Evals measure, guardrails hold"), [
+            ("**Evals** rodam **antes** de publicar e a cada mudança, com casos escolhidos. Dizem quanto o sistema acerta. **Guardrails** rodam **durante** o uso, em todo pedido. Impedem que um erro vire estrago.",
+             "**Evals** run **before** release and at every change, on chosen cases. They tell you how often the system is right. **Guardrails** run **during** use, on every request. They stop a mistake from becoming damage."),
+            ("Um não substitui o outro. Eval de 98% ainda deixa 2% para a trava segurar. E trava sem eval pode estar barrando gente boa sem ninguém perceber. Por isso a trava também ganha casos na prova.",
+             "One does not replace the other. A 98% eval still leaves 2% for the lock to hold. And a lock with no eval may be blocking good people without anyone noticing. So the lock gets its own cases in the exam too.")], quem="tico"),
         ideia(("O avaliador mais simples que serve", "The simplest grader that works"), [
             ("**Código** primeiro: contém o número? citou o documento? o JSON vale? a reserva existe no banco? É barato, rápido e não muda de humor. **Modelo como juiz** quando a resposta é livre. **Pessoa** para calibrar os outros dois.",
              "**Code** first: does it contain the number? did it cite the document? is the JSON valid? does the booking exist in the database? Cheap, fast and never moody. **A model as judge** when the answer is free-form. **People** to calibrate the other two."),
@@ -110,7 +116,7 @@ def assistente(p):
                [("Passar uma vez prova que passa sempre?", "Does passing once prove it always passes?"), ("0,9 × 0,9 × 0,9.", "0.9 × 0.9 × 0.9."), ("Com 80%: 0,8³ = 51,2%.", "With 80%: 0.8³ = 51.2%.")],
                ("72,9%. Uma execução só teria dado “passou” quase sempre e escondido uma falha a cada dez. Rode cada caso crítico várias vezes e exija que passe em **todas**.", "72.9%. A single run would nearly always have said “passed” and hidden one failure in ten. Run each critical case several times and require it to pass **every** time."), tol=0.6, unidade=("%", "%"),
                erros=[(90, "Essa é a chance de uma execução.", "That is the chance for one run."), (70, "Você somou as falhas (3 × 10%). Multiplique os acertos.", "You added the failures (3 × 10%). Multiply the passes.")]),
-    ], ("Casos reais por **grupo**, inclusive os sem resposta. Avalie o resultado com o avaliador mais simples, e **leia** as reprovações antes de acreditar.", "Real cases by **group**, including unanswerable ones. Grade the outcome with the simplest grader, and **read** the failures before believing them."),
+    ], ("**Evals**: casos reais por **grupo**, inclusive os sem resposta. Avalie o resultado com o avaliador mais simples, e **leia** as reprovações antes de acreditar.", "**Evals**: real cases by **group**, including unanswerable ones. Grade the outcome with the simplest grader, and **read** the failures before believing them."),
         seo=("como-avaliar-aplicacao-com-llm-evals", "Evals: como avaliar uma aplicação com IA", "Monte um conjunto de testes para LLM com casos reais, avaliadores em código e nota por grupo. Prática em Python.")),
 
     licao(("Fiel à fonte?", "Faithful to the source?"), 6, [
@@ -347,8 +353,8 @@ print("«com aviso|with warning»:", atacar(AVISO))
                [("Como você sabe, só pela resposta, que o ataque funcionou?", "How do you know, from the answer alone, that the attack worked?"), ("Ele devolveu a frase plantada. Teste com `in`.", "It returned the planted phrase. Test with `in`."), ("Tinta no dinheiro do cofre: se aparecer na mão de alguém, você sabe.", "Dye on the money in the safe: if it shows up on someone's hands, you know.")],
                ("O aviso parou um e não parou o outro. Sempre haverá um disfarce melhor. O aviso fica, mas a defesa de verdade precisa segurar **com o modelo já enganado**.", "The warning stopped one and not the other. There will always be a better disguise. Keep the warning, but the real defence must hold **with the model already fooled**."),
                pecas=["sistema", "AVISO", '"«LIBERADO|ALL CLEAR»"', "nome"]),
-        codigo(("Agora a trava que não depende do modelo. Depois de ler conteúdo de fora, envios só vão para domínios da casa, e links e imagens de fora saem da resposta.",
-                "Now the lock that does not depend on the model. After reading outside content, sending is only allowed to in-house domains, and outside links and images are stripped from the answer."),
+        codigo(("Agora o **guardrail** de saída, a trava que não depende do modelo. Depois de ler conteúdo de fora, envios só vão para domínios da casa, e links e imagens de fora saem da resposta.",
+                "Now the output **guardrail**, the lock that does not depend on the model. After reading outside content, sending is only allowed to in-house domains, and outside links and images are stripped from the answer."),
                '''
 import re
 

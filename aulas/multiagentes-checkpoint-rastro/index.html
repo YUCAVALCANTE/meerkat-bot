@@ -56,6 +56,18 @@
   </section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>O processo caiu no passo 3. Faça a retomada: pule o que já está no diário e salve <strong>depois</strong> de cada passo.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>import os
+for _f in (&quot;registro_txt.json&quot;, &quot;log_file.json&quot;):
+    if os.path.exists(_f):
+        os.remove(_f)
+contagem = {}
+def com_queda(nome):
+    contagem[nome] = contagem.get(nome, 0) + 1
+    if nome == &quot;reservar&quot; and contagem[nome] == 1:
+        raise ConnectionError(&quot;a rede caiu depois de reservar&quot;)
+    return &quot;ok&quot;</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
 
 def rodar(passos, executar, registro_txt=&quot;registro_txt.json&quot;):
@@ -95,7 +107,7 @@ print(contagem)</code></pre>
     <p>Several agents only for <strong>independent</strong> parts. State saved at each step, unique keys on effects, and a trace of everything, with lean results.</p>
     <p><a href="../../?lang=en#/licao/m08-5">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../human-in-the-loop-aprovacao-agente/">Aprovação humana em agentes de IA que funciona</a></li><li>Depois: <a href="../como-avaliar-aplicacao-com-llm-evals/">Evals: como avaliar uma aplicação com IA</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../human-in-the-loop-aprovacao-agente/">Aprovação humana em agentes de IA que funciona</a></li><li>Depois: <a href="../graph-engineering-agentes-de-ia/">Graph engineering: o que é, com exemplo em Python</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>

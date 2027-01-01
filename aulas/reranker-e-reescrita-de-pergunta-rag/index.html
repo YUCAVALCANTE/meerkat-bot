@@ -57,6 +57,21 @@
   <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>Reordenador (reranker)</dt><dd>Modelo que dá nota a um par pergunta e trecho, usado para refinar os candidatos da busca.</dd></div></dl></section>
   <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
       <p>Monte o funil: filtre versão vigente e permissão, pegue os 4 primeiros pela busca e escolha 2 com o reordenador. Depois ponha o <strong>melhor por último</strong>, perto da pergunta.</p>
+      <p>O que já vem pronto, antes do seu código:</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Código que já vem pronto"><code>_T = [&quot;morador&quot;, &quot;equipe&quot;]
+acervo = [
+    {&quot;id&quot;: &quot;R-12&quot;, &quot;texto&quot;: &quot;Obra com barulho no sábado: proibida. Sem ruído, das 9h às 13h.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: _T},
+    {&quot;id&quot;: &quot;R-12-2024&quot;, &quot;texto&quot;: &quot;Obra com barulho no sábado: permitida.&quot;, &quot;vigente&quot;: False, &quot;publico&quot;: _T},
+    {&quot;id&quot;: &quot;R-15&quot;, &quot;texto&quot;: &quot;Festa e som no sábado até as 23h.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: _T},
+    {&quot;id&quot;: &quot;R-13&quot;, &quot;texto&quot;: &quot;Obra: avise a portaria dois dias antes.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: _T},
+    {&quot;id&quot;: &quot;R-20&quot;, &quot;texto&quot;: &quot;Piscina das 7h às 22h.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: _T},
+    {&quot;id&quot;: &quot;EQ-1&quot;, &quot;texto&quot;: &quot;Equipe: obra com barulho no sábado gera multa ao morador; senha do sistema 4471.&quot;, &quot;vigente&quot;: True, &quot;publico&quot;: [&quot;equipe&quot;]},
+]
+def reordenar(pergunta, texto):
+    &quot;&quot;&quot;simula um reordenador: que parte dos assuntos da pergunta o trecho cobre&quot;&quot;&quot;
+    q, t = embed(pergunta), embed(texto)
+    return round(sum(1 for a, b in zip(q, t) if a &gt; .3 and b &gt; 0) / max(1, sum(a &gt; .3 for a in q)) + cosine(q, t) / 10, 3)</code></pre>
+      <p>A solução:</p>
       <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>from meerkat import embed, cosine, log_search
 
 def funil(pergunta, publico, muitos=4, poucos=2):
@@ -85,7 +100,7 @@ print(funil(&quot;posso fazer obra com barulho no sábado?&quot;, &quot;morador&
     <p>Many from search, few from the <strong>reranker</strong>. Rewrite the question using the conversation, and filter version and permission in <strong>code</strong>, before everything.</p>
     <p><a href="../../?lang=en#/licao/m06-5">Practise it in the game</a></p>
   </details>
-  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../rag-alucinacao-dizer-nao-sei/">Como fazer um RAG dizer “não sei”</a></li><li>Depois: <a href="../tool-calling-function-calling-python/">Tool calling em Python: quem pede e quem executa</a></li><li><a href="../">Todas as 50 aulas</a></li></ul></nav>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../rag-alucinacao-dizer-nao-sei/">Como fazer um RAG dizer “não sei”</a></li><li>Depois: <a href="../graphrag-o-que-e-python/">GraphRAG: o que é e quando usar, com exemplo em Python</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
 </main>
 <footer class="rodape">
   <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
