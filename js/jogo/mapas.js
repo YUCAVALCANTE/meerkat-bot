@@ -66,7 +66,7 @@ function desenho(crus, { altura, classe = '', janela = false } = {}) {
       ls.map((l, i) => s('text', { class: 'mp-nome', x: n.x, y: y0 + i * 20, 'text-anchor': 'middle' }, l)), n.sensivel ? cadeado(n.x + w / 2 - 6, n.y - a / 2 + 4) : null);
     gn.append(els[n.id]);
   }
-  const svg = s('svg', { viewBox: `0 0 ${LARG} ${alt}`, class: `mapa-svg ${classe}`, style: `--alt:${Math.round(alt * .82)}px`, 'aria-hidden': 'true' }, s('defs', {}, s('pattern', { id: `${id}-ret`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, s('circle', { cx: 3, cy: 3, r: 1.35, class: 'mp-ponto' }))), gs, gn, gr);
+  const svg = s('svg', { viewBox: `0 0 ${LARG} ${alt}`, class: `mapa-svg ${classe}`, style: `--alt:${Math.round(alt * .78)}px`, 'aria-hidden': 'true' }, s('defs', {}, s('pattern', { id: `${id}-ret`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, s('circle', { cx: 3, cy: 3, r: 1.35, class: 'mp-ponto' }))), gs, gn, gr);
   // com texto maior no celular, o mapa fica mais largo que a folha e rola para o lado
   // janela: no celular, o mapa das etapas fica preso no alto, numa janela que acompanha a seta que está sendo escolhida
   const rola = document.documentElement.classList.contains('texto-maior') || (janela && preso()) ? { tabindex: '0', role: 'group', 'aria-label': L('Desenho do mapa', 'Map drawing') } : {};
@@ -80,6 +80,7 @@ function desenho(crus, { altura, classe = '', janela = false } = {}) {
     const usadas = []; limpar(gr);
     setasEl = setas.map(a => {
       const de = por[a.de], semFim = !a.para, r = semFim ? null : rota(de, por[a.para], nos, usadas);
+      if (r && por[a.para].x === de.x && a.rot && setas.some(x => x.de === a.de && x.para && por[x.para].x !== de.x && por[x.para].y > de.y)) r.ly += 11; // divide a saída com uma seta inclinada: o rótulo desce para não encostar nela
       const rot = [a.rot ? tx(a.rot) : null, a.ficha].filter(Boolean), junto = r?.torta && rot.length > 1; // na seta inclinada, o rótulo vai em uma linha só, acima dela
       const g = s('g', { class: `mp-seta${a.nova ? ' mp-nova' : ''}` }, semFim ? [s('path', { class: 'mp-linha', d: `M${de.x} ${de.y + alturaDe(de) / 2} v26` }), s('text', { class: 'mp-nome', x: de.x, y: de.y + alturaDe(de) / 2 + 46, 'text-anchor': 'middle' }, '?')]
         : [s('path', { class: 'mp-linha', d: r.d }), s('path', { class: 'mp-ponta', d: ponta(r) })]);
