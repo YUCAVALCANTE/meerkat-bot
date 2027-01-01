@@ -107,6 +107,8 @@ const emTexto = (nos, setas, nota) => h('details', { class: 'mapa-texto' }, h('s
   h('ul', {}, setas.map(a => h('li', {}, nomeDe(nos, a.de), a.rot ? ` (${tx(a.rot)})` : '', ' → ', a.para ? nomeDe(nos, a.para) : '?', a.ficha ? ` [${a.ficha}]` : '')), nota ? h('li', {}, nota) : null));
 const noCelular = () => matchMedia('(max-width: 1100px)').matches;
 const preso = () => matchMedia('(max-width: 1100px) and (min-height: 600px)').matches; // igual ao css: só prende o mapa no alto quando sobra tela para as escolhas
+// rola até a linha ou caixa que acabou de aparecer, logo abaixo do que estiver preso no alto
+const sob = (el, caixa, block = 'nearest') => { if (!noCelular()) { if (block === 'start') el.scrollIntoView({ block: 'nearest' }); return; } el.style.scrollMarginTop = preso() ? `${caixa.offsetHeight + parseFloat(getComputedStyle(caixa).top) - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 12}px` : ''; el.scrollIntoView({ block }); };
 const mostrarMapa = el => { if (noCelular()) el.scrollIntoView({ behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth', block: 'center' }); };
 
 // ---------- Ligar: tirar de cada ficha quem liga com quem ----------
@@ -124,7 +126,7 @@ export function ligar(def, ctx) {
     campos = [sel(L('De', 'From'), nos), sel(L('Ligação', 'Link'), def.relacoes.map(r => [r.id, tx(r.texto)])), sel(L('Para', 'To'), nos)];
     const nenhum = h('button', { class: 'btn alt mini', type: 'button', onclick: () => decidir(null) }, L('Esta ficha não liga ninguém', 'This card links nobody'));
     limpar(mesa).append(h('div', { class: 'pedido ficha-mapa' }, h('p', { class: 'pedido-rot' }, L('Ficha', 'Card'), ` ${f.id}`), rico(f.texto, 'p', { class: 'ficha-txt', tabindex: '-1' })), h('div', { class: 'ligar-campos' }, campos.map(c => c.el)), nenhum);
-    if (foco) { mesa.querySelector('.ficha-txt').focus({ preventScroll: true }); if (noCelular()) mesa.scrollIntoView({ block: 'start' }); } // a ficha nova sempre à vista
+    if (foco) { mesa.querySelector('.ficha-txt').focus({ preventScroll: true }); if (noCelular()) cont.scrollIntoView({ block: 'start' }); } // a ficha nova sempre à vista
   }
   function decidir(r) {
     if (feita) return;
@@ -209,12 +211,14 @@ export function etapas(def, ctx) {
     feita = true; cs.forEach(x => { x.disabled = true; }); rodar();
   });
   async function rodar() {
-    conf.disabled = true; caixaSeq.hidden = false; if (!preso()) mostrarMapa(mapa.el); limpar(ret);
+    conf.disabled = true; caixaSeq.hidden = false; if (!noCelular()) mostrarMapa(mapa.el); limpar(ret);
     for (const p of def.execucao) {
       if (!mapa.el.isConnected) return;
       mapa.acender(p.nos); mapa.feitos(p.nos); seq.append(h('li', {}, h('b', {}, p.nos.map(i => nomeDe(def.nos, i)).join(' + ')), ': ', rico(p.texto, 'span'))); som('passo'); if (noCelular()) seq.lastChild.scrollIntoView({ block: 'nearest' }); await espera(620);
     }
     aviso(ret, true, tx(def.pronto)); ctx.aoMeta();
+    // a faixa do acerto cresce: as últimas linhas sobem junto
+    if (noCelular()) requestAnimationFrame(() => { const faixa = document.querySelector('.foco-rodape'), falta = seq.getBoundingClientRect().bottom - faixa.getBoundingClientRect().top + 12; if (falta > 0) scrollBy({ top: falta }); });
   }
   pintar();
   return { el: h('div', { class: 'bancada-mapa banc-duas com-janela' }, h('div', { class: 'mapa-controles' }, cs, caixaSeq), h('div', { class: 'mapa-folha' }, mapa.el), h('div', { class: 'mapa-le' }, mapa.legenda, h('p', { class: 'medidor-rot' }, L('O que cada etapa lê e escreve', 'What each step reads and writes')), h('ul', { class: 'mapa-estado' }, def.nos.filter(n => n.le || n.escreve).map(n => h('li', {}, h('b', {}, tx(n.texto)), ': ',
@@ -263,7 +267,7 @@ export function percurso(def, ctx) {
     const p = def.passos[k];
     limpar(ret); mapa.acender([p.no]);
     if (p.queda) { caido = true; conf.hidden = true; som('erro'); seq.append(h('li', { class: 'caiu' }, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); perguntar(p); return; }
-    Object.assign(guardado, p.escreve || {}); mapa.feitos([p.no]); seq.append(h('li', {}, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); pintarEstado(); som('passo'); if (noCelular()) seq.lastChild.scrollIntoView({ block: 'nearest' }); k++;
+    Object.assign(guardado, p.escreve || {}); mapa.feitos([p.no]); seq.append(h('li', {}, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); pintarEstado(); som('passo'); sob(seq.lastChild, caixa); k++;
     if (k >= def.passos.length) { feita = true; aviso(ret, true, tx(def.pronto)); ctx.aoMeta(); }
   });
   conf.classList.add('passo-a-passo'); // botão feito para apertar várias vezes seguidas
@@ -271,10 +275,10 @@ export function percurso(def, ctx) {
     const fb = h('div', { class: 'cancela-volta', hidden: true });
     limpar(queda).append(h('p', { class: 'queda-rot', tabindex: '-1' }, icone('errado'), L('O processo caiu', 'The process crashed')), rico(p.queda.pergunta), h('div', { class: 'laudos' }, p.queda.opcoes.map((o, i) => h('button', { class: 'btn alt laudo', type: 'button', 'data-op': i, onclick: e => {
       fb.hidden = false;
-      if (o.ok) { caido = false; k++; conf.hidden = false; som('prensa'); mapa.feitos([p.no]); Object.assign(guardado, p.escreve || {}); pintarEstado(); seq.append(h('li', {}, h('b', {}, L('Retomada', 'Resumed')), ': ', rico(o.fb, 'span'))); limpar(queda); conf.focus({ preventScroll: true }); anunciar(tx(o.fb)); if (k >= def.passos.length) { feita = true; ctx.aoMeta(); } return; }
+      if (o.ok) { caido = false; k++; conf.hidden = false; som('prensa'); mapa.feitos([p.no]); Object.assign(guardado, p.escreve || {}); pintarEstado(); seq.append(h('li', {}, h('b', {}, L('Retomada', 'Resumed')), ': ', rico(o.fb, 'span'))); limpar(queda); sob(seq.lastChild, caixa); conf.focus({ preventScroll: true }); anunciar(tx(o.fb)); if (k >= def.passos.length) { feita = true; ctx.aoMeta(); } return; }
       som('erro'); e.currentTarget.disabled = true; fb.className = 'cancela-volta nao'; limpar(fb).append(rico(o.fb)); ctx.aoErro?.(`percurso:${k}:${i}`);
     } }, tx(o.texto)))), fb);
-    queda.querySelector('.queda-rot').focus({ preventScroll: true }); queda.scrollIntoView({ block: noCelular() ? 'start' : 'nearest' });
+    queda.querySelector('.queda-rot').focus({ preventScroll: true }); sob(queda, caixa, 'start');
   }
   mapa.pintar(def.setas); pintarEstado();
   return { el: h('div', { class: 'bancada-mapa banc-duas com-estado' }, h('div', { class: 'mapa-controles' }, h('div', { class: 'seq' }, h('p', { class: 'medidor-rot' }, L('O que já rodou', 'What has run')), seq), queda, caixa), h('div', { class: 'mapa-folha' }, mapa.el, emTexto(def.nos, def.setas))), conf, ret, pronta: () => feita };
