@@ -126,7 +126,7 @@ export function ligar(def, ctx) {
     campos = [sel(L('De', 'From'), nos), sel(L('Ligação', 'Link'), def.relacoes.map(r => [r.id, tx(r.texto)])), sel(L('Para', 'To'), nos)];
     const nenhum = h('button', { class: 'btn alt mini', type: 'button', onclick: () => decidir(null) }, L('Esta ficha não liga ninguém', 'This card links nobody'));
     limpar(mesa).append(h('div', { class: 'pedido ficha-mapa' }, h('p', { class: 'pedido-rot' }, L('Ficha', 'Card'), ` ${f.id}`), rico(f.texto, 'p', { class: 'ficha-txt', tabindex: '-1' })), h('div', { class: 'ligar-campos' }, campos.map(c => c.el)), nenhum);
-    if (foco) { mesa.querySelector('.ficha-txt').focus({ preventScroll: true }); if (noCelular()) cont.scrollIntoView({ block: 'start' }); } // a ficha nova sempre à vista
+    if (foco) { mesa.querySelector('.ficha-txt').focus({ preventScroll: true }); if (noCelular()) (innerWidth <= 360 ? mesa : cont).scrollIntoView({ block: 'start' }); } // a ficha nova sempre à vista
   }
   function decidir(r) {
     if (feita) return;
