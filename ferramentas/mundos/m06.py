@@ -35,10 +35,10 @@ Article 14. Rubble must be removed by the resident, in closed bags, using the se
 
 # ---------- o mapa de quem liga com quem (GraphRAG) ----------
 NOS6 = nos_([
-    ("duna", ("Empresa Duna", "Duna company"), "empresa", 95, 45), ("serra", ("Empresa Serra", "Serra company"), "empresa", 305, 45),
-    ("piscina", ("Obra da piscina", "Pool works"), "obra", 95, 155), ("telhado", ("Obra do telhado", "Roof works"), "obra", 305, 155),
-    ("blocob", ("Bloco B", "Block B"), "lugar", 95, 265), ("blocoa", ("Bloco A", "Block A"), "lugar", 305, 360),
-    ("ana", ("Ana", "Ana"), "gente", 95, 395), ("beto", ("Beto", "Beto"), "gente", 305, 470)])
+    ("duna", ("Empresa Duna", "Duna company"), "empresa", 95, 38), ("serra", ("Empresa Serra", "Serra company"), "empresa", 305, 38),
+    ("piscina", ("Obra da piscina", "Pool works"), "obra", 95, 136), ("telhado", ("Obra do telhado", "Roof works"), "obra", 305, 136),
+    ("blocob", ("Bloco B", "Block B"), "lugar", 95, 234), ("blocoa", ("Bloco A", "Block A"), "lugar", 305, 318),
+    ("ana", ("Ana", "Ana"), "gente", 95, 344), ("beto", ("Beto", "Beto"), "gente", 305, 416)])
 SETAS6 = [seta("duna", "piscina", ("faz", "is doing"), "F1"), seta("piscina", "blocob", ("fica a cargo de", "belongs to"), "F2"), seta("blocob", "ana", ("gerido por", "managed by"), "F3"),
           seta("blocob", "blocoa", ("vizinho de", "next to"), "F4"), seta("blocoa", "beto", ("gerido por", "managed by"), "F5"), seta("serra", "telhado", ("faz", "is doing"), "F6")]
 
@@ -101,6 +101,8 @@ CODIGO6B = '''
 from collections import deque
 
 def andar(relacoes, inicio, procura, saltos=3):
+    # «fila: cada lugar a visitar, com a trilha de setas até ele|queue: each place to visit, with the trail of arrows up to it»
+    # «longe: a trilha mais comprida, para contar até onde deu|farthest: the longest trail, to say how far we got»
     fila, vistos, longe = deque([(inicio, [])]), {inicio}, []
     while fila:
         lugar, trilha = fila.popleft()
@@ -602,7 +604,7 @@ print(achar(Client(script=["«posso usar furadeira no domingo?|can I use a drill
                 ops(("A F3, que só se liga à pergunta passando pelo Bloco B", "F3, which connects to the question only through Block B", "Isso. Duna leva à piscina, a piscina leva ao Bloco B, e o Bloco B leva à Ana. A busca só mede parecença com a pergunta.", "Yes. Duna leads to the pool, the pool leads to Block B, and Block B leads to Ana. Search only measures likeness to the question."),
                     ("A F6, que tirou nota maior e precisa vir mais destacada", "F6, which scored higher and needs to stand out even more", "A F6 é da Serra, outra empresa. Parece muito com a pergunta e não ajuda em nada.", "F6 is about Serra, another company. It looks a lot like the question and helps with nothing."),
                     ("Um modelo maior, que adivinhe quem administra o bloco", "A larger model, able to guess who manages the block", "O nome da Ana não chegou ao modelo. Adivinhar nome de pessoa é o que a gente quer evitar.", "Ana's name never reached the model. Guessing people's names is what we want to avoid."),
-                    ("Mandar 50 fichas em toda pergunta, para a F3 entrar", "Sending 50 cards with every question, so F3 gets in", "Com sete fichas funciona. Com nota zero entre 4.000, a F3 não entra nem com 50, e você paga as 50 sempre.", "It works with seven cards. With a score of zero among 4,000, F3 does not make it even with 50, and you pay for all 50 every time.")),
+                    ("Mandar 50 fichas em toda pergunta, para a F3 entrar", "Sending 50 cards with every question, so F3 gets in", "Neste acervo pequeno funciona. Num acervo de 4.000 fichas, com nota zero, a F3 não entra nem com 50, e você paga as 50 sempre.", "It works in this small library. In a library of 4,000 cards, with a score of zero, F3 does not make it even with 50, and you pay for all 50 every time.")),
                 [("Leia a F3. Que palavra dela aparece na pergunta?", "Read F3. Which of its words appears in the question?"), ("Siga os nomes: Duna está na F1, a piscina está na F1 e na F2, o Bloco B está na F2 e na...", "Follow the names: Duna is in F1, the pool is in F1 and F2, Block B is in F2 and in..."), ("“Quem é a avó da Bia?” Uma ficha diz que a mãe da Bia é a Rosa. Outra diz que a mãe da Rosa é a Nair. A segunda nem cita a Bia.", "“Who is Bia's grandmother?” One card says Bia's mother is Rosa. Another says Rosa's mother is Nair. The second never mentions Bia.")],
                 ("A ficha que fecha a resposta teve nota zero. Ela não se parece com a pergunta: ela se liga a outra ficha.", "The card that completes the answer scored zero. It does not look like the question: it links to another card."),
                 tabela={"colunas": [P("ficha", "card"), P("texto", "text"), P("nota", "score")], "linhas": [
@@ -639,11 +641,12 @@ print(achar(Client(script=["«posso usar furadeira no domingo?|can I use a drill
                   (("“E sobre a obra da empresa Serra, falo com quem?”", "“And about the Serra company's works, who do I talk to?”"), "serra", None, "telhado", ("“Não sei. A Serra faz a obra do telhado [F6], mas nenhuma ficha diz de que bloco ela é.” Essa resposta mostra exatamente qual ficha falta escrever.", "“I don't know. Serra is doing the roof works [F6], but no card says which block they belong to.” That answer shows exactly which card still has to be written."),
                    {"telhado": ("O telhado é a obra, não a pessoa. E dali não sai nenhuma seta.", "The roof is the works, not the person. And no arrow leaves from there.")})]),
               [("De onde a pergunta parte? Ache esse nome no mapa.", "Where does the question start? Find that name on the map."), ("A pergunta é “com quem”: só um ponto do tipo **pessoa** responde.", "The question is “who”: only a dot of the **person** kind can answer."), ("Metrô: se a linha acaba antes da sua estação, você não inventa um trilho. Diz onde a linha acabou.", "Underground: if the line ends before your station, you don't invent a track. You say where the line ended.")],
-              ("O Beto estava ali, no desenho, pertinho do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.", "Beto was right there in the drawing, close to the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card.")),
-        codigo(("Agora o código anda. Complete o passeio com limite de saltos e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
-                "Now the code walks. Complete the walk with its hop limit and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."),
+              ("O Beto estava ali, no desenho, na mesma coluna do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.", "Beto was right there in the drawing, in the same column as the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card.")),
+        codigo(("Agora o código anda. Uma **fila** guarda cada lugar a visitar junto com a trilha até ele; o laço tira o primeiro, olha as setas que saem dali e põe os vizinhos no fim. Complete o limite de saltos, a trilha que vai para a fila e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
+                "Now the code walks. A **queue** keeps each place to visit together with the trail up to it; the loop takes the first one, looks at the arrows leaving it and puts the neighbours at the end. Complete the hop limit, the trail that goes into the queue and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."),
                CODIGO6B.replace("@1", "___").replace("@2", "___").replace("@3", "___"), CODIGO6B.replace("@1", "saltos").replace("@2", "nova").replace("@3", "not achou"),
-               [('responder(mapa, "Duna") == "«Fale com|Talk to» Ana [F1] [F2] [F3]"', "A resposta deveria ser a Ana, com as três fichas do caminho. Ao pôr na fila, leve a trilha **já com** a seta nova.", "The answer should be Ana, with the three cards on the path. When queueing, carry the trail **including** the new arrow."),
+               [('not (andar(mapa, "Duna", ADM)[1] and responder(mapa, "Duna").startswith("«Não sei|I don\'t know»"))', "O passeio achou a Ana, e mesmo assim saiu “não sei”. Confira o último `if`: a saída honesta é para quando **não** achou.", "The walk found Ana, and it still said “I don't know”. Check the last `if`: the honest way out is for when it did **not** find anyone."),
+                ('responder(mapa, "Duna") == "«Fale com|Talk to» Ana [F1] [F2] [F3]"', "A resposta deveria ser a Ana, com as três fichas do caminho. Ao pôr na fila, leve a trilha **já com** a seta nova.", "The answer should be Ana, with the three cards on the path. When queueing, carry the trail **including** the new arrow."),
                 ('"Beto" not in responder(_sem("F3"), "Duna")', "Sem a ficha da síndica, o passeio atravessou para o bloco vizinho e respondeu Beto. Pare quando a trilha tiver `saltos` setas.", "Without the manager's card, the walk crossed to the next block and answered Beto. Stop when the trail has `hops` arrows."),
                 ('responder(_troca("F3", "Célia"), "Duna").startswith("«Fale com|Talk to» Célia")', "Trocada a ficha F3, a resposta deveria ser Célia.", "With card F3 swapped, the answer should be Célia."),
                 ('responder(_sem("F2"), "Duna").startswith("«Não sei|I don\'t know»") and "[F1]" in responder(_sem("F2"), "Duna")', "Sem a F2, o mapa acaba na obra da piscina. Diga “não sei” e mostre até onde deu para ir.", "Without F2, the map ends at the pool works. Say “I don't know” and show how far you got."),

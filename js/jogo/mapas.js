@@ -52,10 +52,10 @@ function rota(a, b, nos, usadas) {
 }
 
 // Desenha o mapa. setas: [{ de, para, rot, ficha }]. Devolve { el, pintar(setas), acender(ids), marcar(caminho, classe) }.
-function desenho(crus, { altura, classe = '' } = {}) {
+function desenho(crus, { altura, classe = '', janela = false } = {}) {
   const nos = crus.map(n => ({ ...n, y: n.y * ESTICA })), id = `mp${++serie}`;
   const alt = altura || Math.max(...nos.map(n => n.y + alturaDe(n) / 2)) + 14;
-  const gs = s('g'), gn = s('g'), por = Object.fromEntries(nos.map(n => [n.id, n])), els = {};
+  const gs = s('g'), gr = s('g'), gn = s('g'), por = Object.fromEntries(nos.map(n => [n.id, n])), els = {};
   for (const n of nos) {
     const w = larguraDe(n), a = alturaDe(n), ls = linhasDe(tx(n.texto)), r = n.tipo === 'pessoa' || n.tipo === 'gente' || n.tipo === 'fim' ? a / 2 : n.tipo === 'modelo' || n.tipo === 'obra' ? 14 : 4;
     const tem = n.tipo !== 'fim', y0 = n.y + (tem ? 16 : 6) - (ls.length - 1) * 8;
@@ -66,21 +66,24 @@ function desenho(crus, { altura, classe = '' } = {}) {
       ls.map((l, i) => s('text', { class: 'mp-nome', x: n.x, y: y0 + i * 20, 'text-anchor': 'middle' }, l)), n.sensivel ? cadeado(n.x + w / 2 - 6, n.y - a / 2 + 4) : null);
     gn.append(els[n.id]);
   }
-  const svg = s('svg', { viewBox: `0 0 ${LARG} ${alt}`, class: `mapa-svg ${classe}`, 'aria-hidden': 'true' }, s('defs', {}, s('pattern', { id: `${id}-ret`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, s('circle', { cx: 3, cy: 3, r: 1.35, class: 'mp-ponto' }))), gs, gn);
+  const svg = s('svg', { viewBox: `0 0 ${LARG} ${alt}`, class: `mapa-svg ${classe}`, style: `--alt:${Math.round(alt * .82)}px`, 'aria-hidden': 'true' }, s('defs', {}, s('pattern', { id: `${id}-ret`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(30)' }, s('circle', { cx: 3, cy: 3, r: 1.35, class: 'mp-ponto' }))), gs, gn, gr);
   // com texto maior no celular, o mapa fica mais largo que a folha e rola para o lado
-  const rola = document.documentElement.classList.contains('texto-maior') ? { tabindex: '0', role: 'group', 'aria-label': L('Desenho do mapa', 'Map drawing') } : {};
-  const el = h('div', { class: 'mapa-desenho' }, h('div', { class: 'mapa-rolo', ...rola }, svg), nos.some(n => n.sensivel) ? h('p', { class: 'mapa-legenda' }, s('svg', { viewBox: '-15 -15 30 30', class: 'mapa-cadeado', 'aria-hidden': 'true' }, cadeado(0, 0)), L('Cadeado: gasta ou publica, então pede um sim antes.', 'Padlock: it spends or publishes, so it needs a yes first.')) : null);
+  // janela: no celular, o mapa das etapas fica preso no alto, numa janela que acompanha a seta que está sendo escolhida
+  const rola = document.documentElement.classList.contains('texto-maior') || (janela && noCelular()) ? { tabindex: '0', role: 'group', 'aria-label': L('Desenho do mapa', 'Map drawing') } : {};
+  const legenda = nos.some(n => n.sensivel) ? h('p', { class: 'mapa-legenda' }, s('svg', { viewBox: '-15 -15 30 30', class: 'mapa-cadeado', 'aria-hidden': 'true' }, cadeado(0, 0)), L('Cadeado: gasta ou publica, então pede um sim antes.', 'Padlock: it spends or publishes, so it needs a yes first.')) : null;
+  const el = h('div', { class: 'mapa-desenho' }, h('div', { class: 'mapa-rolo', ...rola }, svg), janela ? null : legenda);
   // quando o mapa rola para o lado, o ponto em que a pessoa está fica no meio
-  const centra = i => { const r = svg.parentNode; if (rola.tabindex && por[i]) r.scrollLeft = por[i].x / LARG * r.scrollWidth - r.clientWidth / 2; };
+  const centra = (...is) => { const r = svg.parentNode, ps = is.map(i => por[i]).filter(Boolean); if (!rola.tabindex || !ps.length) return; const meio = k => ps.reduce((t, n) => t + n[k], 0) / ps.length; r.scrollTo({ left: meio('x') / LARG * r.scrollWidth - r.clientWidth / 2, top: meio('y') / alt * r.scrollHeight - r.clientHeight / 2, behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' }); };
   requestAnimationFrame(() => centra(nos[0].id));
   let setasEl = [];
   function pintar(setas) {
-    const usadas = [];
+    const usadas = []; limpar(gr);
     setasEl = setas.map(a => {
       const de = por[a.de], semFim = !a.para, r = semFim ? null : rota(de, por[a.para], nos, usadas);
       const rot = [a.rot ? tx(a.rot) : null, a.ficha].filter(Boolean), junto = r?.torta && rot.length > 1; // na seta inclinada, o rótulo vai em uma linha só, acima dela
       const g = s('g', { class: `mp-seta${a.nova ? ' mp-nova' : ''}` }, semFim ? [s('path', { class: 'mp-linha', d: `M${de.x} ${de.y + alturaDe(de) / 2} v26` }), s('text', { class: 'mp-nome', x: de.x, y: de.y + alturaDe(de) / 2 + 46, 'text-anchor': 'middle' }, '?')]
-        : [s('path', { class: 'mp-linha', d: r.d }), s('path', { class: 'mp-ponta', d: ponta(r) }), rot.length ? s('text', { class: 'mp-rot', ...aperta(rot, r), x: r.lx, y: junto ? r.ly : r.ly - (rot.length - 1) * 10, 'text-anchor': r.anc }, rot.map((t, i) => s('tspan', { x: junto && i ? null : r.lx, dx: junto && i ? 7 : null, dy: i && !junto ? 21 : 0, class: i ? 'mp-ficha' : null }, t))) : null]);
+        : [s('path', { class: 'mp-linha', d: r.d }), s('path', { class: 'mp-ponta', d: ponta(r) })]);
+      if (!semFim && rot.length) gr.append(s('text', { class: 'mp-rot', ...aperta(rot, r), x: r.lx, y: junto ? r.ly : r.ly - (rot.length - 1) * 10, 'text-anchor': r.anc }, rot.map((t, i) => s('tspan', { x: junto && i ? null : r.lx, dx: junto && i ? 7 : null, dy: i && !junto ? 21 : 0, class: i ? 'mp-ficha' : null }, t)))); // os rótulos ficam por cima de todas as linhas
       return { a, g };
     });
     limpar(gs).append(setasEl.map(x => x.g));
@@ -88,7 +91,7 @@ function desenho(crus, { altura, classe = '' } = {}) {
   const limparMarcas = c => { Object.values(els).forEach(e => e.classList.remove(c)); setasEl.forEach(x => x.g.classList.remove(c)); };
   const acender = ids => { limparMarcas('aceso'); ids.forEach(i => els[i]?.classList.add('aceso')); centra(ids[0]); };
   const marcar = (caminho, c) => { limparMarcas(c); caminho.forEach((id, i) => { els[id]?.classList.add(c); setasEl.filter(x => x.a.de === id && x.a.para === caminho[i + 1]).forEach(x => { x.g.classList.add(c); gs.append(x.g); }); }); }; // a seta marcada sai por cima das outras
-  return { el, pintar, acender, marcar, feitos: ids => ids.forEach(i => els[i]?.classList.add('passou')) };
+  return { el, legenda, centra, pintar, acender, marcar, feitos: ids => ids.forEach(i => els[i]?.classList.add('passou')) };
 }
 const cadeado = (x, y) => s('g', { class: 'mp-cadeado', transform: `translate(${x} ${y})` }, s('circle', { r: 13 }), s('path', { d: 'M-4 -1 V-4 a4 4 0 0 1 8 0 V-1', class: 'mp-alca' }), s('rect', { x: -6.5, y: -1.5, width: 13, height: 9, rx: 1.5 }));
 function ponta({ rumo: [dx, dy], fim: [x, y] }) { const t = 9, x0 = x + dx * 7, y0 = y + dy * 7; return `M${x0} ${y0} L${x0 - dx * t * 1.5 - dy * t * .8} ${y0 - dy * t * 1.5 - dx * t * .8} L${x0 - dx * t * 1.5 + dy * t * .8} ${y0 - dy * t * 1.5 + dx * t * .8} Z`; }
@@ -190,30 +193,30 @@ const oQueFalta = (def, d) => {
 };
 export function etapas(def, ctx) {
   const esc = def.decisoes.map(() => -1); let feita = false;
-  const ret = areaRet(), mapa = desenho(def.nos), seq = h('ol', { class: 'seq-texto' }), caixaSeq = h('div', { class: 'seq', hidden: true }, h('p', { class: 'medidor-rot' }, L('O mapa rodando', 'The map running')), seq);
+  const ret = areaRet(), mapa = desenho(def.nos, { janela: true }), seq = h('ol', { class: 'seq-texto' }), caixaSeq = h('div', { class: 'seq', hidden: true }, h('p', { class: 'medidor-rot' }, L('O mapa rodando', 'The map running')), seq);
   const montado = () => ({ ...def, setas: [...def.fixas, ...esc.flatMap((i, k) => i < 0 ? [] : def.decisoes[k].opcoes[i].setas || [])], limite: esc.some((i, k) => i >= 0 && def.decisoes[k].opcoes[i].limite) });
   const escrito = h('div', {}); // as setas em palavras, refeitas a cada escolha
   const pintar = () => { const aberto = escrito.querySelector('details')?.open, m = montado(); mapa.pintar(m.setas); mapa.marcar([], 'ruim'); limpar(escrito).append(emTexto(def.nos, m.setas)); escrito.firstChild.open = !!aberto; };
-  const cs = def.decisoes.map((d, k) => chaves(tx(d.rotulo), d.opcoes.map(o => tx(o.texto)), -1, i => { esc[k] = i; pintar(); }));
+  const cs = def.decisoes.map((d, k) => chaves(tx(d.rotulo), d.opcoes.map(o => tx(o.texto)), -1, i => { esc[k] = i; pintar(); const a = d.opcoes[i].setas || []; mapa.centra(...a.flatMap(x => [x.de, x.para])); }));
   const conf = conferirBtn(L('Rodar o mapa', 'Run the map'), () => {
     if (feita) return;
     const faltam = esc.filter(i => i < 0).length;
     if (faltam) { aviso(ret, false, faltam === 1 ? L('Falta decidir uma seta.', 'One arrow is still undecided.') : L(`Faltam ${faltam} setas por decidir.`, `${faltam} arrows are still undecided.`)); return; }
     const d = defeitoDoMapa(montado());
-    if (d) { som('erro'); mapa.marcar(d.caminho, 'ruim'); mostrarMapa(mapa.el); aviso(ret, false, oQueFalta(def, d)); ctx.aoErro?.(`etapas:${d.tipo}`); return; }
+    if (d) { som('erro'); mapa.marcar(d.caminho, 'ruim'); if (noCelular()) mapa.centra(...d.caminho.slice(-2)); else mostrarMapa(mapa.el); aviso(ret, false, oQueFalta(def, d)); ctx.aoErro?.(`etapas:${d.tipo}`); return; }
     feita = true; cs.forEach(x => { x.disabled = true; }); rodar();
   });
   async function rodar() {
-    conf.disabled = true; caixaSeq.hidden = false; mostrarMapa(mapa.el); limpar(ret);
+    conf.disabled = true; caixaSeq.hidden = false; if (!noCelular()) mostrarMapa(mapa.el); limpar(ret);
     for (const p of def.execucao) {
       if (!mapa.el.isConnected) return;
-      mapa.acender(p.nos); mapa.feitos(p.nos); seq.append(h('li', {}, h('b', {}, p.nos.map(i => nomeDe(def.nos, i)).join(' + ')), ': ', rico(p.texto, 'span'))); som('passo'); await espera(620);
+      mapa.acender(p.nos); mapa.feitos(p.nos); seq.append(h('li', {}, h('b', {}, p.nos.map(i => nomeDe(def.nos, i)).join(' + ')), ': ', rico(p.texto, 'span'))); som('passo'); if (noCelular()) seq.lastChild.scrollIntoView({ block: 'nearest' }); await espera(620);
     }
     aviso(ret, true, tx(def.pronto)); ctx.aoMeta();
   }
   pintar();
-  return { el: h('div', { class: 'bancada-mapa banc-duas' }, h('div', { class: 'mapa-controles' }, cs, caixaSeq), h('div', { class: 'mapa-folha' }, mapa.el, escrito), h('div', { class: 'mapa-le' }, h('p', { class: 'medidor-rot' }, L('O que cada etapa lê e escreve', 'What each step reads and writes')), h('ul', { class: 'mapa-estado' }, def.nos.filter(n => n.le || n.escreve).map(n => h('li', {}, h('b', {}, tx(n.texto)), ': ',
-    [n.le?.length ? L('lê ', 'reads ') + lista(n.le.map(x => tx(def.dados[x]))) : null, n.escreve?.length ? L('escreve ', 'writes ') + lista(n.escreve.map(x => tx(def.dados[x]))) : null].filter(Boolean).join('; ')))))), conf, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-mapa banc-duas com-janela' }, h('div', { class: 'mapa-controles' }, cs, caixaSeq), h('div', { class: 'mapa-folha' }, mapa.el), h('div', { class: 'mapa-le' }, mapa.legenda, h('p', { class: 'medidor-rot' }, L('O que cada etapa lê e escreve', 'What each step reads and writes')), h('ul', { class: 'mapa-estado' }, def.nos.filter(n => n.le || n.escreve).map(n => h('li', {}, h('b', {}, tx(n.texto)), ': ',
+    [n.le?.length ? L('lê ', 'reads ') + lista(n.le.map(x => tx(def.dados[x]))) : null, n.escreve?.length ? L('escreve ', 'writes ') + lista(n.escreve.map(x => tx(def.dados[x]))) : null].filter(Boolean).join('; ')))), escrito)), conf, ret, pronta: () => feita };
 }
 
 // ---------- Defeitos: revisar mapas prontos ----------
@@ -231,7 +234,7 @@ export function defeitos(def, ctx) {
     limpar(folha).append(mapa.el, emTexto(m.nos, m.setas, m.nota ? tx(m.nota) : null));
     const botoes = Object.entries(LAUDOS).map(([id, r]) => h('button', { class: 'btn alt laudo', type: 'button', 'data-laudo': id, onclick: () => decidir(id) }, L(...r)));
     limpar(mesa).append(h('p', { class: 'andar-pergunta', tabindex: '-1' }, tx(m.titulo)), m.nota ? rico(m.nota) : null, h('div', { class: 'laudos', role: 'group', 'aria-label': L('O seu laudo', 'Your verdict') }, botoes), volta);
-    if (foco) mesa.querySelector('.andar-pergunta').focus({ preventScroll: true });
+    if (foco) { mesa.querySelector('.andar-pergunta').focus({ preventScroll: true }); mesa.scrollIntoView({ block: 'start' }); } // a regra da volta tem de ser lida antes do desenho
     function decidir(id) {
       const ok = id === m.certa; fila.shift(); botoes.forEach(b => { b.disabled = true; if (b.dataset.laudo === m.certa) b.classList.add('era'); });
       const d = defeitoDoMapa(m); if (d) mapa.marcar(d.caminho, 'ruim');
@@ -257,7 +260,7 @@ export function percurso(def, ctx) {
     const p = def.passos[k];
     limpar(ret); mapa.acender([p.no]);
     if (p.queda) { caido = true; conf.hidden = true; som('erro'); seq.append(h('li', { class: 'caiu' }, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); perguntar(p); return; }
-    Object.assign(guardado, p.escreve || {}); mapa.feitos([p.no]); seq.append(h('li', {}, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); pintarEstado(); som('passo'); k++;
+    Object.assign(guardado, p.escreve || {}); mapa.feitos([p.no]); seq.append(h('li', {}, h('b', {}, nomeDe(def.nos, p.no)), ': ', rico(p.texto, 'span'))); pintarEstado(); som('passo'); if (noCelular()) seq.lastChild.scrollIntoView({ block: 'nearest' }); k++;
     if (k >= def.passos.length) { feita = true; aviso(ret, true, tx(def.pronto)); ctx.aoMeta(); }
   });
   conf.classList.add('passo-a-passo'); // botão feito para apertar várias vezes seguidas
@@ -268,8 +271,8 @@ export function percurso(def, ctx) {
       if (o.ok) { caido = false; k++; conf.hidden = false; som('prensa'); mapa.feitos([p.no]); Object.assign(guardado, p.escreve || {}); pintarEstado(); seq.append(h('li', {}, h('b', {}, L('Retomada', 'Resumed')), ': ', rico(o.fb, 'span'))); limpar(queda); conf.focus({ preventScroll: true }); anunciar(tx(o.fb)); if (k >= def.passos.length) { feita = true; ctx.aoMeta(); } return; }
       som('erro'); e.currentTarget.disabled = true; fb.className = 'cancela-volta nao'; limpar(fb).append(rico(o.fb)); ctx.aoErro?.(`percurso:${k}:${i}`);
     } }, tx(o.texto)))), fb);
-    queda.querySelector('.queda-rot').focus({ preventScroll: true }); queda.scrollIntoView({ block: 'nearest' });
+    queda.querySelector('.queda-rot').focus({ preventScroll: true }); queda.scrollIntoView({ block: noCelular() ? 'start' : 'nearest' });
   }
   mapa.pintar(def.setas); pintarEstado();
-  return { el: h('div', { class: 'bancada-mapa banc-duas' }, h('div', { class: 'mapa-controles' }, h('div', { class: 'seq' }, h('p', { class: 'medidor-rot' }, L('O que já rodou', 'What has run')), seq), queda, h('div', { class: 'estado-caixa' }, h('p', { class: 'medidor-rot' }, L('Estado salvo', 'Saved state')), estado)), h('div', { class: 'mapa-folha' }, mapa.el, emTexto(def.nos, def.setas))), conf, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-mapa banc-duas com-estado' }, h('div', { class: 'mapa-controles' }, h('div', { class: 'seq' }, h('p', { class: 'medidor-rot' }, L('O que já rodou', 'What has run')), seq), queda, h('div', { class: 'estado-caixa', tabindex: '0', role: 'group', 'aria-label': L('Estado salvo', 'Saved state') }, h('p', { class: 'medidor-rot' }, L('Estado salvo', 'Saved state')), estado)), h('div', { class: 'mapa-folha' }, mapa.el, emTexto(def.nos, def.setas))), conf, ret, pronta: () => feita };
 }

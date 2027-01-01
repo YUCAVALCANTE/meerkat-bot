@@ -37,7 +37,11 @@ export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
   const inserir = txt => {
     const i = area.value.indexOf('___');
     const [a, b] = i >= 0 ? [i, i + 3] : [area.selectionStart, area.selectionEnd];
-    area.setRangeText(txt, a, b, 'end'); som('clique'); pintar(); mostrarTrecho(a, a + txt.length);
+    // uma peça ao lado da outra não pode grudar: textoand, notachou
+    const antes = area.value.slice(0, a), depois = area.value.slice(b), palavra = /^(and|or|not|in|is|if|else)\b/;
+    const e1 = /[\w\])"']$/.test(antes) && (/^\w/.test(txt) || (/\b(and|or|not|in|is|if|else)$/.test(antes) && /^["'([]/.test(txt))) ? ' ' : '';
+    const e2 = /\w$/.test(txt) && /^\w/.test(depois) || (/[\w\])"']$/.test(txt) && palavra.test(depois)) ? ' ' : '';
+    area.setRangeText(e1 + txt + e2, a, b, 'end'); som('clique'); pintar(); mostrarTrecho(a, a + txt.length);
   };
   // no celular a folha rola para o lado: a peça que acabou de entrar tem de ficar à vista
   const mostrarTrecho = (a, b) => {

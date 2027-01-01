@@ -317,7 +317,7 @@ function rota() {
     const def = C.licoes[id], m = mundoDe(id);
     const prox = C.ordem.slice(C.ordem.indexOf(id) + 1).find(x => !nova(id) || !feita(x)); // da lição nova, quem já fez o resto do mundo vai para a próxima por fazer
     document.title = `${tx(def.titulo)} · Meerkat.bot`;
-    encerrarTela = abrirLicao(def, raiz, { C, refazer: rota, certificado: () => cursoCompleto(C), mundo: tx(m.titulo), lugar: m.lugar, aoSair: () => { montarTopo(); voltar(); }, proxima: prox ? () => { montarTopo(); location.hash = `#/licao/${prox}`; } : null });
+    encerrarTela = abrirLicao(def, raiz, { C, refazer: rota, certificado: () => cursoCompleto(C), lugar: m.lugar, aoSair: () => { montarTopo(); voltar(); }, proxima: prox ? () => { montarTopo(); location.hash = `#/licao/${prox}`; } : null });
   } else if (tela === 'revisao') {
     document.title = `${L('Revisão', 'Review')} · Meerkat.bot`;
     encerrarTela = telaRevisao(C, raiz, { aoSair: () => { montarTopo(); voltar(); } });

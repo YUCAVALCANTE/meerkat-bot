@@ -91,6 +91,16 @@ def _cai(nome):
         raise ConnectionError(&quot;caiu&quot;)
     return {**etapas, nome: g}
 
+def derruba_e_retoma():
+    salvos = []
+    try:
+        rodar(_cai(&quot;aprovar&quot;), novo(500), salvos.append)
+        print(&quot;não chegou ao sim:&quot;, RODOU)
+        return
+    except ConnectionError:
+        print(&quot;caiu em:&quot;, json.loads(salvos[-1])[&quot;onde&quot;], &quot;·&quot;, &quot;já tinha rodado:&quot;, len(RODOU))
+    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)
+    print(&quot;retomou:&quot;, r, RODOU[-2:], &quot;· pesquisas:&quot;, RODOU.count(&quot;pesquisa&quot;))
 def _retomada():
     salvos = []
     try:
@@ -125,8 +135,9 @@ def rodar(etapas, estado, salvar, limite=3):
 
 diario = []
 print(rodar(etapas, novo(500), diario.append), RODOU)
-print(rodar(etapas, novo(200), diario.append), RODOU)</code></pre>
-      <p class="conclusao">O teste derrubou o processo antes do sim e retomou: a pesquisa não rodou de novo, porque o diário guarda o estado <strong>e o lugar</strong>. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.</p>
+print(rodar(etapas, novo(200), diario.append), RODOU)
+derruba_e_retoma()  # cai antes do sim e continua do diário</code></pre>
+      <p class="conclusao">Veja na saída: o processo caiu antes do sim e retomou. A pesquisa não rodou de novo, porque o diário guarda o estado <strong>e o lugar</strong>. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.</p>
   </section>
   <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
     <p>Nó com <strong>uma</strong> tarefa, seta com destino escrito, estado salvo a cada passo. Revise no papel: todo caminho <strong>termina</strong>, toda volta tem <strong>limite</strong>, nada sensível sem <strong>sim</strong>.</p>

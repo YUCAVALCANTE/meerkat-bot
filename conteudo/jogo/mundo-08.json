@@ -1817,8 +1817,8 @@
      }
     ],
     "explicacao": {
-     "pt": "Dois nós com modelo em sete. Cada nó que vira função comum é um lugar a menos para errar.",
-     "en": "Two model nodes out of seven. Every node that becomes an ordinary function is one less place to go wrong."
+     "pt": "No mapa completo, que vem agora, são dois nós com modelo em sete. Cada nó que vira função comum é um lugar a menos para errar.",
+     "en": "The full map, coming up next, has two model nodes out of seven. Every node that becomes an ordinary function is one less place to go wrong."
     },
     "id": "m08-6.1"
    },
@@ -2402,12 +2402,12 @@
      "en": "The same map, in plain Python: a dictionary with the arrows and a loop that walks it. Complete the **conditional** arrow, the **limit** on visits and the next move."
     },
     "base": {
-     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: ___,\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if ___:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = ___ if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)",
-     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: ___,\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if ___:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = ___ if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)"
+     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: ___,\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if ___:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = ___ if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)\nderruba_e_retoma()  # cai antes do sim e continua do diário",
+     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: ___,\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if ___:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = ___ if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)\ncrash_and_resume()  # crashes before the yes and carries on from the log"
     },
     "solucao": {
-     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: \"aprovar\" if e[\"total\"] <= e[\"teto\"] else \"roteiro\",\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if visitas.get(onde, 0) >= limite:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = saida(estado) if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)",
-     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: \"approve\" if e[\"total\"] <= e[\"ceiling\"] else \"itinerary\",\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if visits.get(where, 0) >= limit:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = output(state) if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)"
+     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: \"aprovar\" if e[\"total\"] <= e[\"teto\"] else \"roteiro\",\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if visitas.get(onde, 0) >= limite:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = saida(estado) if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)\nderruba_e_retoma()  # cai antes do sim e continua do diário",
+     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: \"approve\" if e[\"total\"] <= e[\"ceiling\"] else \"itinerary\",\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if visits.get(where, 0) >= limit:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = output(state) if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)\ncrash_and_resume()  # crashes before the yes and carries on from the log"
     },
     "verifica": {
      "pt": [
@@ -2462,8 +2462,8 @@
      }
     ],
     "certo": {
-     "pt": "O teste derrubou o processo antes do sim e retomou: a pesquisa não rodou de novo, porque o diário guarda o estado **e o lugar**. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.",
-     "en": "The test crashed the process before the yes and resumed: the research did not run again, because the log keeps the state **and the place**. Here steps run one at a time. In a real system, lodging and transport go out as parallel tasks, and the next node waits for both."
+     "pt": "Veja na saída: o processo caiu antes do sim e retomou. A pesquisa não rodou de novo, porque o diário guarda o estado **e o lugar**. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.",
+     "en": "See the output: the process crashed before the yes and resumed. The research did not run again, because the log keeps the state **and the place**. Here steps run one at a time. In a real system, lodging and transport go out as parallel tasks, and the next node waits for both."
     },
     "pecas": {
      "pt": [
@@ -2482,8 +2482,8 @@
      ]
     },
     "antes": {
-     "pt": "import json\nRODOU = []  # o que rodou, na ordem\n\ndef pesquisa(e):\n    e[\"hostel\"] = [460, 180]\ndef roteiro(e):  # na primeira vez pega o mais bonito; depois, o mais barato\n    e[\"escolhido\"] = e[\"hostel\"][min(e[\"visitas\"].get(\"roteiro\", 0), 1)]\ndef conferir(e):\n    e[\"total\"] = e[\"escolhido\"] + 120\ndef aprovar(e):\n    e[\"sim\"] = e[\"lia\"]\ndef reserva(e):\n    e[\"feita\"] = True\n\ndef _anota(nome, f):\n    def g(e):\n        RODOU.append(nome)\n        f(e)\n    return g\netapas = {n: _anota(n, f) for n, f in {\"pesquisa\": pesquisa, \"roteiro\": roteiro, \"conferir\": conferir, \"aprovar\": aprovar, \"reserva\": reserva}.items()}\n\ndef novo(teto, lia=True):\n    RODOU.clear()\n    return {\"teto\": teto, \"lia\": lia, \"visitas\": {}}\ndef _cai(nome):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**etapas, nome: g}\n\ndef _retomada():\n    salvos = []\n    try:\n        rodar(_cai(\"aprovar\"), novo(500), salvos.append)\n    except ConnectionError:\n        pass\n    antes = list(RODOU)\n    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)\n    return r == \"fim\" and antes == RODOU[:len(antes)] and RODOU.count(\"pesquisa\") == 1 and RODOU[-2:] == [\"aprovar\", \"reserva\"]",
-     "en": "import json\nRAN = []  # what ran, in order\n\ndef research(e):\n    e[\"hostel\"] = [460, 180]\ndef itinerary(e):  # first time it picks the prettiest; after that, the cheapest\n    e[\"chosen\"] = e[\"hostel\"][min(e[\"visits\"].get(\"itinerary\", 0), 1)]\ndef verify(e):\n    e[\"total\"] = e[\"chosen\"] + 120\ndef approve(e):\n    e[\"yes\"] = e[\"lia\"]\ndef booking(e):\n    e[\"booked\"] = True\n\ndef _anota(name, f):\n    def g(e):\n        RAN.append(name)\n        f(e)\n    return g\nnodes = {n: _anota(n, f) for n, f in {\"research\": research, \"itinerary\": itinerary, \"verify\": verify, \"approve\": approve, \"booking\": booking}.items()}\n\ndef fresh(ceiling, lia=True):\n    RAN.clear()\n    return {\"ceiling\": ceiling, \"lia\": lia, \"visits\": {}}\ndef _cai(name):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**nodes, name: g}\n\ndef _retomada():\n    salvos = []\n    try:\n        run(_cai(\"approve\"), fresh(500), salvos.append)\n    except ConnectionError:\n        pass\n    antes = list(RAN)\n    r = run(nodes, json.loads(salvos[-1]), salvos.append)\n    return r == \"finish\" and antes == RAN[:len(antes)] and RAN.count(\"research\") == 1 and RAN[-2:] == [\"approve\", \"booking\"]"
+     "pt": "import json\nRODOU = []  # o que rodou, na ordem\n\ndef pesquisa(e):\n    e[\"hostel\"] = [460, 180]\ndef roteiro(e):  # na primeira vez pega o mais bonito; depois, o mais barato\n    e[\"escolhido\"] = e[\"hostel\"][min(e[\"visitas\"].get(\"roteiro\", 0), 1)]\ndef conferir(e):\n    e[\"total\"] = e[\"escolhido\"] + 120\ndef aprovar(e):\n    e[\"sim\"] = e[\"lia\"]\ndef reserva(e):\n    e[\"feita\"] = True\n\ndef _anota(nome, f):\n    def g(e):\n        RODOU.append(nome)\n        f(e)\n    return g\netapas = {n: _anota(n, f) for n, f in {\"pesquisa\": pesquisa, \"roteiro\": roteiro, \"conferir\": conferir, \"aprovar\": aprovar, \"reserva\": reserva}.items()}\n\ndef novo(teto, lia=True):\n    RODOU.clear()\n    return {\"teto\": teto, \"lia\": lia, \"visitas\": {}}\ndef _cai(nome):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**etapas, nome: g}\n\ndef derruba_e_retoma():\n    salvos = []\n    try:\n        rodar(_cai(\"aprovar\"), novo(500), salvos.append)\n        print(\"não chegou ao sim:\", RODOU)\n        return\n    except ConnectionError:\n        print(\"caiu em:\", json.loads(salvos[-1])[\"onde\"], \"·\", \"já tinha rodado:\", len(RODOU))\n    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)\n    print(\"retomou:\", r, RODOU[-2:], \"· pesquisas:\", RODOU.count(\"pesquisa\"))\ndef _retomada():\n    salvos = []\n    try:\n        rodar(_cai(\"aprovar\"), novo(500), salvos.append)\n    except ConnectionError:\n        pass\n    antes = list(RODOU)\n    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)\n    return r == \"fim\" and antes == RODOU[:len(antes)] and RODOU.count(\"pesquisa\") == 1 and RODOU[-2:] == [\"aprovar\", \"reserva\"]",
+     "en": "import json\nRAN = []  # what ran, in order\n\ndef research(e):\n    e[\"hostel\"] = [460, 180]\ndef itinerary(e):  # first time it picks the prettiest; after that, the cheapest\n    e[\"chosen\"] = e[\"hostel\"][min(e[\"visits\"].get(\"itinerary\", 0), 1)]\ndef verify(e):\n    e[\"total\"] = e[\"chosen\"] + 120\ndef approve(e):\n    e[\"yes\"] = e[\"lia\"]\ndef booking(e):\n    e[\"booked\"] = True\n\ndef _anota(name, f):\n    def g(e):\n        RAN.append(name)\n        f(e)\n    return g\nnodes = {n: _anota(n, f) for n, f in {\"research\": research, \"itinerary\": itinerary, \"verify\": verify, \"approve\": approve, \"booking\": booking}.items()}\n\ndef fresh(ceiling, lia=True):\n    RAN.clear()\n    return {\"ceiling\": ceiling, \"lia\": lia, \"visits\": {}}\ndef _cai(name):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**nodes, name: g}\n\ndef crash_and_resume():\n    saves = []\n    try:\n        run(_cai(\"approve\"), fresh(500), saves.append)\n        print(\"did not reach the yes:\", RAN)\n        return\n    except ConnectionError:\n        print(\"crashed at:\", json.loads(saves[-1])[\"where\"], \"·\", \"already ran:\", len(RAN))\n    r = run(nodes, json.loads(saves[-1]), saves.append)\n    print(\"resumed:\", r, RAN[-2:], \"· searches:\", RAN.count(\"research\"))\ndef _retomada():\n    saves = []\n    try:\n        run(_cai(\"approve\"), fresh(500), saves.append)\n    except ConnectionError:\n        pass\n    antes = list(RAN)\n    r = run(nodes, json.loads(saves[-1]), saves.append)\n    return r == \"finish\" and antes == RAN[:len(antes)] and RAN.count(\"research\") == 1 and RAN[-2:] == [\"approve\", \"booking\"]"
     },
     "id": "m08-6.3"
    },
@@ -3921,72 +3921,72 @@
    {
     "tipo": "escolha",
     "pergunta": {
-     "pt": "O Tico quer pôr o modelo para decidir “está no prazo de 7 dias?”. Por que essa etapa fica melhor **sem** modelo?",
-     "en": "Tico wants the model to decide “is it within the 7-day deadline?”. Why is that step better **without** a model?"
+     "pt": "Quatro pedidos chegaram ao Tico, e ele quer desenhar um mapa das etapas para todos. Em qual deles o mapa **se paga**?",
+     "en": "Four requests reached Tico, who wants to draw a map of steps for all of them. For which one does the map **pay off**?"
     },
     "opcoes": [
      {
       "texto": {
-       "pt": "É uma conta entre duas datas, e a função acerta sempre",
-       "en": "It is a sum between two dates, and a function is always right"
+       "pt": "Reembolso: confere o prazo, espera o sim do gerente e volta se o valor estiver errado",
+       "en": "Refund: check the deadline, wait for the manager's yes and go back if the amount is wrong"
       },
       "ok": true,
       "fb": {
-       "pt": "Isso. Mesma entrada, mesma resposta, sem token e fácil de testar.",
-       "en": "Yes. Same input, same answer, no tokens and easy to test."
+       "pt": "Isso. Tem desvio, espera por gente e volta: é onde o desenho mostra o que o código esconderia.",
+       "en": "Yes. It has a branch, a wait for a person and a way back: that is where the drawing shows what the code would hide."
       }
      },
      {
       "texto": {
-       "pt": "O modelo não pode ler datas que estão guardadas no estado",
-       "en": "The model cannot read dates that are stored in the state"
+       "pt": "Resumo: lê o contrato, resume e manda por e-mail, sempre nessa mesma ordem",
+       "en": "Summary: read the contract, summarise it and email it, always in that same order"
       },
       "ok": false,
       "fb": {
-       "pt": "Ele lê qualquer texto que você mandar. O problema é confiar a conta a ele.",
-       "en": "It can read any text you send. The trouble is trusting it with the sum."
+       "pt": "Três passos em fila são três linhas de código. O mapa só enfeitaria.",
+       "en": "Three steps in a row are three lines of code. The map would only be decoration."
       }
      },
      {
       "texto": {
-       "pt": "Um mapa só pode ter dois nós com modelo, e eles já estão usados",
-       "en": "A map may only have two model nodes, and both are already taken"
+       "pt": "Contato: descobre quem administra o bloco da obra que a empresa Duna está fazendo",
+       "en": "Contact: find out who manages the block where the Duna company is doing its works"
       },
       "ok": false,
       "fb": {
-       "pt": "Não existe essa cota. Cada nó se justifica sozinho.",
-       "en": "There is no such quota. Each node justifies itself."
+       "pt": "Aqui o mapa é outro: quem liga com quem é **conhecimento**, trabalho para o GraphRAG do mundo 06.",
+       "en": "This needs the other map: who links to whom is **knowledge**, a job for GraphRAG from world 06."
       }
      },
      {
       "texto": {
-       "pt": "Toda etapa que vem depois de um modelo precisa ser uma função",
-       "en": "Every step that comes after a model has to be a function"
+       "pt": "Pesquisa: busca e lê páginas até achar a resposta, com um teto de oito passos",
+       "en": "Research: search and read pages until the answer turns up, with a ceiling of eight steps"
       },
       "ok": false,
       "fb": {
-       "pt": "Um modelo pode seguir outro, como em escrever e criticar.",
-       "en": "One model can follow another, as in write and critique."
+       "pt": "É um laço só, com freio. Você já escreveu esse, sem precisar de mapa.",
+       "en": "It is a single loop with a brake. You already wrote that one, with no map needed."
       }
      }
     ],
     "pistas": [
      {
-      "pt": "O que muda de uma devolução para outra: o texto ou a regra?",
-      "en": "What changes from one return to the next: the text or the rule?"
+      "pt": "Procure desvio, volta, espera por gente ou partes em paralelo.",
+      "en": "Look for branches, ways back, waits for people or parallel parts."
      },
      {
-      "pt": "`(hoje - compra).days <= 7` responde. Precisa interpretar alguma coisa?",
-      "en": "`(today - bought).days <= 7` answers it. Is there anything to interpret?"
+      "pt": "Um dos pedidos pergunta **quem liga com quem**. Esse mapa organiza conhecimento, não trabalho.",
+      "en": "One of the requests asks **who links to whom**. That map organises knowledge, not work."
      },
      {
-      "pt": "Para saber se 9 é maior que 7, ninguém pede a opinião de um especialista.",
-      "en": "To know whether 9 is greater than 7, nobody asks for an expert opinion."
+      "pt": "Para ir à padaria da esquina ninguém abre o mapa. Para uma viagem com três conexões e um visto, sim.",
+      "en": "Nobody opens a map to walk to the corner bakery. For a trip with three connections and a visa, you do."
      }
     ],
     "explicacao": {
-     "pt": "Modelo onde há texto para entender ou escrever. Função onde há regra. O mapa deixa essa divisão à vista.",
-     "en": "A model where there is text to understand or write. A function where there is a rule. The map keeps that split in plain sight."
+     "pt": "Mapa de etapas para trabalho com desvio, volta ou espera. GraphRAG para pergunta que atravessa documentos. Para o resto, o código simples ganha.",
+     "en": "A map of steps for work with branches, ways back or waits. GraphRAG for questions that cut across documents. For everything else, simple code wins."
     },
     "id": "m08-6.7"
    }

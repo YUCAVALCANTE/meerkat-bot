@@ -259,7 +259,7 @@ if (!quais || quais.includes('telas')) {
   const antigo = comConcluidas(IDS.length); NOVAS.forEach(id => delete antigo.licoes[id]);
   ok(NOVAS.length === 2 && Object.keys(antigo.licoes).length === 60, `o certificado pede 60; sem as novas sobraram ${Object.keys(antigo.licoes).length}`);
   p = await novaPagina(antigo);
-  await p.goto(`${BASE}?lang=pt#/certificado`); await p.waitForTimeout(500);
+  await p.goto(`${BASE}?lang=pt#/certificado`); await p.locator('.certificado, .diploma-espera').first().waitFor({ state: 'attached', timeout: 15000 });
   ok(await p.locator('.certificado').count() > 0, 'quem já tinha as 60 perdeu o certificado');
   await p.goto(`${BASE}?lang=pt#/`); await p.waitForSelector('.marcos', { state: 'attached' });
   ok(await p.locator('.carimbo-mini').count() === 10, 'quem já tinha as 60 perdeu o "impresso" de algum mundo');

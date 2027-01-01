@@ -1892,8 +1892,8 @@
       },
       "ok": false,
       "fb": {
-       "pt": "Com sete fichas funciona. Com nota zero entre 4.000, a F3 não entra nem com 50, e você paga as 50 sempre.",
-       "en": "It works with seven cards. With a score of zero among 4,000, F3 does not make it even with 50, and you pay for all 50 every time."
+       "pt": "Neste acervo pequeno funciona. Num acervo de 4.000 fichas, com nota zero, a F3 não entra nem com 50, e você paga as 50 sempre.",
+       "en": "It works in this small library. In a library of 4,000 cards, with a score of zero, F3 does not make it even with 50, and you pay for all 50 every time."
       }
      }
     ],
@@ -2011,7 +2011,7 @@
        },
        "tipo": "empresa",
        "x": 95,
-       "y": 45
+       "y": 38
       },
       {
        "id": "serra",
@@ -2021,7 +2021,7 @@
        },
        "tipo": "empresa",
        "x": 305,
-       "y": 45
+       "y": 38
       },
       {
        "id": "piscina",
@@ -2031,7 +2031,7 @@
        },
        "tipo": "obra",
        "x": 95,
-       "y": 155
+       "y": 136
       },
       {
        "id": "telhado",
@@ -2041,7 +2041,7 @@
        },
        "tipo": "obra",
        "x": 305,
-       "y": 155
+       "y": 136
       },
       {
        "id": "blocob",
@@ -2051,7 +2051,7 @@
        },
        "tipo": "lugar",
        "x": 95,
-       "y": 265
+       "y": 234
       },
       {
        "id": "blocoa",
@@ -2061,7 +2061,7 @@
        },
        "tipo": "lugar",
        "x": 305,
-       "y": 360
+       "y": 318
       },
       {
        "id": "ana",
@@ -2071,7 +2071,7 @@
        },
        "tipo": "gente",
        "x": 95,
-       "y": 395
+       "y": 344
       },
       {
        "id": "beto",
@@ -2081,7 +2081,7 @@
        },
        "tipo": "gente",
        "x": 305,
-       "y": 470
+       "y": 416
       }
      ],
      "relacoes": [
@@ -2342,7 +2342,7 @@
        },
        "tipo": "empresa",
        "x": 95,
-       "y": 45
+       "y": 38
       },
       {
        "id": "serra",
@@ -2352,7 +2352,7 @@
        },
        "tipo": "empresa",
        "x": 305,
-       "y": 45
+       "y": 38
       },
       {
        "id": "piscina",
@@ -2362,7 +2362,7 @@
        },
        "tipo": "obra",
        "x": 95,
-       "y": 155
+       "y": 136
       },
       {
        "id": "telhado",
@@ -2372,7 +2372,7 @@
        },
        "tipo": "obra",
        "x": 305,
-       "y": 155
+       "y": 136
       },
       {
        "id": "blocob",
@@ -2382,7 +2382,7 @@
        },
        "tipo": "lugar",
        "x": 95,
-       "y": 265
+       "y": 234
       },
       {
        "id": "blocoa",
@@ -2392,7 +2392,7 @@
        },
        "tipo": "lugar",
        "x": 305,
-       "y": 360
+       "y": 318
       },
       {
        "id": "ana",
@@ -2402,7 +2402,7 @@
        },
        "tipo": "gente",
        "x": 95,
-       "y": 395
+       "y": 344
       },
       {
        "id": "beto",
@@ -2412,7 +2412,7 @@
        },
        "tipo": "gente",
        "x": 305,
-       "y": 470
+       "y": 416
       }
      ],
      "setas": [
@@ -2532,27 +2532,31 @@
      }
     ],
     "explicacao": {
-     "pt": "O Beto estava ali, no desenho, pertinho do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.",
-     "en": "Beto was right there in the drawing, close to the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card."
+     "pt": "O Beto estava ali, no desenho, na mesma coluna do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.",
+     "en": "Beto was right there in the drawing, in the same column as the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card."
     },
     "id": "m06-6.4"
    },
    {
     "tipo": "codigo",
     "pergunta": {
-     "pt": "Agora o código anda. Complete o passeio com limite de saltos e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
-     "en": "Now the code walks. Complete the walk with its hop limit and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."
+     "pt": "Agora o código anda. Uma **fila** guarda cada lugar a visitar junto com a trilha até ele; o laço tira o primeiro, olha as setas que saem dali e põe os vizinhos no fim. Complete o limite de saltos, a trilha que vai para a fila e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
+     "en": "Now the code walks. A **queue** keeps each place to visit together with the trail up to it; the loop takes the first one, looks at the arrows leaving it and puts the neighbours at the end. Complete the hop limit, the trail that goes into the queue and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."
     },
     "base": {
-     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == ___:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], ___))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if ___:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
-     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == ___:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], ___))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if ___:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
+     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    # fila: cada lugar a visitar, com a trilha de setas até ele\n    # longe: a trilha mais comprida, para contar até onde deu\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == ___:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], ___))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if ___:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
+     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    # queue: each place to visit, with the trail of arrows up to it\n    # farthest: the longest trail, to say how far we got\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == ___:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], ___))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if ___:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
     },
     "solucao": {
-     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == saltos:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], nova))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if not achou:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
-     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == hops:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], longer))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if not found:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
+     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    # fila: cada lugar a visitar, com a trilha de setas até ele\n    # longe: a trilha mais comprida, para contar até onde deu\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == saltos:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], nova))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if not achou:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
+     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    # queue: each place to visit, with the trail of arrows up to it\n    # farthest: the longest trail, to say how far we got\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == hops:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], longer))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if not found:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
     },
     "verifica": {
      "pt": [
+      {
+       "teste": "not (andar(mapa, \"Duna\", ADM)[1] and responder(mapa, \"Duna\").startswith(\"Não sei\"))",
+       "fb": "O passeio achou a Ana, e mesmo assim saiu “não sei”. Confira o último `if`: a saída honesta é para quando **não** achou."
+      },
       {
        "teste": "responder(mapa, \"Duna\") == \"Fale com Ana [F1] [F2] [F3]\"",
        "fb": "A resposta deveria ser a Ana, com as três fichas do caminho. Ao pôr na fila, leve a trilha **já com** a seta nova."
@@ -2575,6 +2579,10 @@
       }
      ],
      "en": [
+      {
+       "teste": "not (walk(graph, \"Duna\", MANAGED)[1] and answer(graph, \"Duna\").startswith(\"I don't know\"))",
+       "fb": "The walk found Ana, and it still said “I don't know”. Check the last `if`: the honest way out is for when it did **not** find anyone."
+      },
       {
        "teste": "answer(graph, \"Duna\") == \"Talk to Ana [F1] [F2] [F3]\"",
        "fb": "The answer should be Ana, with the three cards on the path. When queueing, carry the trail **including** the new arrow."

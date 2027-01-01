@@ -145,6 +145,9 @@ export function abrirLicao(def, raiz, opts = {}) {
     const rosto = bicho(quemLado || 'meerkat', 'ret-bicho'); posar(rosto, ok ? 'feliz' : 'erro');
     limpar(retornoEl).append(rosto, h('div', { class: 'ret-icone', 'aria-hidden': 'true' }, icone(ok ? 'certo' : 'errado')),
       h('div', { class: 'ret-txt', tabindex: '0', role: 'group', 'aria-label': L('Resultado', 'Result') }, h('p', { class: 'ret-titulo' }, titulo), ...linhas.filter(Boolean).map(x => x instanceof Node ? x : rico(x))));
+    // texto maior que a faixa: a beira de baixo some aos poucos, para mostrar que ainda há o que ler
+    const txt = retornoEl.querySelector('.ret-txt'), ver = () => txt.classList.toggle('tem-mais', txt.scrollHeight - txt.scrollTop - txt.clientHeight > 6);
+    txt.addEventListener('scroll', ver, { passive: true }); requestAnimationFrame(ver);
   }
   function avancar() {
     pos++;
@@ -181,6 +184,7 @@ export function abrirLicao(def, raiz, opts = {}) {
       const ult = nPista === pistas.length - 1;
       pistasEl.append(h('div', { class: `pista ${ult ? 'pista-exemplo' : ''}` }, h('p', { class: 'pista-rot' }, ult ? L('Exemplo resolvido', 'Worked example') : L(`Pista ${nPista + 1}`, `Hint ${nPista + 1}`)), rico(pistas[nPista])));
       nPista++; pistasUsadas++; som('clique');
+      pistasEl.lastChild.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' });
       btnPista.textContent = L(`Ver pista (${nPista}/${pistas.length})`, `Show hint (${nPista}/${pistas.length})`);
       btnPista.disabled = nPista >= pistas.length;
       ev('resposta', { licao: def.id, exercicio: ex.id, detalhe: `pista${nPista}` });
