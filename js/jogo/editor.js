@@ -37,7 +37,15 @@ export function criarEditor({ codigo, pecas = [], rotulo, aoMudar }) {
   const inserir = txt => {
     const i = area.value.indexOf('___');
     const [a, b] = i >= 0 ? [i, i + 3] : [area.selectionStart, area.selectionEnd];
-    area.setRangeText(txt, a, b, 'end'); som('clique'); pintar();
+    area.setRangeText(txt, a, b, 'end'); som('clique'); pintar(); mostrarTrecho(a, a + txt.length);
+  };
+  // no celular a folha rola para o lado: a peça que acabou de entrar tem de ficar à vista
+  const mostrarTrecho = (a, b) => {
+    const folha = cores.closest('.ed-folha'), antes = area.value.slice(0, a).split('\n'), linha = cores.children[antes.length - 1];
+    if (!folha || !linha || folha.scrollWidth <= folha.clientWidth) return;
+    const r = document.createRange(); r.selectNodeContents(linha);
+    const letra = r.getBoundingClientRect().width / linha.textContent.length, x = linha.offsetLeft + antes.at(-1).length * letra, larg = (b - a) * letra;
+    folha.scrollLeft = Math.max(0, Math.min(x - 48, x + larg + 24 - folha.clientWidth > x - 48 ? x - 48 : x + larg + 24 - folha.clientWidth));
   };
   area.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) { // mantém o recuo da linha de cima

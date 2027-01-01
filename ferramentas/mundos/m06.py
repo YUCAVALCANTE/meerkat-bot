@@ -1,9 +1,11 @@
 """Mundo 06 · Sources: RAG ponta a ponta, recorte, citação conferida, abstenção, reordenação e permissões."""
-from base import P, b_classificar, b_contexto, b_limiar, b_rastro, b_recorte, banca, codigo, escolha, glossario, ideia, licao, numero, ops
+from base import P, b_andar, b_classificar, b_contexto, b_ligar, b_limiar, b_rastro, b_recorte, banca, codigo, escolha, glossario, ideia, licao, nos_, numero, ops, seta
 
 glossario({"reescrever": "rewrite", "REESCRITA": "REWRITE", "solta": "standalone", "achar": "find_doc", "tabela": "table", "cabecalho": "header", "linhas_em_frases": "rows_to_text", "SAIDA": "EXIT", "enviados": "sent", "secoes": "sections", "max_palavras": "max_words", "muitos": "many", "poucos": "few", "funil": "funnel", "vigente": "current", "publico": "audience", "pode": "allowed", "contexto": "context", "acervo": "library", "montar": "build", "citadas": "cited", "citacoes": "citations", "permitidas": "allowed_ids", "sem_fonte": "unsourced", "frase": "sentence", "frases": "sentences", "pedaco": "chunk", "pedacos": "chunks",
            "recortar": "split", "tamanho": "size", "sobra": "overlap", "passo": "step", "melhores": "top", "corte": "cutoff", "seguro": "safe_text", "reordenar": "rerank", "candidatos": "candidates", "vigentes": "current_docs",
-           "secao": "section", "titulo": "title", "avaliar": "evaluate", "fundamentada": "grounded", "recusou": "refused", "gabarito": "answer_key", "consulta": "query", "completa": "standalone", "conferida": "verified", "tem": "has"})
+           "secao": "section", "titulo": "title", "avaliar": "evaluate", "fundamentada": "grounded", "recusou": "refused", "gabarito": "answer_key", "consulta": "query", "completa": "standalone", "conferida": "verified", "tem": "has",
+           "relacoes": "relations", "aceitas": "accepted", "revisar": "to_review", "origem": "origin", "liga": "link", "destino": "target", "fichas": "cards", "separar": "sort_out", "extrair": "extract", "andar": "walk", "inicio": "start", "procura": "goal", "saltos": "hops", "fila": "queue",
+           "trilha": "trail", "lugar": "place", "longe": "farthest", "nova": "longer", "vistos": "seen", "mapa": "graph", "achou": "found", "provas": "proof", "fim": "end", "ADM": "MANAGED"})
 
 MUNDO = {"numero": "06", "nome": "Sources", "lugar": "m06", "ato": 2,
          "titulo": P("Nenhuma resposta sem fonte", "No answer without a source"),
@@ -30,6 +32,104 @@ REG_EN = """Article 12. Works and renovations are allowed Monday to Friday, 8am 
 Article 13. The resident must tell the front desk 2 days in advance and give the name and document of every worker who will be coming.
 
 Article 14. Rubble must be removed by the resident, in closed bags, using the service elevator. The fine for rubble left in shared areas is 200 per day."""
+
+# ---------- o mapa de quem liga com quem (GraphRAG) ----------
+NOS6 = nos_([
+    ("duna", ("Empresa Duna", "Duna company"), "empresa", 95, 45), ("serra", ("Empresa Serra", "Serra company"), "empresa", 305, 45),
+    ("piscina", ("Obra da piscina", "Pool works"), "obra", 95, 155), ("telhado", ("Obra do telhado", "Roof works"), "obra", 305, 155),
+    ("blocob", ("Bloco B", "Block B"), "lugar", 95, 265), ("blocoa", ("Bloco A", "Block A"), "lugar", 305, 360),
+    ("ana", ("Ana", "Ana"), "gente", 95, 395), ("beto", ("Beto", "Beto"), "gente", 305, 470)])
+SETAS6 = [seta("duna", "piscina", ("faz", "is doing"), "F1"), seta("piscina", "blocob", ("fica a cargo de", "belongs to"), "F2"), seta("blocob", "ana", ("gerido por", "managed by"), "F3"),
+          seta("blocob", "blocoa", ("vizinho de", "next to"), "F4"), seta("blocoa", "beto", ("gerido por", "managed by"), "F5"), seta("serra", "telhado", ("faz", "is doing"), "F6")]
+
+FICHAS6 = '''
+fichas = {
+    "F1": "«A empresa Duna faz a obra da piscina.|The Duna company is doing the pool works.»",
+    "F2": "«A obra da piscina é responsabilidade do Bloco B.|The pool works are the responsibility of Block B.»",
+    "F5": "«O síndico do Bloco A é Beto.|The manager of Block A is Beto.»",
+}
+'''
+CODIGO6A = '''
+import json
+from meerkat import Client
+
+cliente = Client(script=[json.dumps([
+    {"origem": "Duna", "liga": "«faz|is doing»", "destino": "«obra da piscina|pool works»", "fonte": "F1"},
+    {"origem": "«obra da piscina|pool works»", "liga": "«fica a cargo de|belongs to»", "destino": "«Bloco B|Block B»", "fonte": "F2"},
+    {"origem": "«obra do telhado|roof works»", "liga": "«fica a cargo de|belongs to»", "destino": "«Bloco A|Block A»", "fonte": "F5"},
+    {"origem": "Serra", "liga": "«faz|is doing»", "destino": "«obra da piscina|pool works»", "fonte": "F9"},
+])])
+
+def extrair(fichas):
+    acervo = "\\n".join(f"[{id}] {texto}" for id, texto in fichas.items())
+    r = cliente.create(model="mini", max_tokens=400, system="«Liste as ligações em JSON: origem, liga, destino e a fonte de cada uma.|List the links as JSON: origin, link, target and the source of each one.»",
+                       messages=[{"role": "user", "content": acervo}])
+    return json.loads(r.text)
+
+def separar(relacoes, fichas):
+    aceitas, revisar = [], []
+    for r in relacoes:
+        texto = fichas.get(r["fonte"], "")  # «ficha que não existe vira texto vazio|a card that does not exist becomes empty text»
+        if @@:
+            aceitas.append(r)
+        else:
+            revisar.append(r)
+    return aceitas, revisar
+
+aceitas, revisar = separar(extrair(fichas), fichas)
+for r in aceitas:
+    print("«aceita |accepted»", r["fonte"], r["origem"], "->", r["destino"])
+for r in revisar:
+    print("«revisar|review  »", r["fonte"], r["origem"], "->", r["destino"])
+'''
+MAPA6 = '''
+ADM = "«gerido por|managed by»"
+mapa = [
+    {"origem": "Duna", "liga": "«faz|is doing»", "destino": "«obra da piscina|pool works»", "fonte": "F1"},
+    {"origem": "«obra da piscina|pool works»", "liga": "«fica a cargo de|belongs to»", "destino": "«Bloco B|Block B»", "fonte": "F2"},
+    {"origem": "«Bloco B|Block B»", "liga": ADM, "destino": "Ana", "fonte": "F3"},
+    {"origem": "«Bloco B|Block B»", "liga": "«vizinho de|next to»", "destino": "«Bloco A|Block A»", "fonte": "F4"},
+    {"origem": "«Bloco A|Block A»", "liga": ADM, "destino": "Beto", "fonte": "F5"},
+    {"origem": "Serra", "liga": "«faz|is doing»", "destino": "«obra do telhado|roof works»", "fonte": "F6"},
+]
+def _sem(f):
+    return [r for r in mapa if r["fonte"] != f]
+def _troca(f, quem):
+    return [{**r, "destino": quem} if r["fonte"] == f else r for r in mapa]
+'''
+CODIGO6B = '''
+from collections import deque
+
+def andar(relacoes, inicio, procura, saltos=3):
+    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []
+    while fila:
+        lugar, trilha = fila.popleft()
+        if len(trilha) > len(longe):
+            longe = trilha
+        if len(trilha) == @1:
+            continue  # «daqui não se anda mais|no walking further from here»
+        for r in relacoes:
+            if r["origem"] == lugar and r["destino"] not in vistos:
+                vistos.add(r["destino"])
+                nova = trilha + [r]
+                if r["liga"] == procura:
+                    return nova, True
+                fila.append((r["destino"], @2))
+    return longe, False
+
+def responder(relacoes, inicio):
+    trilha, achou = andar(relacoes, inicio, ADM)
+    fim = trilha[-1]["destino"] if trilha else inicio
+    provas = " ".join(f"[{r['fonte']}]" for r in trilha)
+    if @3:
+        return f"«Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim}|I don't know: no “{MANAGED}” arrow on the way. I got as far as {end}» {provas}"
+    return f"«Fale com|Talk to» {fim} {provas}"
+
+print(responder(mapa, "Duna"))
+print(responder(_troca("F3", "Célia"), "Duna"))  # «trocou a síndica|new manager»
+print(responder(_sem("F3"), "Duna"))  # «rasgou a ficha dela|tore up the manager's card»
+print(responder(mapa, "Serra"))
+'''
 
 LICOES = [
     licao(("Da pergunta à resposta com fonte", "From question to sourced answer"), 6, [
@@ -477,6 +577,91 @@ print(achar(Client(script=["«posso usar furadeira no domingo?|can I use a drill
                 ("Contexto longo e busca convivem: busque os documentos certos e mande cada um **inteiro**, em vez de migalhas.", "Long context and search coexist: search for the right documents and send each one **whole**, instead of crumbs.")),
     ], ("Muitos pela busca, poucos pelo **reordenador**. Reescreva a pergunta com a conversa, filtre versão e permissão no **código**, antes de tudo.", "Many from search, few from the **reranker**. Rewrite the question using the conversation, and filter version and permission in **code**, before everything."),
         seo=("reranker-e-reescrita-de-pergunta-rag", "Reranker, reescrita de pergunta e permissões em RAG", "Como refinar a busca de um RAG com reordenador, tratar perguntas de continuação e filtrar documentos por permissão.")),
+
+    licao(("O mapa de quem liga com quem", "The map of who connects to whom"), 12, [
+        ideia(("A resposta espalhada", "The scattered answer"), [
+            ("Dona Ocre perguntou: “com quem eu falo sobre a obra da empresa Duna?”. Nenhuma ficha tem essa resposta. Uma diz qual é a obra, outra diz de que bloco ela é, a terceira diz quem administra o bloco.",
+             "Dona Ocre asked: “who do I talk to about the Duna company's works?”. No card has that answer. One says which works they are, another says which block they belong to, a third says who manages the block."),
+            ("Citar e recusar, a busca deste mundo já sabe. Mas ela traz trechos **parecidos com a pergunta**. A ficha que fecha a resposta não se parece em nada com ela: nem fala de obra, nem fala da Duna.",
+             "This world's search can already cite and decline. But it brings passages that **look like the question**. The card that completes the answer looks nothing like it: it mentions neither works nor Duna.")], quem="tico"),
+        ideia(("Pontos, setas e a ficha de prova", "Dots, arrows and the card that proves it"), [
+            ("**GraphRAG** troca a pilha de trechos por um mapa. Cada pessoa, lugar ou obra é um **ponto** (entidade). Cada seta é uma **ligação** (relação), e guarda a ficha de onde saiu. Para responder, o código anda pelas setas.",
+             "**GraphRAG** swaps the pile of passages for a map. Each person, place or job is a **dot** (an entity). Each arrow is a **link** (a relation), and it keeps the card it came from. To answer, code walks along the arrows."),
+            ("Andar tem limite de **saltos**. Com saltos demais, tudo liga com tudo: a Ana é vizinha do Beto, que conhece a Duna, que pintou o portão. E a resposta cita **todas** as fichas do caminho, não só a última.",
+             "Walking has a limit on **hops**. With too many hops, everything connects to everything: Ana is Beto's neighbour, who knows Duna, who painted the gate. And the answer cites **every** card on the path, not just the last one.")],
+            termo=(("GraphRAG", "GraphRAG"), ("RAG que busca em um mapa de entidades e relações tirado dos documentos. A resposta vem de um caminho, com a fonte de cada passo.", "RAG that searches a map of entities and relations taken from the documents. The answer comes from a path, with a source for each step."))),
+        ideia(("O mapa custa caro", "The map is expensive"), [
+            ("Para montar o mapa, um modelo lê o acervo **inteiro** antes da primeira pergunta. E uma ligação tirada errada contamina toda resposta que passa por ela. Por isso o código confere cada seta contra a ficha.",
+             "To build the map, a model reads the **whole** library before the first question. And one wrongly extracted link contaminates every answer that goes through it. That is why code checks each arrow against its card."),
+            ("O mapa serve a mais um tipo de pergunta: a que fala do acervo todo, como “quais são as reclamações mais comuns?”. Ele junta os pontos mais ligados em **grupos** e escreve um resumo de cada um. A resposta sai dos resumos.",
+             "The map serves one more kind of question: the kind about the whole library, such as “what are the most common complaints?”. It gathers closely linked dots into **groups** and writes a summary of each. The answer comes from the summaries."),
+            ("Se a resposta mora em **um** trecho só, fique com a busca comum: mais simples, mais barata e com menos peças para quebrar.",
+             "If the answer lives in **one** passage, stay with ordinary search: simpler, cheaper and with fewer parts to break.")], quem="ocre"),
+    ], [
+        escolha(("“Com quem eu falo sobre a obra da empresa Duna?” A busca mandou as **três** melhores fichas ao modelo, e ele respondeu “Não sei”. O que faltou?", "“Who do I talk to about the Duna company's works?” Search sent the **three** best cards to the model, and it answered “I don't know”. What was missing?"),
+                ops(("A F3, que só se liga à pergunta passando pelo Bloco B", "F3, which connects to the question only through Block B", "Isso. Duna leva à piscina, a piscina leva ao Bloco B, e o Bloco B leva à Ana. A busca só mede parecença com a pergunta.", "Yes. Duna leads to the pool, the pool leads to Block B, and Block B leads to Ana. Search only measures likeness to the question."),
+                    ("A F6, que tirou nota maior e precisa vir mais destacada", "F6, which scored higher and needs to stand out even more", "A F6 é da Serra, outra empresa. Parece muito com a pergunta e não ajuda em nada.", "F6 is about Serra, another company. It looks a lot like the question and helps with nothing."),
+                    ("Um modelo maior, que adivinhe quem administra o bloco", "A larger model, able to guess who manages the block", "O nome da Ana não chegou ao modelo. Adivinhar nome de pessoa é o que a gente quer evitar.", "Ana's name never reached the model. Guessing people's names is what we want to avoid."),
+                    ("Mandar 50 fichas em toda pergunta, para a F3 entrar", "Sending 50 cards with every question, so F3 gets in", "Com sete fichas funciona. Com nota zero entre 4.000, a F3 não entra nem com 50, e você paga as 50 sempre.", "It works with seven cards. With a score of zero among 4,000, F3 does not make it even with 50, and you pay for all 50 every time.")),
+                [("Leia a F3. Que palavra dela aparece na pergunta?", "Read F3. Which of its words appears in the question?"), ("Siga os nomes: Duna está na F1, a piscina está na F1 e na F2, o Bloco B está na F2 e na...", "Follow the names: Duna is in F1, the pool is in F1 and F2, Block B is in F2 and in..."), ("“Quem é a avó da Bia?” Uma ficha diz que a mãe da Bia é a Rosa. Outra diz que a mãe da Rosa é a Nair. A segunda nem cita a Bia.", "“Who is Bia's grandmother?” One card says Bia's mother is Rosa. Another says Rosa's mother is Nair. The second never mentions Bia.")],
+                ("A ficha que fecha a resposta teve nota zero. Ela não se parece com a pergunta: ela se liga a outra ficha.", "The card that completes the answer scored zero. It does not look like the question: it links to another card."),
+                tabela={"colunas": [P("ficha", "card"), P("texto", "text"), P("nota", "score")], "linhas": [
+                    ["F6", P("A empresa Serra faz a obra do telhado.", "The Serra company is doing the roof works."), P("0,75", "0.65")],
+                    ["F1", P("A empresa Duna faz a obra da piscina.", "The Duna company is doing the pool works."), P("0,67", "0.37")],
+                    ["F2", P("A obra da piscina é responsabilidade do Bloco B.", "The pool works are the responsibility of Block B."), P("0,57", "0.22")],
+                    ["F7", P("A piscina funciona das 7h às 22h.", "The pool opens from 7am to 10pm."), P("0,05", "0.17")],
+                    ["F3", P("A síndica do Bloco B é Ana.", "The manager of Block B is Ana."), P("0,00", "0.00")]],
+                    "legenda": P("Notas da busca por sentido: só as três primeiras foram ao modelo", "Scores from the search by meaning: only the top three went to the model")}),
+        banca(("Monte o mapa. Leia cada ficha e diga **quem** liga com **quem**, e como. As fichas F4 e F5 eu já liguei.", "Build the map. Read each card and say **who** links to **whom**, and how. I have already linked cards F4 and F5."),
+              b_ligar(NOS6, {"faz": ("faz", "is doing"), "resp": ("fica a cargo de", "belongs to"), "adm": ("gerido por", "managed by"), "viz": ("vizinho de", "next to")}, [
+                  ("F1", ("A empresa Duna faz a obra da piscina.", "The Duna company is doing the pool works."), ("duna", "faz", "piscina"), ("Quem faz é a empresa. O que ela faz é a obra.", "The company is the one doing it. What it does is the works.")),
+                  ("F2", ("A obra da piscina é responsabilidade do Bloco B.", "The pool works are the responsibility of Block B."), ("piscina", "resp", "blocob"), ("A frase começa na obra e termina em quem responde por ela.", "The sentence starts at the works and ends at whoever answers for them.")),
+                  ("F3", ("A síndica do Bloco B é Ana.", "The manager of Block B is Ana."), ("blocob", "adm", "ana"), ("Saia do bloco e chegue na pessoa. “Síndica” e “síndico” viram a mesma ligação: gerido por.", "Start at the block and end at the person. Use the same link name for every manager: managed by.")),
+                  ("F6", ("A empresa Serra faz a obra do telhado.", "The Serra company is doing the roof works."), ("serra", "faz", "telhado"), ("Igual à F1, com outra empresa e outra obra.", "Same as F1, with another company and other works.")),
+                  ("F7", ("A piscina funciona das 7h às 22h.", "The pool opens from 7am to 10pm."), None, ("Horário é um fato sobre a piscina. Não há dois pontos do mapa nesta frase.", "Opening hours are a fact about the pool. There are not two dots from the map in this sentence."))],
+                  [seta("blocob", "blocoa", ("vizinho de", "next to"), "F4"), seta("blocoa", "beto", ("gerido por", "managed by"), "F5")]),
+              [("Que dois nomes do mapa aparecem na mesma frase?", "Which two names on the map appear in the same sentence?"), ("Comece pelo nome que **faz** ou que **tem** alguma coisa. A seta vai dele para o outro.", "Start from the name that **does** or **has** something. The arrow goes from it to the other."), ("“O zelador do Bloco C é o Caio” vira: Bloco C, cuidado por, Caio.", "“The caretaker of Block C is Caio” becomes: Block C, looked after by, Caio.")],
+              ("Repare no telhado: a Serra chega nele, e dali não sai seta nenhuma. Nenhuma ficha diz de que bloco é aquela obra. Guarde isso.", "Notice the roof: Serra leads to it, and no arrow leaves it. No card says which block those works belong to. Keep that in mind.")),
+        codigo(("Com 4.000 fichas, quem tira as ligações é um modelo, e ele erra. Aceite uma ligação só se a ficha citada **existir** e trouxer **os dois nomes**. O resto vai para revisão.",
+                "With 4,000 cards, a model extracts the links, and it makes mistakes. Accept a link only if the cited card **exists** and contains **both names**. The rest goes to review."),
+               CODIGO6A.replace("@@", "___"), CODIGO6A.replace("@@", 'r["origem"] in texto and r["destino"] in texto'),
+               [('separar([{"origem": "Duna", "liga": "x", "destino": "«telhado|roof»", "fonte": "F1"}], fichas)[0] == []', "A F1 fala da Duna, mas não fala do telhado. Os **dois** nomes precisam estar no texto.", "F1 mentions Duna but not the roof. **Both** names must be in the text."),
+                ('separar([{"origem": "«telhado|roof»", "liga": "x", "destino": "Duna", "fonte": "F1"}], fichas)[0] == []', "Faltou conferir a origem também.", "The origin needs checking too."),
+                ('len(aceitas) == 2', "Duas ligações têm prova e deveriam ser aceitas.", "Two links have proof and should be accepted."),
+                ('{r["fonte"] for r in revisar} == {"F5", "F9"}', "Deveriam ir para revisão a da F5, que não fala do telhado, e a da F9, que não existe.", "The ones for review are F5, which does not mention the roof, and F9, which does not exist.")],
+               [("O que precisa estar escrito na ficha para a seta valer?", "What must be written on the card for the arrow to count?"), ("`nome in texto` diz se o nome aparece. Junte duas perguntas com `and`.", "`name in text` tells you whether the name appears. Join two questions with `and`."), ("`\"Ana\" in t and \"Bloco B\" in t` só é verdade quando os dois aparecem em `t`.", "`\"Ana\" in t and \"Block B\" in t` is true only when both appear in `t`.")],
+               ("O modelo tinha ligado o telhado ao Bloco A, com a F5 de prova, e ela não diz isso. Essa seta mandaria gente falar com o Beto à toa. Limite da conferência: “Ana **não** é mais a síndica do Bloco B” também traz os dois nomes. Para isso, uma pessoa lê uma amostra.", "The model had linked the roof to Block A, citing F5, which says no such thing. That arrow would send people to Beto for nothing. A limit of this check: “Ana is **no longer** the manager of Block B” also contains both names. For that, a person reads a sample."),
+               antes=FICHAS6, pecas=['r["origem"] in texto', 'r["destino"] in texto', 'r["liga"] in texto', "and", "or"]),
+        banca(("Agora ande. Siga as setas até a resposta, com **3 saltos** no máximo. Se o mapa acabar antes, a resposta honesta é “não sei”.", "Now walk. Follow the arrows to the answer, in **3 hops** at most. If the map ends first, the honest answer is “I don't know”."),
+              b_andar(NOS6, SETAS6, 3, [
+                  (("“Com quem eu falo sobre a obra da empresa Duna?”", "“Who do I talk to about the Duna company's works?”"), "duna", "ana", None, ("“Fale com Ana, que administra o Bloco B [F1] [F2] [F3].” Três saltos, três fichas, nenhum palpite.", "“Talk to Ana, who manages Block B [F1] [F2] [F3].” Three hops, three cards, no guesses."),
+                   {"blocob": ("Perto. O bloco responde pela obra, mas a pergunta quer uma **pessoa**.", "Close. The block answers for the works, but the question wants a **person**."), "blocoa": ("O Bloco A é só vizinho. Ele não tem nada com a obra da piscina.", "Block A is only next door. It has nothing to do with the pool works.")}),
+                  (("“E sobre a obra da empresa Serra, falo com quem?”", "“And about the Serra company's works, who do I talk to?”"), "serra", None, "telhado", ("“Não sei. A Serra faz a obra do telhado [F6], mas nenhuma ficha diz de que bloco ela é.” Essa resposta mostra exatamente qual ficha falta escrever.", "“I don't know. Serra is doing the roof works [F6], but no card says which block they belong to.” That answer shows exactly which card still has to be written."),
+                   {"telhado": ("O telhado é a obra, não a pessoa. E dali não sai nenhuma seta.", "The roof is the works, not the person. And no arrow leaves from there.")})]),
+              [("De onde a pergunta parte? Ache esse nome no mapa.", "Where does the question start? Find that name on the map."), ("A pergunta é “com quem”: só um ponto do tipo **pessoa** responde.", "The question is “who”: only a dot of the **person** kind can answer."), ("Metrô: se a linha acaba antes da sua estação, você não inventa um trilho. Diz onde a linha acabou.", "Underground: if the line ends before your station, you don't invent a track. You say where the line ended.")],
+              ("O Beto estava ali, no desenho, pertinho do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.", "Beto was right there in the drawing, close to the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card.")),
+        codigo(("Agora o código anda. Complete o passeio com limite de saltos e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
+                "Now the code walks. Complete the walk with its hop limit and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."),
+               CODIGO6B.replace("@1", "___").replace("@2", "___").replace("@3", "___"), CODIGO6B.replace("@1", "saltos").replace("@2", "nova").replace("@3", "not achou"),
+               [('responder(mapa, "Duna") == "«Fale com|Talk to» Ana [F1] [F2] [F3]"', "A resposta deveria ser a Ana, com as três fichas do caminho. Ao pôr na fila, leve a trilha **já com** a seta nova.", "The answer should be Ana, with the three cards on the path. When queueing, carry the trail **including** the new arrow."),
+                ('"Beto" not in responder(_sem("F3"), "Duna")', "Sem a ficha da síndica, o passeio atravessou para o bloco vizinho e respondeu Beto. Pare quando a trilha tiver `saltos` setas.", "Without the manager's card, the walk crossed to the next block and answered Beto. Stop when the trail has `hops` arrows."),
+                ('responder(_troca("F3", "Célia"), "Duna").startswith("«Fale com|Talk to» Célia")', "Trocada a ficha F3, a resposta deveria ser Célia.", "With card F3 swapped, the answer should be Célia."),
+                ('responder(_sem("F2"), "Duna").startswith("«Não sei|I don\'t know»") and "[F1]" in responder(_sem("F2"), "Duna")', "Sem a F2, o mapa acaba na obra da piscina. Diga “não sei” e mostre até onde deu para ir.", "Without F2, the map ends at the pool works. Say “I don't know” and show how far you got."),
+                ('responder(mapa, "Serra").startswith("«Não sei|I don\'t know»")', "A obra da Serra não leva a ninguém: é “não sei”.", "Serra's works lead to nobody: it is “I don't know”.")],
+               [("O que a fila precisa guardar para saber, no fim, por onde passou?", "What must the queue keep in order to know, at the end, which way it went?"), ("A trilha tem uma seta por salto. Quando `len(trilha)` chega a `saltos`, dali não se anda mais.", "The trail has one arrow per hop. When `len(trail)` reaches `hops`, you walk no further from there."), ("Quem sai para passear com três bilhetes de metrô anota cada viagem e, sem bilhete, para onde estiver.", "Someone out with three underground tickets writes down each trip and, out of tickets, stops wherever they are.")],
+               ("Trocou a ficha, mudou a resposta. Rasgou a ficha, virou “não sei”. Sem o limite de saltos, sairia “Fale com Beto”, com quatro fichas verdadeiras e uma conclusão falsa. E como cada seta guarda a fonte, quando um documento muda você refaz só as setas dele.", "Swap the card and the answer changes. Tear it up and it becomes “I don't know”. Without the hop limit, out would come “Talk to Beto”, with four true cards and a false conclusion. And because each arrow keeps its source, when a document changes you redo only its arrows."),
+               antes=MAPA6, pecas=["saltos", "nova", "trilha", "not achou", "achou", "len(vistos)"]),
+        banca(("Mapa não é para tudo. Para cada pergunta, escolha a busca **mais simples** que resolve.", "A map is not for everything. For each question, pick the **simplest** search that does the job."),
+              b_classificar({"tre": ("Busca por trechos", "Passage search"), "map": ("Andar no mapa", "Walk the map"), "res": ("Resumo dos grupos", "Group summaries")}, [
+                  (("A que horas a piscina fecha?", "What time does the pool close?"), "tre", ("A resposta inteira está na F7. Um trecho só.", "The whole answer is in F7. A single passage.")),
+                  (("Que moradores ficam sem água se o fornecedor da bomba atrasar?", "Which residents lose water if the pump supplier is late?"), "map", ("Fornecedor, bomba, bloco, moradores: cada ligação está em um documento.", "Supplier, pump, block, residents: each link is in a different document.")),
+                  (("Quais foram os temas mais comuns nas 900 reclamações do ano?", "What were the most common themes in this year's 900 complaints?"), "res", ("Nenhum trecho responde, e nenhum caminho também. A pergunta é sobre o acervo todo.", "No passage answers it, and no path does either. The question is about the whole library.")),
+                  (("O que diz o artigo 14 sobre entulho?", "What does article 14 say about rubble?"), "tre", ("Um artigo, um trecho. O mapa só encareceria.", "One article, one passage. The map would only cost more.")),
+                  (("Quem aprovou o contrato da empresa que fez a obra do vazamento?", "Who approved the contract of the company that did the leak repair?"), "map", ("Vazamento leva à obra, a obra à empresa, a empresa ao contrato, o contrato a quem aprovou.", "The leak leads to the repair, the repair to the company, the company to the contract, the contract to whoever approved it."))]),
+              [("A resposta mora em um trecho, num caminho entre vários, ou no acervo inteiro?", "Does the answer live in one passage, on a path across several, or in the whole library?"), ("Conte quantos documentos você abriria à mão para responder: um, três ou todos.", "Count how many documents you would open by hand to answer: one, three or all."), ("“Qual o telefone da padaria?” é uma ficha. “Quem é o primo do padeiro?” é um caminho. “Do que a rua mais reclama?” é a rua toda.", "“What is the bakery's phone number?” is one card. “Who is the baker's cousin?” is a path. “What does the street complain about most?” is the whole street.")],
+              ("Muito projeto usa os dois: a busca por trechos acha o ponto de partida, e o mapa anda dali. Comece pela busca comum e só monte o mapa quando o gabarito mostrar perguntas de caminho falhando.", "Many projects use both: passage search finds the starting dot, and the map walks from there. Start with ordinary search and build the map only when the answer key shows path questions failing.")),
+    ], ("GraphRAG = pontos, setas e **a ficha de cada seta**. Ande com limite de saltos, cite o caminho inteiro e diga qual ligação falta. Resposta em um trecho só? Busca comum.", "GraphRAG = dots, arrows and **the card behind each arrow**. Walk with a hop limit, cite the whole path and say which link is missing. Answer in a single passage? Ordinary search."),
+        seo=("graphrag-o-que-e-python", "GraphRAG: o que é e quando usar, com exemplo em Python", "Entenda GraphRAG montando um mapa de entidades e relações, com a fonte de cada ligação, limite de saltos e “não sei” quando falta uma ficha."), nova=True),
 ]
 
 DESAFIO = licao(("O regulamento que responde", "The rulebook that answers"), 15, [

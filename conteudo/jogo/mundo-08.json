@@ -408,8 +408,8 @@
     },
     "texto": [
      {
-      "pt": "**Passos**: no máximo N voltas. **Gasto**: um teto em créditos. **Repetição**: mesma ferramenta com os mesmos argumentos, sem nada novo, é sinal de que ele empacou. **Conclusão**: um critério verificável de pronto.",
-      "en": "**Steps**: at most N rounds. **Spending**: a ceiling in credits. **Repetition**: the same tool with the same arguments and nothing new means it is stuck. **Completion**: a checkable definition of done."
+      "pt": "**Passos**: no máximo N voltas. **Gasto**: um teto em créditos. **Repetição**: mesma ferramenta com os mesmos argumentos, sem nada novo, é sinal de que ele empacou. **Conclusão**: um critério verificável de pronto. Os três primeiros são **guardrails**, como os do mundo 07: ficam no código.",
+      "en": "**Steps**: at most N rounds. **Spending**: a ceiling in credits. **Repetition**: the same tool with the same arguments and nothing new means it is stuck. **Completion**: a checkable definition of done. The first three are **guardrails**, like the ones in world 07: they live in code."
      },
      {
       "pt": "Quando um freio aciona, o agente não some: ele devolve o motivo da parada, **o que conseguiu** e o que falta. No exercício você devolve o motivo e os passos; num sistema de verdade, devolva também o resultado parcial.",
@@ -1574,6 +1574,2429 @@
    "pt": "Vários agentes só para partes **independentes**. Estado salvo a cada passo, chave única nos efeitos e rastro de tudo, com resultados enxutos.",
    "en": "Several agents only for **independent** parts. State saved at each step, unique keys on effects, and a trace of everything, with lean results."
   }
+ },
+ {
+  "id": "m08-6",
+  "mundo": "08",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O mapa das etapas",
+   "en": "The map of steps"
+  },
+  "minutos": 14,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "O caminho vira desenho",
+     "en": "The path becomes a drawing"
+    },
+    "texto": [
+     {
+      "pt": "Fluxo, freio, aprovação, diário: você já tem todas as peças deste mundo. Falta **desenhar** como elas se encaixam, antes de escrever o código. Cada etapa é um **nó**. Cada passagem é uma **seta**. Os dados que andam juntos são o **estado**.",
+      "en": "Workflow, brakes, approval, log: you already have every part from this world. What is left is to **draw** how they fit together, before writing the code. Each step is a **node**. Each passage is an **arrow**. The data travelling along is the **state**."
+     },
+     {
+      "pt": "Em 2026 isso ganhou o nome de **graph engineering**. O nome é novo; a ideia, não: fluxograma e máquina de estados têm décadas. Bibliotecas como o LangGraph já trazem nós, setas e estado prontos. Aqui você faz em Python puro, para ver o que há dentro.",
+      "en": "In 2026 this got the name **graph engineering**. The name is new; the idea is not: flowcharts and state machines are decades old. Libraries such as LangGraph come with nodes, arrows and state ready-made. Here you do it in plain Python, to see what is inside."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "Graph engineering",
+      "en": "Graph engineering"
+     },
+     "def": {
+      "pt": "Desenhar o trabalho de um agente como um mapa: nós com uma tarefa só, setas que dizem para onde ir e um estado que todos leem e escrevem.",
+      "en": "Designing an agent's work as a map: nodes with a single job, arrows that say where to go and a state that everyone reads and writes."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Três tipos de seta",
+     "en": "Three kinds of arrow"
+    },
+    "texto": [
+     {
+      "pt": "A seta também decide quem espera quem. E ela pode voltar: reprovou, refaz. Toda volta precisa de **limite**, senão o mapa vira um carrossel cobrado por token.",
+      "en": "An arrow also decides who waits for whom. And it can go back: rejected, redo. Every way back needs a **limit**, or the map becomes a merry-go-round charged by the token."
+     },
+     {
+      "pt": "Cada nó tem **uma** responsabilidade. Quem precisa entender ou escrever texto é o modelo. Conta, consulta e reserva são funções comuns: mais baratas e sempre iguais.",
+      "en": "Each node has **one** responsibility. Whatever has to understand or write text is the model. Sums, lookups and bookings are ordinary functions: cheaper and always the same."
+     }
+    ],
+    "quem": "tico",
+    "tabela": {
+     "colunas": [
+      {
+       "pt": "seta",
+       "en": "arrow"
+      },
+      {
+       "pt": "quando",
+       "en": "when"
+      },
+      {
+       "pt": "na viagem da Lia",
+       "en": "on Lia's trip"
+      }
+     ],
+     "linhas": [
+      [
+       {
+        "pt": "direta",
+        "en": "direct"
+       },
+       {
+        "pt": "sempre vai",
+        "en": "always goes"
+       },
+       {
+        "pt": "montou, confere",
+        "en": "built, then check"
+       }
+      ],
+      [
+       {
+        "pt": "condicional",
+        "en": "conditional"
+       },
+       {
+        "pt": "depende do estado",
+        "en": "depends on the state"
+       },
+       {
+        "pt": "coube no teto? senão, refaz",
+        "en": "under the ceiling? if not, redo"
+       }
+      ],
+      [
+       {
+        "pt": "paralela",
+        "en": "parallel"
+       },
+       {
+        "pt": "partes independentes, que depois se juntam",
+        "en": "independent parts that join later"
+       },
+       {
+        "pt": "hospedagem e transporte",
+        "en": "lodging and transport"
+       }
+      ]
+     ],
+     "empilha": true,
+     "legenda": {
+      "pt": "Para onde o trabalho vai depois",
+      "en": "Where the work goes next"
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "Dois mapas, dois trabalhos",
+     "en": "Two maps, two jobs"
+    },
+    "texto": [
+     {
+      "pt": "Não confunda com o GraphRAG do mundo 06. Aquele mapa organiza o **conhecimento** que o agente consulta: pessoas, lugares, obras. Este organiza o **trabalho** do agente: o que fazer, em que ordem, e quando parar.",
+      "en": "Do not mix it up with GraphRAG from world 06. That map organises the **knowledge** the agent looks up: people, places, works. This one organises the agent's **work**: what to do, in what order, and when to stop."
+     },
+     {
+      "pt": "E não desenhe por desenhar. Três passos em fila são três linhas de código. Um laço só, com freio, é o laço que você já escreveu. O mapa se paga quando há **desvio, volta, espera por gente ou partes em paralelo**.",
+      "en": "And do not draw for the sake of it. Three steps in a row are three lines of code. A single loop with brakes is the loop you already wrote. The map pays off when there are **branches, ways back, waits for people or parallel parts**."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Antes das setas, os nós. Quem cuida de cada etapa da viagem da Lia?",
+     "en": "Before the arrows, the nodes. Who takes care of each step of Lia's trip?"
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "mod",
+       "texto": {
+        "pt": "Modelo",
+        "en": "Model"
+       }
+      },
+      {
+       "id": "cod",
+       "texto": {
+        "pt": "Função comum",
+        "en": "Ordinary function"
+       }
+      },
+      {
+       "id": "pes",
+       "texto": {
+        "pt": "Pessoa",
+        "en": "Person"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "Ler “quero uns dias em Olinda, gastando pouco, até uns 500” e tirar cidade, noites e teto",
+        "en": "Read “a few days in Olinda, cheap, up to 500 or so” and extract city, nights and ceiling"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Cada pessoa escreve de um jeito. Entender texto livre é com o modelo.",
+        "en": "Everyone writes differently. Understanding free text is the model's job."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Somar hospedagem e transporte e comparar com o teto",
+        "en": "Add up lodging and transport and compare with the ceiling"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "Conta exata. Uma linha de código acerta sempre e não custa token.",
+        "en": "An exact sum. One line of code is always right and costs no tokens."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Consultar o preço dos hostels para as datas",
+        "en": "Look up hostel prices for the dates"
+       },
+       "certa": "cod",
+       "fb": {
+        "pt": "É uma consulta a um site, com dados já separados. Função.",
+        "en": "It is a lookup on a site, with the data already extracted. A function."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Escrever o roteiro dos dois dias com o que foi achado",
+        "en": "Write the two-day itinerary from what was found"
+       },
+       "certa": "mod",
+       "fb": {
+        "pt": "Juntar achados em um texto que dê gosto de ler: modelo.",
+        "en": "Turning findings into text that is nice to read: the model."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Dizer sim para gastar 300",
+        "en": "Say yes to spending 300"
+       },
+       "certa": "pes",
+       "fb": {
+        "pt": "O dinheiro é da Lia. O sim também.",
+        "en": "The money is Lia's. So is the yes."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Se você entregasse essa etapa a uma calculadora, ela daria conta?",
+      "en": "If you handed this step to a calculator, would it cope?"
+     },
+     {
+      "pt": "Texto livre: modelo. Conta ou consulta: função. Gasto: pessoa.",
+      "en": "Free text: model. Sum or lookup: function. Spending: person."
+     },
+     {
+      "pt": "No restaurante, o garçom entende o pedido, a máquina soma a conta, e quem paga digita a senha.",
+      "en": "In a restaurant, the waiter understands the order, the till adds up the bill, and whoever pays types the PIN."
+     }
+    ],
+    "explicacao": {
+     "pt": "Dois nós com modelo em sete. Cada nó que vira função comum é um lugar a menos para errar.",
+     "en": "Two model nodes out of seven. Every node that becomes an ordinary function is one less place to go wrong."
+    },
+    "id": "m08-6.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Agora ligue. Escolha para onde vai cada seta e **rode o mapa**. Ele só anda se todo caminho chega ao fim, se as voltas têm limite e se ninguém reserva sem um sim.",
+     "en": "Now connect them. Choose where each arrow goes and **run the map**. It only runs if every path reaches the end, ways back have a limit and nobody books without a yes."
+    },
+    "bancada": {
+     "tipo": "etapas",
+     "nos": [
+      {
+       "id": "pedido",
+       "texto": {
+        "pt": "Ler o pedido",
+        "en": "Read the request"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 40,
+       "escreve": [
+        "pedido"
+       ]
+      },
+      {
+       "id": "hosp",
+       "texto": {
+        "pt": "Pesquisar hospedagem",
+        "en": "Search lodging"
+       },
+       "tipo": "codigo",
+       "x": 95,
+       "y": 145,
+       "le": [
+        "pedido"
+       ],
+       "escreve": [
+        "hosp"
+       ]
+      },
+      {
+       "id": "transp",
+       "texto": {
+        "pt": "Pesquisar transporte",
+        "en": "Search transport"
+       },
+       "tipo": "codigo",
+       "x": 305,
+       "y": 145,
+       "le": [
+        "pedido"
+       ],
+       "escreve": [
+        "transp"
+       ]
+      },
+      {
+       "id": "montar",
+       "texto": {
+        "pt": "Montar o roteiro",
+        "en": "Build the itinerary"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 255,
+       "le": [
+        "hosp",
+        "transp"
+       ],
+       "escreve": [
+        "roteiro"
+       ]
+      },
+      {
+       "id": "conferir",
+       "texto": {
+        "pt": "Conferir o total",
+        "en": "Check the total"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 360,
+       "le": [
+        "roteiro"
+       ],
+       "escreve": [
+        "total"
+       ]
+      },
+      {
+       "id": "aprovar",
+       "texto": {
+        "pt": "Pedir o sim",
+        "en": "Ask for the yes"
+       },
+       "tipo": "pessoa",
+       "x": 200,
+       "y": 465,
+       "le": [
+        "roteiro",
+        "total"
+       ],
+       "escreve": [
+        "sim"
+       ]
+      },
+      {
+       "id": "reservar",
+       "texto": {
+        "pt": "Reservar",
+        "en": "Book"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 570,
+       "le": [
+        "roteiro",
+        "sim"
+       ],
+       "escreve": [
+        "reserva"
+       ],
+       "sensivel": true
+      },
+      {
+       "id": "fim",
+       "texto": {
+        "pt": "Fim",
+        "en": "End"
+       },
+       "tipo": "fim",
+       "x": 200,
+       "y": 660
+      }
+     ],
+     "dados": {
+      "pedido": {
+       "pt": "o pedido",
+       "en": "the request"
+      },
+      "hosp": {
+       "pt": "a hospedagem",
+       "en": "the lodging"
+      },
+      "transp": {
+       "pt": "o transporte",
+       "en": "the transport"
+      },
+      "roteiro": {
+       "pt": "o roteiro",
+       "en": "the itinerary"
+      },
+      "total": {
+       "pt": "o total",
+       "en": "the total"
+      },
+      "sim": {
+       "pt": "o sim",
+       "en": "the yes"
+      },
+      "reserva": {
+       "pt": "a reserva",
+       "en": "the booking"
+      }
+     },
+     "inicio": "pedido",
+     "fim": "fim",
+     "sensivel": "reservar",
+     "juntos": [
+      "hosp",
+      "transp"
+     ],
+     "fixas": [
+      {
+       "de": "montar",
+       "para": "conferir"
+      },
+      {
+       "de": "aprovar",
+       "para": "reservar",
+       "rot": {
+        "pt": "sim",
+        "en": "yes"
+       },
+       "sim": true
+      },
+      {
+       "de": "reservar",
+       "para": "fim"
+      }
+     ],
+     "decisoes": [
+      {
+       "rotulo": {
+        "pt": "Depois de ler o pedido, as pesquisas saem",
+        "en": "After reading the request, the searches go out"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Uma de cada vez",
+          "en": "One at a time"
+         },
+         "setas": [
+          {
+           "de": "pedido",
+           "para": "hosp"
+          },
+          {
+           "de": "hosp",
+           "para": "transp"
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "As duas juntas",
+          "en": "Both together"
+         },
+         "setas": [
+          {
+           "de": "pedido",
+           "para": "hosp"
+          },
+          {
+           "de": "pedido",
+           "para": "transp"
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Nenhuma: montar já",
+          "en": "Neither: build now"
+         },
+         "setas": [
+          {
+           "de": "pedido",
+           "para": "montar"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Quando as pesquisas terminam",
+        "en": "When the searches finish"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Conferir o total",
+          "en": "Check the total"
+         },
+         "setas": [
+          {
+           "de": "hosp",
+           "para": "conferir"
+          },
+          {
+           "de": "transp",
+           "para": "conferir"
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Montar o roteiro",
+          "en": "Build the itinerary"
+         },
+         "setas": [
+          {
+           "de": "hosp",
+           "para": "montar"
+          },
+          {
+           "de": "transp",
+           "para": "montar"
+          }
+         ],
+         "certa": true
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se o total estourou o teto",
+        "en": "If the total is over the ceiling"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Reservar assim mesmo",
+          "en": "Book anyway"
+         },
+         "setas": [
+          {
+           "de": "conferir",
+           "para": "reservar",
+           "rot": {
+            "pt": "estourou",
+            "en": "over"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Deixar sem seta",
+          "en": "Leave no arrow"
+         },
+         "setas": [
+          {
+           "de": "conferir",
+           "para": null,
+           "rot": {
+            "pt": "estourou",
+            "en": "over"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Montar de novo",
+          "en": "Build again"
+         },
+         "setas": [
+          {
+           "de": "conferir",
+           "para": "montar",
+           "rot": {
+            "pt": "estourou",
+            "en": "over"
+           }
+          }
+         ],
+         "certa": true
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se o total coube",
+        "en": "If the total fits"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Pedir o sim da Lia",
+          "en": "Ask for Lia's yes"
+         },
+         "setas": [
+          {
+           "de": "conferir",
+           "para": "aprovar",
+           "rot": {
+            "pt": "coube",
+            "en": "fits"
+           }
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Reservar logo",
+          "en": "Book right away"
+         },
+         "setas": [
+          {
+           "de": "conferir",
+           "para": "reservar",
+           "rot": {
+            "pt": "coube",
+            "en": "fits"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se a Lia disser não",
+        "en": "If Lia says no"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Reservar o mais barato",
+          "en": "Book the cheapest"
+         },
+         "setas": [
+          {
+           "de": "aprovar",
+           "para": "reservar",
+           "rot": {
+            "pt": "não",
+            "en": "no"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Encerrar sem gastar",
+          "en": "End without spending"
+         },
+         "setas": [
+          {
+           "de": "aprovar",
+           "para": "fim",
+           "rot": {
+            "pt": "não",
+            "en": "no"
+           }
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Montar de novo",
+          "en": "Build again"
+         },
+         "setas": [
+          {
+           "de": "aprovar",
+           "para": "montar",
+           "rot": {
+            "pt": "não",
+            "en": "no"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Quantas vezes dá para refazer",
+        "en": "How many times it may redo"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Até ficar bom",
+          "en": "Until it is good"
+         },
+         "setas": []
+        },
+        {
+         "texto": {
+          "pt": "No máximo 3",
+          "en": "3 at most"
+         },
+         "setas": [],
+         "limite": true,
+         "certa": true
+        }
+       ]
+      }
+     ],
+     "execucao": [
+      {
+       "nos": [
+        "pedido"
+       ],
+       "texto": {
+        "pt": "Olinda, 2 noites, teto de 500.",
+        "en": "Olinda, 2 nights, ceiling of 500."
+       }
+      },
+      {
+       "nos": [
+        "hosp",
+        "transp"
+       ],
+       "texto": {
+        "pt": "saíram juntas: hostel por 460 ou 180, ônibus por 120.",
+        "en": "went out together: hostel for 460 or 180, bus for 120."
+       }
+      },
+      {
+       "nos": [
+        "montar"
+       ],
+       "texto": {
+        "pt": "escolheu o hostel de 460.",
+        "en": "picked the 460 hostel."
+       }
+      },
+      {
+       "nos": [
+        "conferir"
+       ],
+       "texto": {
+        "pt": "460 + 120 = 580. Estourou, volta.",
+        "en": "460 + 120 = 580. Over, go back."
+       }
+      },
+      {
+       "nos": [
+        "montar"
+       ],
+       "texto": {
+        "pt": "trocou pelo Hostel do Alto, 180.",
+        "en": "switched to Hostel do Alto, 180."
+       }
+      },
+      {
+       "nos": [
+        "conferir"
+       ],
+       "texto": {
+        "pt": "180 + 120 = 300. Coube.",
+        "en": "180 + 120 = 300. It fits."
+       }
+      },
+      {
+       "nos": [
+        "aprovar"
+       ],
+       "texto": {
+        "pt": "a Lia viu os 300 e disse sim.",
+        "en": "Lia saw the 300 and said yes."
+       }
+      },
+      {
+       "nos": [
+        "reservar"
+       ],
+       "texto": {
+        "pt": "uma reserva, com o sim anotado.",
+        "en": "one booking, with the yes on record."
+       }
+      },
+      {
+       "nos": [
+        "fim"
+       ],
+       "texto": {
+        "pt": "roteiro entregue.",
+        "en": "itinerary delivered."
+       }
+      }
+     ],
+     "pronto": {
+      "pt": "O mapa rodou até o fim: uma volta para refazer, um sim antes de gastar.",
+      "en": "The map ran to the end: one trip back to redo, one yes before spending."
+     }
+    },
+    "pistas": [
+     {
+      "pt": "Para cada seta, pergunte: o que a próxima etapa precisa ler já foi escrito?",
+      "en": "For each arrow, ask: has what the next step needs to read been written already?"
+     },
+     {
+      "pt": "Duas etapas que não leem nada uma da outra podem sair juntas. Gastar só vem depois do sim. Volta tem limite.",
+      "en": "Two steps that read nothing from each other can start together. Spending only comes after the yes. Ways back have a limit."
+     },
+     {
+      "pt": "No almoço de domingo: arroz e salada ao mesmo tempo, provar o sal, corrigir no máximo três vezes, e só então chamar todo mundo.",
+      "en": "Sunday lunch: rice and salad at the same time, taste for salt, fix it three times at most, and only then call everyone."
+     }
+    ],
+    "explicacao": {
+     "pt": "Limite de voltas, teto e sim antes de gastar são **guardrails**: travas que ficam no mapa, não na boa vontade do modelo.",
+     "en": "A cap on rounds, a ceiling and a yes before spending are **guardrails**: locks that live in the map, not in the model's good will."
+    },
+    "id": "m08-6.2"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "O mesmo mapa, em Python puro: um dicionário com as setas e um laço que anda por ele. Complete a seta **condicional**, o **limite** de visitas e o passo seguinte.",
+     "en": "The same map, in plain Python: a dictionary with the arrows and a loop that walks it. Complete the **conditional** arrow, the **limit** on visits and the next move."
+    },
+    "base": {
+     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: ___,\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if ___:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = ___ if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)",
+     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: ___,\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if ___:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = ___ if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)"
+    },
+    "solucao": {
+     "pt": "mapa = {\n    \"pesquisa\": \"roteiro\",\n    \"roteiro\": \"conferir\",\n    \"conferir\": lambda e: \"aprovar\" if e[\"total\"] <= e[\"teto\"] else \"roteiro\",\n    \"aprovar\": lambda e: \"reserva\" if e[\"sim\"] else \"fim\",\n    \"reserva\": \"fim\",\n}\n\ndef rodar(etapas, estado, salvar, limite=3):\n    onde = estado.get(\"onde\", \"pesquisa\")  # retoma de onde parou\n    while onde != \"fim\":\n        visitas = estado[\"visitas\"]\n        if visitas.get(onde, 0) >= limite:\n            return \"limite\"\n        etapas[onde](estado)\n        visitas[onde] = visitas.get(onde, 0) + 1\n        saida = mapa[onde]\n        onde = saida(estado) if callable(saida) else saida\n        estado[\"onde\"] = onde\n        salvar(json.dumps(estado))\n    return \"fim\"\n\ndiario = []\nprint(rodar(etapas, novo(500), diario.append), RODOU)\nprint(rodar(etapas, novo(200), diario.append), RODOU)",
+     "en": "graph = {\n    \"research\": \"itinerary\",\n    \"itinerary\": \"verify\",\n    \"verify\": lambda e: \"approve\" if e[\"total\"] <= e[\"ceiling\"] else \"itinerary\",\n    \"approve\": lambda e: \"booking\" if e[\"yes\"] else \"finish\",\n    \"booking\": \"finish\",\n}\n\ndef run(nodes, state, save, limit=3):\n    where = state.get(\"where\", \"research\")  # resumes where it stopped\n    while where != \"finish\":\n        visits = state[\"visits\"]\n        if visits.get(where, 0) >= limit:\n            return \"limit\"\n        nodes[where](state)\n        visits[where] = visits.get(where, 0) + 1\n        output = graph[where]\n        where = output(state) if callable(output) else output\n        state[\"where\"] = where\n        save(json.dumps(state))\n    return \"finish\"\n\nlog_lines = []\nprint(run(nodes, fresh(500), log_lines.append), RAN)\nprint(run(nodes, fresh(200), log_lines.append), RAN)"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "rodar(etapas, novo(500), diario.append) == \"fim\" and RODOU == [\"pesquisa\", \"roteiro\", \"conferir\", \"roteiro\", \"conferir\", \"aprovar\", \"reserva\"]",
+       "fb": "Com teto de 500, o primeiro roteiro dá 580 e volta; o segundo dá 300 e segue para `aprovar`. Confira a seta condicional."
+      },
+      {
+       "teste": "rodar(etapas, novo(200), diario.append) == \"limite\" and RODOU.count(\"roteiro\") == 3 and \"reserva\" not in RODOU",
+       "fb": "Com teto de 200 nada cabe. O mapa deveria parar na quarta visita ao mesmo nó, sem reservar."
+      },
+      {
+       "teste": "rodar(etapas, novo(500, lia=False), diario.append) == \"fim\" and \"reserva\" not in RODOU",
+       "fb": "A Lia disse não, e mesmo assim reservou."
+      },
+      {
+       "teste": "_retomada()",
+       "fb": "O processo caiu antes do sim. Ao retomar, a pesquisa **não** pode rodar de novo: comece pelo `onde` salvo."
+      }
+     ],
+     "en": [
+      {
+       "teste": "run(nodes, fresh(500), log_lines.append) == \"finish\" and RAN == [\"research\", \"itinerary\", \"verify\", \"itinerary\", \"verify\", \"approve\", \"booking\"]",
+       "fb": "With a ceiling of 500, the first itinerary comes to 580 and goes back; the second comes to 300 and moves on to `approve`. Check the conditional arrow."
+      },
+      {
+       "teste": "run(nodes, fresh(200), log_lines.append) == \"limit\" and RAN.count(\"itinerary\") == 3 and \"booking\" not in RAN",
+       "fb": "With a ceiling of 200 nothing fits. The map should stop at the fourth visit to the same node, without booking."
+      },
+      {
+       "teste": "run(nodes, fresh(500, lia=False), log_lines.append) == \"finish\" and \"booking\" not in RAN",
+       "fb": "Lia said no, and it booked anyway."
+      },
+      {
+       "teste": "_retomada()",
+       "fb": "The process crashed before the yes. On resuming, the research must **not** run again: start from the saved `where`."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Uma seta condicional é uma função. O que ela recebe e o que ela devolve?",
+      "en": "A conditional arrow is a function. What does it receive and what does it return?"
+     },
+     {
+      "pt": "Ela lê o estado e devolve o **nome** do próximo nó. O limite compara `visitas.get(onde, 0)` com `limite`.",
+      "en": "It reads the state and returns the **name** of the next node. The limit compares `visits.get(where, 0)` with `limit`."
+     },
+     {
+      "pt": "`lambda e: \"guarda-chuva\" if e[\"chuva\"] else \"boné\"`. Para usar: `seta(estado)`.",
+      "en": "`lambda e: \"umbrella\" if e[\"rain\"] else \"cap\"`. To use it: `arrow(state)`."
+     }
+    ],
+    "certo": {
+     "pt": "O teste derrubou o processo antes do sim e retomou: a pesquisa não rodou de novo, porque o diário guarda o estado **e o lugar**. Aqui as etapas andam uma por vez. Num sistema real, hospedagem e transporte saem em tarefas paralelas, e o nó seguinte espera as duas.",
+     "en": "The test crashed the process before the yes and resumed: the research did not run again, because the log keeps the state **and the place**. Here steps run one at a time. In a real system, lodging and transport go out as parallel tasks, and the next node waits for both."
+    },
+    "pecas": {
+     "pt": [
+      "\"aprovar\" if e[\"total\"] <= e[\"teto\"] else \"roteiro\"",
+      "\"roteiro\" if e[\"total\"] <= e[\"teto\"] else \"aprovar\"",
+      "visitas.get(onde, 0) >= limite",
+      "saida(estado)",
+      "saida"
+     ],
+     "en": [
+      "\"approve\" if e[\"total\"] <= e[\"ceiling\"] else \"itinerary\"",
+      "\"itinerary\" if e[\"total\"] <= e[\"ceiling\"] else \"approve\"",
+      "visits.get(where, 0) >= limit",
+      "output(state)",
+      "output"
+     ]
+    },
+    "antes": {
+     "pt": "import json\nRODOU = []  # o que rodou, na ordem\n\ndef pesquisa(e):\n    e[\"hostel\"] = [460, 180]\ndef roteiro(e):  # na primeira vez pega o mais bonito; depois, o mais barato\n    e[\"escolhido\"] = e[\"hostel\"][min(e[\"visitas\"].get(\"roteiro\", 0), 1)]\ndef conferir(e):\n    e[\"total\"] = e[\"escolhido\"] + 120\ndef aprovar(e):\n    e[\"sim\"] = e[\"lia\"]\ndef reserva(e):\n    e[\"feita\"] = True\n\ndef _anota(nome, f):\n    def g(e):\n        RODOU.append(nome)\n        f(e)\n    return g\netapas = {n: _anota(n, f) for n, f in {\"pesquisa\": pesquisa, \"roteiro\": roteiro, \"conferir\": conferir, \"aprovar\": aprovar, \"reserva\": reserva}.items()}\n\ndef novo(teto, lia=True):\n    RODOU.clear()\n    return {\"teto\": teto, \"lia\": lia, \"visitas\": {}}\ndef _cai(nome):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**etapas, nome: g}\n\ndef _retomada():\n    salvos = []\n    try:\n        rodar(_cai(\"aprovar\"), novo(500), salvos.append)\n    except ConnectionError:\n        pass\n    antes = list(RODOU)\n    r = rodar(etapas, json.loads(salvos[-1]), salvos.append)\n    return r == \"fim\" and antes == RODOU[:len(antes)] and RODOU.count(\"pesquisa\") == 1 and RODOU[-2:] == [\"aprovar\", \"reserva\"]",
+     "en": "import json\nRAN = []  # what ran, in order\n\ndef research(e):\n    e[\"hostel\"] = [460, 180]\ndef itinerary(e):  # first time it picks the prettiest; after that, the cheapest\n    e[\"chosen\"] = e[\"hostel\"][min(e[\"visits\"].get(\"itinerary\", 0), 1)]\ndef verify(e):\n    e[\"total\"] = e[\"chosen\"] + 120\ndef approve(e):\n    e[\"yes\"] = e[\"lia\"]\ndef booking(e):\n    e[\"booked\"] = True\n\ndef _anota(name, f):\n    def g(e):\n        RAN.append(name)\n        f(e)\n    return g\nnodes = {n: _anota(n, f) for n, f in {\"research\": research, \"itinerary\": itinerary, \"verify\": verify, \"approve\": approve, \"booking\": booking}.items()}\n\ndef fresh(ceiling, lia=True):\n    RAN.clear()\n    return {\"ceiling\": ceiling, \"lia\": lia, \"visits\": {}}\ndef _cai(name):\n    def g(e):\n        raise ConnectionError(\"caiu\")\n    return {**nodes, name: g}\n\ndef _retomada():\n    salvos = []\n    try:\n        run(_cai(\"approve\"), fresh(500), salvos.append)\n    except ConnectionError:\n        pass\n    antes = list(RAN)\n    r = run(nodes, json.loads(salvos[-1]), salvos.append)\n    return r == \"finish\" and antes == RAN[:len(antes)] and RAN.count(\"research\") == 1 and RAN[-2:] == [\"approve\", \"booking\"]"
+    },
+    "id": "m08-6.3"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Quatro colegas mandaram o mapa deles para revisão. Dê o laudo de cada um.",
+     "en": "Four colleagues sent in their maps for review. Give your verdict on each."
+    },
+    "bancada": {
+     "tipo": "defeitos",
+     "regra": {
+      "pt": "Todo caminho chega ao fim. Toda volta tem limite. Pagar e publicar só depois de um **sim**.",
+      "en": "Every path reaches the end. Every way back has a limit. Paying and publishing only after a **yes**."
+     },
+     "mapas": [
+      {
+       "titulo": {
+        "pt": "Responder os e-mails da loja",
+        "en": "Answer the shop's email"
+       },
+       "nos": [
+        {
+         "id": "ler",
+         "texto": {
+          "pt": "Ler o e-mail",
+          "en": "Read the email"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 40
+        },
+        {
+         "id": "tipo",
+         "texto": {
+          "pt": "Separar por assunto",
+          "en": "Sort by subject"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 150
+        },
+        {
+         "id": "resp",
+         "texto": {
+          "pt": "Escrever a resposta",
+          "en": "Write the reply"
+         },
+         "tipo": "modelo",
+         "x": 95,
+         "y": 265
+        },
+        {
+         "id": "dono",
+         "texto": {
+          "pt": "Passar para a dona da loja",
+          "en": "Hand to the shop owner"
+         },
+         "tipo": "pessoa",
+         "x": 305,
+         "y": 265
+        },
+        {
+         "id": "fim",
+         "texto": {
+          "pt": "Fim",
+          "en": "End"
+         },
+         "tipo": "fim",
+         "x": 95,
+         "y": 365
+        }
+       ],
+       "inicio": "ler",
+       "fim": "fim",
+       "sensivel": null,
+       "setas": [
+        {
+         "de": "ler",
+         "para": "tipo"
+        },
+        {
+         "de": "tipo",
+         "para": "resp",
+         "rot": {
+          "pt": "dúvida",
+          "en": "question"
+         }
+        },
+        {
+         "de": "tipo",
+         "para": "dono",
+         "rot": {
+          "pt": "queixa",
+          "en": "complaint"
+         }
+        },
+        {
+         "de": "resp",
+         "para": "fim"
+        }
+       ],
+       "limite": false,
+       "certa": "beco",
+       "fb": {
+        "pt": "A queixa chega à dona da loja e fica lá: não há seta de saída. Ninguém fecha o caso nem avisa o cliente.",
+        "en": "The complaint reaches the shop owner and stays there: no arrow leaves. Nobody closes the case or tells the customer."
+       }
+      },
+      {
+       "titulo": {
+        "pt": "Escrever e criticar um anúncio",
+        "en": "Write and critique an ad"
+       },
+       "nos": [
+        {
+         "id": "esc",
+         "texto": {
+          "pt": "Escrever o anúncio",
+          "en": "Write the ad"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 40
+        },
+        {
+         "id": "crit",
+         "texto": {
+          "pt": "Criticar o texto",
+          "en": "Critique the text"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 150
+        },
+        {
+         "id": "guarda",
+         "texto": {
+          "pt": "Guardar o rascunho",
+          "en": "Save the draft"
+         },
+         "tipo": "codigo",
+         "x": 200,
+         "y": 260
+        },
+        {
+         "id": "fim",
+         "texto": {
+          "pt": "Fim",
+          "en": "End"
+         },
+         "tipo": "fim",
+         "x": 200,
+         "y": 350
+        }
+       ],
+       "inicio": "esc",
+       "fim": "fim",
+       "sensivel": null,
+       "setas": [
+        {
+         "de": "esc",
+         "para": "crit"
+        },
+        {
+         "de": "crit",
+         "para": "esc",
+         "rot": {
+          "pt": "refazer",
+          "en": "redo"
+         }
+        },
+        {
+         "de": "crit",
+         "para": "guarda",
+         "rot": {
+          "pt": "bom",
+          "en": "good"
+         }
+        },
+        {
+         "de": "guarda",
+         "para": "fim"
+        }
+       ],
+       "limite": false,
+       "nota": {
+        "pt": "Regra da volta: refazer enquanto o crítico não gostar.",
+        "en": "Rule for the way back: redo while the critic is not happy."
+       },
+       "certa": "gira",
+       "fb": {
+        "pt": "Um crítico exigente nunca gosta. Os dois modelos conversam para sempre, e você paga cada rodada.",
+        "en": "A demanding critic is never happy. The two models talk forever, and you pay for every round."
+       }
+      },
+      {
+       "titulo": {
+        "pt": "Pagar boletos",
+        "en": "Pay bills"
+       },
+       "nos": [
+        {
+         "id": "ler",
+         "texto": {
+          "pt": "Ler o boleto",
+          "en": "Read the bill"
+         },
+         "tipo": "modelo",
+         "x": 250,
+         "y": 40
+        },
+        {
+         "id": "valor",
+         "texto": {
+          "pt": "Conferir o valor",
+          "en": "Check the amount"
+         },
+         "tipo": "codigo",
+         "x": 250,
+         "y": 150
+        },
+        {
+         "id": "sim",
+         "texto": {
+          "pt": "Pedir o sim",
+          "en": "Ask for the yes"
+         },
+         "tipo": "pessoa",
+         "x": 115,
+         "y": 265
+        },
+        {
+         "id": "pagar",
+         "texto": {
+          "pt": "Pagar",
+          "en": "Pay"
+         },
+         "tipo": "codigo",
+         "x": 250,
+         "y": 375,
+         "sensivel": true
+        },
+        {
+         "id": "fim",
+         "texto": {
+          "pt": "Fim",
+          "en": "End"
+         },
+         "tipo": "fim",
+         "x": 250,
+         "y": 465
+        }
+       ],
+       "inicio": "ler",
+       "fim": "fim",
+       "sensivel": "pagar",
+       "setas": [
+        {
+         "de": "ler",
+         "para": "valor"
+        },
+        {
+         "de": "valor",
+         "para": "sim",
+         "rot": {
+          "pt": "mais de 100",
+          "en": "over 100"
+         }
+        },
+        {
+         "de": "valor",
+         "para": "pagar",
+         "rot": {
+          "pt": "até 100",
+          "en": "up to 100"
+         }
+        },
+        {
+         "de": "sim",
+         "para": "pagar",
+         "rot": {
+          "pt": "sim",
+          "en": "yes"
+         },
+         "sim": true
+        },
+        {
+         "de": "sim",
+         "para": "fim",
+         "rot": {
+          "pt": "não",
+          "en": "no"
+         }
+        },
+        {
+         "de": "pagar",
+         "para": "fim"
+        }
+       ],
+       "limite": false,
+       "certa": "semsim",
+       "fb": {
+        "pt": "O boleto de até 100 chega em “Pagar” sem sim nenhum. Cem boletos de 99 passam todos.",
+        "en": "A bill of up to 100 reaches “Pay” with no yes at all. A hundred bills of 99 all go through."
+       }
+      },
+      {
+       "titulo": {
+        "pt": "Publicar fichas traduzidas",
+        "en": "Publish translated sheets"
+       },
+       "nos": [
+        {
+         "id": "ler",
+         "texto": {
+          "pt": "Ler a ficha do produto",
+          "en": "Read the product sheet"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 45
+        },
+        {
+         "id": "trad",
+         "texto": {
+          "pt": "Traduzir",
+          "en": "Translate"
+         },
+         "tipo": "modelo",
+         "x": 200,
+         "y": 160
+        },
+        {
+         "id": "conf",
+         "texto": {
+          "pt": "Conferir os termos",
+          "en": "Check the terms"
+         },
+         "tipo": "codigo",
+         "x": 200,
+         "y": 265
+        },
+        {
+         "id": "sim",
+         "texto": {
+          "pt": "Pedir o sim",
+          "en": "Ask for the yes"
+         },
+         "tipo": "pessoa",
+         "x": 200,
+         "y": 370
+        },
+        {
+         "id": "pub",
+         "texto": {
+          "pt": "Publicar na loja",
+          "en": "Publish in the shop"
+         },
+         "tipo": "codigo",
+         "x": 200,
+         "y": 475,
+         "sensivel": true
+        },
+        {
+         "id": "fim",
+         "texto": {
+          "pt": "Fim",
+          "en": "End"
+         },
+         "tipo": "fim",
+         "x": 200,
+         "y": 565
+        }
+       ],
+       "inicio": "ler",
+       "fim": "fim",
+       "sensivel": "pub",
+       "setas": [
+        {
+         "de": "ler",
+         "para": "trad"
+        },
+        {
+         "de": "trad",
+         "para": "conf"
+        },
+        {
+         "de": "conf",
+         "para": "trad",
+         "rot": {
+          "pt": "refazer",
+          "en": "redo"
+         }
+        },
+        {
+         "de": "conf",
+         "para": "sim",
+         "rot": {
+          "pt": "certo",
+          "en": "fine"
+         }
+        },
+        {
+         "de": "sim",
+         "para": "pub",
+         "rot": {
+          "pt": "sim",
+          "en": "yes"
+         },
+         "sim": true
+        },
+        {
+         "de": "sim",
+         "para": "fim",
+         "rot": {
+          "pt": "não",
+          "en": "no"
+         }
+        },
+        {
+         "de": "pub",
+         "para": "fim"
+        }
+       ],
+       "limite": true,
+       "nota": {
+        "pt": "Regra da volta: no máximo 2 vezes. Na terceira, segue para a pessoa com o aviso.",
+        "en": "Rule for the way back: 2 times at most. On the third, it goes to the person with a warning."
+       },
+       "certa": "certo",
+       "fb": {
+        "pt": "Todo caminho termina, a volta tem limite e só se publica com um sim.",
+        "en": "Every path ends, the way back has a limit and it only publishes with a yes."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Ponha o dedo em cada nó: dá para sair dele? E dá para sair do círculo?",
+      "en": "Put your finger on each node: can you leave it? And can you leave the circle?"
+     },
+     {
+      "pt": "Depois, ache “Pagar” ou “Publicar” e volte pelas setas: todo caminho passa por um sim?",
+      "en": "Then find “Pay” or “Publish” and go back along the arrows: does every path go through a yes?"
+     },
+     {
+      "pt": "Planta de casa: quarto sem porta é beco. Corredor que dá nele mesmo é volta sem fim. Porta da rua sem chave é ação sem aprovação.",
+      "en": "A house plan: a room with no way out is a dead end. A corridor that leads back to itself is an endless loop. A front door with no lock is an action without approval."
+     }
+    ],
+    "explicacao": {
+     "pt": "Repare que nada disso exigiu rodar o agente. Essa é a graça do mapa: o defeito aparece no papel, antes da conta chegar.",
+     "en": "Notice that none of this required running the agent. That is the beauty of the map: the flaw shows up on paper, before the bill arrives."
+    },
+    "id": "m08-6.4"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Rode a viagem etapa por etapa e acompanhe o **estado salvo**. O processo vai cair duas vezes. De onde você retoma?",
+     "en": "Run the trip step by step and keep an eye on the **saved state**. The process will crash twice. Where do you resume?"
+    },
+    "bancada": {
+     "tipo": "percurso",
+     "nos": [
+      {
+       "id": "pedido",
+       "texto": {
+        "pt": "Ler o pedido",
+        "en": "Read the request"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 40,
+       "escreve": [
+        "pedido"
+       ]
+      },
+      {
+       "id": "hosp",
+       "texto": {
+        "pt": "Pesquisar hospedagem",
+        "en": "Search lodging"
+       },
+       "tipo": "codigo",
+       "x": 95,
+       "y": 145,
+       "le": [
+        "pedido"
+       ],
+       "escreve": [
+        "hosp"
+       ]
+      },
+      {
+       "id": "transp",
+       "texto": {
+        "pt": "Pesquisar transporte",
+        "en": "Search transport"
+       },
+       "tipo": "codigo",
+       "x": 305,
+       "y": 145,
+       "le": [
+        "pedido"
+       ],
+       "escreve": [
+        "transp"
+       ]
+      },
+      {
+       "id": "montar",
+       "texto": {
+        "pt": "Montar o roteiro",
+        "en": "Build the itinerary"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 255,
+       "le": [
+        "hosp",
+        "transp"
+       ],
+       "escreve": [
+        "roteiro"
+       ]
+      },
+      {
+       "id": "conferir",
+       "texto": {
+        "pt": "Conferir o total",
+        "en": "Check the total"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 360,
+       "le": [
+        "roteiro"
+       ],
+       "escreve": [
+        "total"
+       ]
+      },
+      {
+       "id": "aprovar",
+       "texto": {
+        "pt": "Pedir o sim",
+        "en": "Ask for the yes"
+       },
+       "tipo": "pessoa",
+       "x": 200,
+       "y": 465,
+       "le": [
+        "roteiro",
+        "total"
+       ],
+       "escreve": [
+        "sim"
+       ]
+      },
+      {
+       "id": "reservar",
+       "texto": {
+        "pt": "Reservar",
+        "en": "Book"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 570,
+       "le": [
+        "roteiro",
+        "sim"
+       ],
+       "escreve": [
+        "reserva"
+       ],
+       "sensivel": true
+      },
+      {
+       "id": "fim",
+       "texto": {
+        "pt": "Fim",
+        "en": "End"
+       },
+       "tipo": "fim",
+       "x": 200,
+       "y": 660
+      }
+     ],
+     "dados": {
+      "pedido": {
+       "pt": "o pedido",
+       "en": "the request"
+      },
+      "hosp": {
+       "pt": "a hospedagem",
+       "en": "the lodging"
+      },
+      "transp": {
+       "pt": "o transporte",
+       "en": "the transport"
+      },
+      "roteiro": {
+       "pt": "o roteiro",
+       "en": "the itinerary"
+      },
+      "total": {
+       "pt": "o total",
+       "en": "the total"
+      },
+      "sim": {
+       "pt": "o sim",
+       "en": "the yes"
+      },
+      "reserva": {
+       "pt": "a reserva",
+       "en": "the booking"
+      }
+     },
+     "setas": [
+      {
+       "de": "pedido",
+       "para": "hosp"
+      },
+      {
+       "de": "pedido",
+       "para": "transp"
+      },
+      {
+       "de": "hosp",
+       "para": "montar"
+      },
+      {
+       "de": "transp",
+       "para": "montar"
+      },
+      {
+       "de": "montar",
+       "para": "conferir"
+      },
+      {
+       "de": "conferir",
+       "para": "montar",
+       "rot": {
+        "pt": "estourou",
+        "en": "over"
+       }
+      },
+      {
+       "de": "conferir",
+       "para": "aprovar",
+       "rot": {
+        "pt": "coube",
+        "en": "fits"
+       }
+      },
+      {
+       "de": "aprovar",
+       "para": "reservar",
+       "rot": {
+        "pt": "sim",
+        "en": "yes"
+       },
+       "sim": true
+      },
+      {
+       "de": "aprovar",
+       "para": "fim",
+       "rot": {
+        "pt": "não",
+        "en": "no"
+       }
+      },
+      {
+       "de": "reservar",
+       "para": "fim"
+      }
+     ],
+     "pronto": {
+      "pt": "Duas quedas, nenhuma etapa pronta repetida e uma reserva só.",
+      "en": "Two crashes, no finished step repeated and a single booking."
+     },
+     "passos": [
+      {
+       "no": "pedido",
+       "texto": {
+        "pt": "Olinda, 2 noites, até 500.",
+        "en": "Olinda, 2 nights, up to 500."
+       },
+       "escreve": {
+        "pedido": {
+         "pt": "Olinda, 2 noites, até 500",
+         "en": "Olinda, 2 nights, up to 500"
+        }
+       }
+      },
+      {
+       "no": "hosp",
+       "texto": {
+        "pt": "saiu junto com o transporte e terminou primeiro.",
+        "en": "went out together with transport and finished first."
+       },
+       "escreve": {
+        "hosp": {
+         "pt": "460 ou 180",
+         "en": "460 or 180"
+        }
+       }
+      },
+      {
+       "no": "transp",
+       "texto": {
+        "pt": "a conexão caiu antes da resposta.",
+        "en": "the connection dropped before the answer."
+       },
+       "escreve": {
+        "transp": {
+         "pt": "ônibus, 120",
+         "en": "bus, 120"
+        }
+       },
+       "queda": {
+        "pergunta": {
+         "pt": "Olhe o estado salvo. De onde o mapa continua?",
+         "en": "Look at the saved state. Where does the map continue?"
+        },
+        "opcoes": [
+         {
+          "texto": {
+           "pt": "Do começo, para garantir",
+           "en": "From the beginning, to be safe"
+          },
+          "fb": {
+           "pt": "O pedido e a hospedagem já estão salvos. Refazer gasta tokens de novo e pode até trazer outro preço.",
+           "en": "The request and the lodging are already saved. Redoing them spends tokens again and may even bring a different price."
+          }
+         },
+         {
+          "texto": {
+           "pt": "De montar o roteiro",
+           "en": "From building the itinerary"
+          },
+          "fb": {
+           "pt": "Montar lê o transporte, e esse dado não está no estado. O roteiro sairia sem ônibus, ou com um inventado.",
+           "en": "Building reads the transport, and that is not in the state. The itinerary would have no bus, or an invented one."
+          }
+         },
+         {
+          "texto": {
+           "pt": "De pesquisar transporte",
+           "en": "From searching transport"
+          },
+          "fb": {
+           "pt": "só o transporte rodou de novo. A hospedagem veio do estado salvo.",
+           "en": "only transport ran again. The lodging came from the saved state."
+          },
+          "ok": true
+         }
+        ]
+       }
+      },
+      {
+       "no": "montar",
+       "texto": {
+        "pt": "hostel de 460 e ônibus.",
+        "en": "460 hostel and bus."
+       },
+       "escreve": {
+        "roteiro": {
+         "pt": "hostel de 460 + ônibus",
+         "en": "460 hostel + bus"
+        }
+       }
+      },
+      {
+       "no": "conferir",
+       "texto": {
+        "pt": "580 passa de 500. Volta 1 de 3.",
+        "en": "580 is over 500. Trip back 1 of 3."
+       },
+       "escreve": {
+        "total": {
+         "pt": "580, estourou",
+         "en": "580, over"
+        }
+       }
+      },
+      {
+       "no": "montar",
+       "texto": {
+        "pt": "Hostel do Alto, 180, e ônibus.",
+        "en": "Hostel do Alto, 180, and bus."
+       },
+       "escreve": {
+        "roteiro": {
+         "pt": "Hostel do Alto + ônibus",
+         "en": "Hostel do Alto + bus"
+        }
+       }
+      },
+      {
+       "no": "conferir",
+       "texto": {
+        "pt": "300. Coube.",
+        "en": "300. It fits."
+       },
+       "escreve": {
+        "total": {
+         "pt": "300, coube",
+         "en": "300, fits"
+        }
+       }
+      },
+      {
+       "no": "aprovar",
+       "texto": {
+        "pt": "a Lia leu “300, Hostel do Alto” e disse sim.",
+        "en": "Lia read “300, Hostel do Alto” and said yes."
+       },
+       "escreve": {
+        "sim": {
+         "pt": "para 300, Hostel do Alto",
+         "en": "for 300, Hostel do Alto"
+        }
+       }
+      },
+      {
+       "no": "reservar",
+       "texto": {
+        "pt": "o pedido foi para o hostel e o processo caiu antes de anotar a resposta.",
+        "en": "the request went to the hostel and the process crashed before noting the answer."
+       },
+       "escreve": {
+        "reserva": {
+         "pt": "H-207",
+         "en": "H-207"
+        }
+       },
+       "queda": {
+        "pergunta": {
+         "pt": "O estado não tem reserva, mas o pedido **saiu**. E agora?",
+         "en": "The state has no booking, but the request **went out**. What now?"
+        },
+        "opcoes": [
+         {
+          "texto": {
+           "pt": "Reservar de novo, com a mesma chave única",
+           "en": "Book again, with the same unique key"
+          },
+          "fb": {
+           "pt": "o hostel reconheceu a chave e devolveu a reserva que já existia: uma só, a H-207.",
+           "en": "the hostel recognised the key and returned the booking that already existed: just one, H-207."
+          },
+          "ok": true
+         },
+         {
+          "texto": {
+           "pt": "Reservar de novo, com um pedido novo",
+           "en": "Book again, with a new request"
+          },
+          "fb": {
+           "pt": "Se o primeiro pedido chegou, agora são duas reservas e duas cobranças.",
+           "en": "If the first request arrived, there are now two bookings and two charges."
+          }
+         },
+         {
+          "texto": {
+           "pt": "Ir para o fim: o pedido já saiu",
+           "en": "Go to the end: the request went out"
+          },
+          "fb": {
+           "pt": "Saiu, mas chegou? Sem resposta, a Lia pode viajar sem quarto.",
+           "en": "It went out, but did it arrive? With no answer, Lia may travel with no room."
+          }
+         }
+        ]
+       }
+      },
+      {
+       "no": "fim",
+       "texto": {
+        "pt": "roteiro e reserva entregues.",
+        "en": "itinerary and booking delivered."
+       },
+       "escreve": {}
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que está no estado salvo já aconteceu. O que não está?",
+      "en": "Whatever is in the saved state has happened. What is not there?"
+     },
+     {
+      "pt": "Primeiro dado que falta: é a etapa que o escreve que roda. Se a etapa mexe no mundo, a chave única impede o efeito em dobro.",
+      "en": "First missing piece: the step that writes it is the one to run. If the step changes the world, the unique key stops the effect from happening twice."
+     },
+     {
+      "pt": "Faltou luz no meio da receita: você olha a bancada, vê o que já está pronto e segue dali. E não paga o gás de novo sem olhar o recibo.",
+      "en": "The power went out mid-recipe: you look at the counter, see what is done and carry on from there. And you don't pay the gas bill again without checking the receipt."
+     }
+    ],
+    "explicacao": {
+     "pt": "Salvar depois de **cada** nó é o que deixa retomar. A chave única, da lição passada, cobre o buraco entre fazer e anotar.",
+     "en": "Saving after **every** node is what makes resuming possible. The unique key, from the previous lesson, covers the gap between doing and noting it down."
+    },
+    "id": "m08-6.5"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Outra tarefa, do zero: uma **devolução** na Loja Duna. A cliente quer o dinheiro de volta. Ligue as setas e rode o mapa.",
+     "en": "Another task, from scratch: a **return** at Duna Shop. The customer wants their money back. Connect the arrows and run the map."
+    },
+    "bancada": {
+     "tipo": "etapas",
+     "nos": [
+      {
+       "id": "ler",
+       "texto": {
+        "pt": "Ler a mensagem",
+        "en": "Read the message"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 40,
+       "escreve": [
+        "num"
+       ]
+      },
+      {
+       "id": "buscar",
+       "texto": {
+        "pt": "Achar a compra",
+        "en": "Find the order"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 145,
+       "le": [
+        "num"
+       ],
+       "escreve": [
+        "compra"
+       ]
+      },
+      {
+       "id": "prazo",
+       "texto": {
+        "pt": "Conferir o prazo",
+        "en": "Check the deadline"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 255,
+       "le": [
+        "compra"
+       ],
+       "escreve": [
+        "prazo"
+       ]
+      },
+      {
+       "id": "aprovar",
+       "texto": {
+        "pt": "Pedir o sim da loja",
+        "en": "Ask the shop for a yes"
+       },
+       "tipo": "pessoa",
+       "x": 200,
+       "y": 365,
+       "le": [
+        "compra",
+        "prazo"
+       ],
+       "escreve": [
+        "sim"
+       ]
+      },
+      {
+       "id": "devolver",
+       "texto": {
+        "pt": "Devolver o dinheiro",
+        "en": "Refund the money"
+       },
+       "tipo": "codigo",
+       "x": 200,
+       "y": 475,
+       "le": [
+        "compra",
+        "sim"
+       ],
+       "escreve": [
+        "recibo"
+       ],
+       "sensivel": true
+      },
+      {
+       "id": "resposta",
+       "texto": {
+        "pt": "Escrever a resposta",
+        "en": "Write the reply"
+       },
+       "tipo": "modelo",
+       "x": 200,
+       "y": 585,
+       "le": [
+        "prazo"
+       ]
+      },
+      {
+       "id": "fim",
+       "texto": {
+        "pt": "Fim",
+        "en": "End"
+       },
+       "tipo": "fim",
+       "x": 200,
+       "y": 675
+      }
+     ],
+     "dados": {
+      "num": {
+       "pt": "o número da compra",
+       "en": "the order number"
+      },
+      "compra": {
+       "pt": "a compra",
+       "en": "the order"
+      },
+      "prazo": {
+       "pt": "se está no prazo",
+       "en": "whether it is in time"
+      },
+      "sim": {
+       "pt": "o sim da loja",
+       "en": "the shop's yes"
+      },
+      "recibo": {
+       "pt": "o recibo",
+       "en": "the receipt"
+      }
+     },
+     "inicio": "ler",
+     "fim": "fim",
+     "sensivel": "devolver",
+     "fixas": [
+      {
+       "de": "buscar",
+       "para": "prazo",
+       "rot": {
+        "pt": "achou",
+        "en": "found"
+       }
+      },
+      {
+       "de": "aprovar",
+       "para": "devolver",
+       "rot": {
+        "pt": "sim",
+        "en": "yes"
+       },
+       "sim": true
+      },
+      {
+       "de": "devolver",
+       "para": "resposta"
+      },
+      {
+       "de": "resposta",
+       "para": "fim"
+      }
+     ],
+     "decisoes": [
+      {
+       "rotulo": {
+        "pt": "Depois de ler a mensagem",
+        "en": "After reading the message"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Pedir o sim da loja",
+          "en": "Ask the shop for a yes"
+         },
+         "setas": [
+          {
+           "de": "ler",
+           "para": "aprovar"
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Achar a compra",
+          "en": "Find the order"
+         },
+         "setas": [
+          {
+           "de": "ler",
+           "para": "buscar"
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Devolver o dinheiro",
+          "en": "Refund the money"
+         },
+         "setas": [
+          {
+           "de": "ler",
+           "para": "devolver"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se não achar a compra",
+        "en": "If the order is not found"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Pedir o número e ler de novo",
+          "en": "Ask for the number and read again"
+         },
+         "setas": [
+          {
+           "de": "buscar",
+           "para": "ler",
+           "rot": {
+            "pt": "não achou",
+            "en": "not found"
+           }
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Devolver, na confiança",
+          "en": "Refund, on trust"
+         },
+         "setas": [
+          {
+           "de": "buscar",
+           "para": "devolver",
+           "rot": {
+            "pt": "não achou",
+            "en": "not found"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Deixar sem seta",
+          "en": "Leave no arrow"
+         },
+         "setas": [
+          {
+           "de": "buscar",
+           "para": null,
+           "rot": {
+            "pt": "não achou",
+            "en": "not found"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se passou do prazo",
+        "en": "If it is past the deadline"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Devolver assim mesmo",
+          "en": "Refund anyway"
+         },
+         "setas": [
+          {
+           "de": "prazo",
+           "para": "devolver",
+           "rot": {
+            "pt": "passou",
+            "en": "late"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Explicar na resposta",
+          "en": "Explain in the reply"
+         },
+         "setas": [
+          {
+           "de": "prazo",
+           "para": "resposta",
+           "rot": {
+            "pt": "passou",
+            "en": "late"
+           }
+          }
+         ],
+         "certa": true
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se está no prazo",
+        "en": "If it is within the deadline"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Devolver o dinheiro",
+          "en": "Refund the money"
+         },
+         "setas": [
+          {
+           "de": "prazo",
+           "para": "devolver",
+           "rot": {
+            "pt": "no prazo",
+            "en": "in time"
+           }
+          }
+         ]
+        },
+        {
+         "texto": {
+          "pt": "Pedir o sim da loja",
+          "en": "Ask the shop for a yes"
+         },
+         "setas": [
+          {
+           "de": "prazo",
+           "para": "aprovar",
+           "rot": {
+            "pt": "no prazo",
+            "en": "in time"
+           }
+          }
+         ],
+         "certa": true
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Se a loja disser não",
+        "en": "If the shop says no"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Explicar na resposta",
+          "en": "Explain in the reply"
+         },
+         "setas": [
+          {
+           "de": "aprovar",
+           "para": "resposta",
+           "rot": {
+            "pt": "não",
+            "en": "no"
+           }
+          }
+         ],
+         "certa": true
+        },
+        {
+         "texto": {
+          "pt": "Deixar sem seta",
+          "en": "Leave no arrow"
+         },
+         "setas": [
+          {
+           "de": "aprovar",
+           "para": null,
+           "rot": {
+            "pt": "não",
+            "en": "no"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "rotulo": {
+        "pt": "Quantas vezes pedir o número",
+        "en": "How many times to ask for the number"
+       },
+       "opcoes": [
+        {
+         "texto": {
+          "pt": "Até a pessoa acertar",
+          "en": "Until they get it right"
+         },
+         "setas": []
+        },
+        {
+         "texto": {
+          "pt": "No máximo 2",
+          "en": "2 at most"
+         },
+         "setas": [],
+         "limite": true,
+         "certa": true
+        }
+       ]
+      }
+     ],
+     "execucao": [
+      {
+       "nos": [
+        "ler"
+       ],
+       "texto": {
+        "pt": "“quero devolver a lanterna”, sem número.",
+        "en": "“I want to return the flashlight”, no number."
+       }
+      },
+      {
+       "nos": [
+        "buscar"
+       ],
+       "texto": {
+        "pt": "não achou. Pede o número.",
+        "en": "not found. Asks for the number."
+       }
+      },
+      {
+       "nos": [
+        "ler"
+       ],
+       "texto": {
+        "pt": "“é o pedido 4471”.",
+        "en": "“it is order 4471”."
+       }
+      },
+      {
+       "nos": [
+        "buscar"
+       ],
+       "texto": {
+        "pt": "lanterna L-90, comprada há 5 dias.",
+        "en": "L-90 flashlight, bought 5 days ago."
+       }
+      },
+      {
+       "nos": [
+        "prazo"
+       ],
+       "texto": {
+        "pt": "5 dias de 7. No prazo.",
+        "en": "5 days out of 7. In time."
+       }
+      },
+      {
+       "nos": [
+        "aprovar"
+       ],
+       "texto": {
+        "pt": "a loja conferiu e disse sim.",
+        "en": "the shop checked and said yes."
+       }
+      },
+      {
+       "nos": [
+        "devolver"
+       ],
+       "texto": {
+        "pt": "uma devolução, com recibo.",
+        "en": "one refund, with a receipt."
+       }
+      },
+      {
+       "nos": [
+        "resposta"
+       ],
+       "texto": {
+        "pt": "“pronto, o dinheiro volta em até 5 dias”.",
+        "en": "“done, your money will be back within 5 days”."
+       }
+      },
+      {
+       "nos": [
+        "fim"
+       ],
+       "texto": {
+        "pt": "caso fechado.",
+        "en": "case closed."
+       }
+      }
+     ],
+     "pronto": {
+      "pt": "A devolução chegou ao fim, e o dinheiro só saiu depois do sim.",
+      "en": "The return reached the end, and money only moved after the yes."
+     }
+    },
+    "pistas": [
+     {
+      "pt": "Qual é a ação que não dá para desfazer? Comece protegendo ela.",
+      "en": "Which action cannot be undone? Start by protecting it."
+     },
+     {
+      "pt": "Todo “não” precisa de um caminho até a resposta: quem perguntou merece saber. E pedir de novo tem limite.",
+      "en": "Every “no” needs a path to the reply: whoever asked deserves to know. And asking again has a limit."
+     },
+     {
+      "pt": "Na portaria: sem crachá, pede o documento; duas vezes sem documento, chama alguém; só entra com autorização; e todo mundo recebe uma resposta.",
+      "en": "At the front desk: no badge, ask for ID; twice without ID, call someone; only enter with permission; and everyone gets an answer."
+     }
+    ],
+    "explicacao": {
+     "pt": "Mapa novo, mesmas perguntas: todo caminho termina, toda volta tem limite, nenhum dinheiro sai sem sim.",
+     "en": "New map, same questions: every path ends, every way back has a limit, no money moves without a yes."
+    },
+    "id": "m08-6.6"
+   },
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "O Tico quer pôr o modelo para decidir “está no prazo de 7 dias?”. Por que essa etapa fica melhor **sem** modelo?",
+     "en": "Tico wants the model to decide “is it within the 7-day deadline?”. Why is that step better **without** a model?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "É uma conta entre duas datas, e a função acerta sempre",
+       "en": "It is a sum between two dates, and a function is always right"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Mesma entrada, mesma resposta, sem token e fácil de testar.",
+       "en": "Yes. Same input, same answer, no tokens and easy to test."
+      }
+     },
+     {
+      "texto": {
+       "pt": "O modelo não pode ler datas que estão guardadas no estado",
+       "en": "The model cannot read dates that are stored in the state"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Ele lê qualquer texto que você mandar. O problema é confiar a conta a ele.",
+       "en": "It can read any text you send. The trouble is trusting it with the sum."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um mapa só pode ter dois nós com modelo, e eles já estão usados",
+       "en": "A map may only have two model nodes, and both are already taken"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Não existe essa cota. Cada nó se justifica sozinho.",
+       "en": "There is no such quota. Each node justifies itself."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Toda etapa que vem depois de um modelo precisa ser uma função",
+       "en": "Every step that comes after a model has to be a function"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Um modelo pode seguir outro, como em escrever e criticar.",
+       "en": "One model can follow another, as in write and critique."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "O que muda de uma devolução para outra: o texto ou a regra?",
+      "en": "What changes from one return to the next: the text or the rule?"
+     },
+     {
+      "pt": "`(hoje - compra).days <= 7` responde. Precisa interpretar alguma coisa?",
+      "en": "`(today - bought).days <= 7` answers it. Is there anything to interpret?"
+     },
+     {
+      "pt": "Para saber se 9 é maior que 7, ninguém pede a opinião de um especialista.",
+      "en": "To know whether 9 is greater than 7, nobody asks for an expert opinion."
+     }
+    ],
+    "explicacao": {
+     "pt": "Modelo onde há texto para entender ou escrever. Função onde há regra. O mapa deixa essa divisão à vista.",
+     "en": "A model where there is text to understand or write. A function where there is a rule. The map keeps that split in plain sight."
+    },
+    "id": "m08-6.7"
+   }
+  ],
+  "diario": {
+   "pt": "Nó com **uma** tarefa, seta com destino escrito, estado salvo a cada passo. Revise no papel: todo caminho **termina**, toda volta tem **limite**, nada sensível sem **sim**.",
+   "en": "A node with **one** job, an arrow with a written destination, state saved at every step. Review on paper: every path **ends**, every way back has a **limit**, nothing sensitive without a **yes**."
+  },
+  "nova": true,
+  "figura": "m08-6"
  },
  {
   "id": "m08-missao",

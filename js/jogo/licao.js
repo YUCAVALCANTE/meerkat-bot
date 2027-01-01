@@ -81,7 +81,7 @@ export function abrirLicao(def, raiz, opts = {}) {
   // quem fala aparece grande na frente do cartaz do mundo
   let quemLado = null;
   // cada tipo de bancada tem o seu ajudante: a mentora nas decisões, o aprendiz na arrumação
-  const quemFala = (x, tipo) => x.quem || ({ aprovar: 'ocre', limiar: 'ocre', orcamento: 'ocre', ordenar: 'tico', classificar: 'tico', contexto: 'tico' })[tipo] || def.quem || 'meerkat';
+  const quemFala = (x, tipo) => x.quem || ({ aprovar: 'ocre', limiar: 'ocre', orcamento: 'ocre', ordenar: 'tico', classificar: 'tico', contexto: 'tico', ligar: 'tico', etapas: 'ocre', defeitos: 'ocre' })[tipo] || def.quem || 'meerkat';
   function porLado(quem) {
     if (quemLado === quem && lado.querySelector('.foco-cena')) return;
     quemLado = quem;

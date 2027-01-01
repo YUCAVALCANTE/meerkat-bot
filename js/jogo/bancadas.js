@@ -5,15 +5,16 @@
 import { t, tx, L, getLang } from './i18n.js';
 import { h, s, anunciar, limpar, rico, tabelaDados, icone } from './ui.js';
 import { som } from './audio.js';
+import { ligar, andar, etapas, defeitos, percurso } from './mapas.js';
 import { fmt, confusao, recortar, vaoDe, contaOrcamento, recallHibrida, ordemHibrida } from './logica.js';
 
 const f = (x, c = 0) => fmt(x, c, getLang());
 const pc = x => `${f(x * 100, 0)}%`;
 let serial = 0;
-const espera = ms => new Promise(r => setTimeout(r, document.documentElement.classList.contains('sem-movimento') ? 0 : ms));
-const areaRet = () => h('div', { class: 'retorno-area', 'aria-live': 'polite' });
-const aviso = (ret, ok, ...txt) => limpar(ret).append(txt.filter(Boolean).map(x => x instanceof Node ? x : rico(x, 'p', { class: ok ? 'ok' : null })));
-const conferirBtn = (rotulo, fn) => h('button', { class: 'btn primario foco-btn', type: 'button', onclick: fn }, rotulo || t('conferir'));
+export const espera = ms => new Promise(r => setTimeout(r, document.documentElement.classList.contains('sem-movimento') ? 0 : ms));
+export const areaRet = () => h('div', { class: 'retorno-area', 'aria-live': 'polite' });
+export const aviso = (ret, ok, ...txt) => limpar(ret).append(txt.filter(Boolean).map(x => x instanceof Node ? x : rico(x, 'p', { class: ok ? 'ok' : null })));
+export const conferirBtn = (rotulo, fn) => h('button', { class: 'btn primario foco-btn', type: 'button', onclick: fn }, rotulo || t('conferir'));
 // Controle deslizante com rótulo e valor à vista (o valor também vai para o leitor de tela pelo <output>)
 function deslizante(rotulo, { min, max, passo, inicial }, formato, aoMudar) {
   const id = `dz${++serial}`;
@@ -25,7 +26,7 @@ function deslizante(rotulo, { min, max, passo, inicial }, formato, aoMudar) {
   return { el: h('div', { class: 'deslizante' }, h('label', { for: id }, rotulo), inp, out), inp };
 }
 // Uma escolha entre poucas opções, em chaves lado a lado
-function chaves(rotulo, opcoes, inicial, aoMudar) {
+export function chaves(rotulo, opcoes, inicial, aoMudar) {
   const nome = `ch${++serial}`;
   return h('fieldset', { class: 'chaves' }, h('legend', {}, rotulo), h('div', { class: 'chaves-ops' }, opcoes.map((o, i) =>
     h('label', { class: 'chave' }, h('input', { type: 'radio', name: nome, value: i, checked: i === inicial, onchange: () => { som('mover'); aoMudar(i); } }), h('span', {}, o)))));
@@ -325,7 +326,7 @@ function classificar(def, ctx) {
       ctx.aoErro?.(`classificar:${certas}/${total}`);
     }
   } }, t('conferir'));
-  return { el: h('div', { class: 'bancada-classificar banc-duas' }, h('div', {}, h('p', { class: 'cl-ajuda' }, L('Marque uma opção em cada ficha.', 'Mark one option on each card.')), ...linhas.map(l => l.fs)), ctx.ilustra?.()), conf: conferir, ret, pronta: () => feita };
+  return { el: h('div', { class: 'bancada-classificar banc-duas' }, h('div', {}, h('p', { class: 'cl-ajuda' }, L('Marque uma opção em cada item.', 'Mark one option for each item.')), ...linhas.map(l => l.fs)), ctx.ilustra?.()), conf: conferir, ret, pronta: () => feita };
 }
 
 // Ordenar: pôr os passos na sequência certa, com os botões ↑ ↓ ou arrastando. def.cartoes vem na ordem CERTA.
@@ -406,5 +407,5 @@ function ordenar(def, ctx) {
     h('div', { class: 'banc-duas' }, lista, ctx.ilustra?.())), conf: conferir, ret, pronta: () => feita };
 }
 
-const TIPOS = { tabela, rastro, contexto, recorte, aprovar, orcamento, hibrida, limiar, classificar, ordenar };
+const TIPOS = { tabela, rastro, contexto, recorte, aprovar, orcamento, hibrida, limiar, classificar, ordenar, ligar, andar, etapas, defeitos, percurso };
 export const criarBancada = (def, ctx) => TIPOS[def.tipo](def, ctx);

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; worker-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GraphRAG: o que é e quando usar, com exemplo em Python · Meerkat.bot</title>
+<meta name="description" content="Entenda GraphRAG montando um mapa de entidades e relações, com a fonte de cada ligação, limite de saltos e “não sei” quando falta uma ficha.">
+<meta name="theme-color" content="#f2e7d0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://yucavalcante.com/meerkat-bot/aulas/graphrag-o-que-e-python/">
+<link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/meerkat-bot/aulas/graphrag-o-que-e-python/">
+<link rel="icon" href="../../img/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="../../img/icone-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="GraphRAG: o que é e quando usar, com exemplo em Python · Meerkat.bot">
+<meta property="og:description" content="Entenda GraphRAG montando um mapa de entidades e relações, com a fonte de cada ligação, limite de saltos e “não sei” quando falta uma ficha.">
+<meta property="og:url" content="https://yucavalcante.com/meerkat-bot/aulas/graphrag-o-que-e-python/">
+<meta property="og:image" content="https://yucavalcante.com/meerkat-bot/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cartaz em serigrafia: um suricato de pé num cupinzeiro diante do sol da savana, com o nome Meerkat.bot.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/aula.css?v=1">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"GraphRAG: o que é e quando usar, com exemplo em Python","description":"Entenda GraphRAG montando um mapa de entidades e relações, com a fonte de cada ligação, limite de saltos e “não sei” quando falta uma ficha.","url":"https://yucavalcante.com/meerkat-bot/aulas/graphrag-o-que-e-python/","inLanguage":"pt-BR","isAccessibleForFree":true,"learningResourceType":["Lesson","Game"],"educationalLevel":"Intermediário","teaches":["GraphRAG"],"image":"https://yucavalcante.com/meerkat-bot/img/og.png","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","isPartOf":{"@type":"Course","name":"Curso grátis de aplicações com IA, RAG e agentes · Meerkat.bot","url":"https://yucavalcante.com/meerkat-bot/","provider":{"@type":"Organization","name":"Code Fauna","url":"https://yucavalcante.com/code-fauna/"}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Code Fauna","item":"https://yucavalcante.com/code-fauna/"},{"@type":"ListItem","position":2,"name":"Meerkat.bot","item":"https://yucavalcante.com/meerkat-bot/"},{"@type":"ListItem","position":3,"name":"GraphRAG","item":"https://yucavalcante.com/meerkat-bot/aulas/graphrag-o-que-e-python/"}]}]</script>
+</head>
+<body>
+<!-- Gerado por ferramentas/gerar_aulas.py. Não edite à mão. -->
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<header class="topo"><div class="topo-in">
+  <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">&lt;<span class="vt"> Code Fauna</span></span></a>
+  <a class="marca" href="../../" aria-label="Meerkat.bot"><img src="../../img/icone-192.png" alt="" width="36" height="36"><span>Meerkat<b>.bot</b></span></a>
+  <a class="btn" href="../../#/licao/m06-6">Praticar no jogo</a>
+</div></header>
+<main id="aula" class="folha">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Meerkat.bot</a> › <a href="../">Aulas</a> › Mundo 06</nav>
+  <div class="abre">
+    <div>
+      <p class="kicker">Aula grátis · Mundo 06 · Nenhuma resposta sem fonte</p>
+      <h1>GraphRAG: o que é e quando usar, com exemplo em Python</h1>
+      <p class="lead">Entenda GraphRAG montando um mapa de entidades e relações, com a fonte de cada ligação, limite de saltos e “não sei” quando falta uma ficha.</p>
+    </div>
+    <div class="cena" aria-hidden="true"><img src="../../img/cenas/m06-6.webp" alt="" width="960" height="720"></div>
+  </div>
+  <section aria-labelledby="t-ideia"><h2 id="t-ideia">A ideia</h2>
+      <h3>A resposta espalhada</h3>
+      <p>Dona Ocre perguntou: “com quem eu falo sobre a obra da empresa Duna?”. Nenhuma ficha tem essa resposta. Uma diz qual é a obra, outra diz de que bloco ela é, a terceira diz quem administra o bloco.</p>
+      <p>Citar e recusar, a busca deste mundo já sabe. Mas ela traz trechos <strong>parecidos com a pergunta</strong>. A ficha que fecha a resposta não se parece em nada com ela: nem fala de obra, nem fala da Duna.</p>
+      <h3>Pontos, setas e a ficha de prova</h3>
+      <p><strong>GraphRAG</strong> troca a pilha de trechos por um mapa. Cada pessoa, lugar ou obra é um <strong>ponto</strong> (entidade). Cada seta é uma <strong>ligação</strong> (relação), e guarda a ficha de onde saiu. Para responder, o código anda pelas setas.</p>
+      <p>Andar tem limite de <strong>saltos</strong>. Com saltos demais, tudo liga com tudo: a Ana é vizinha do Beto, que conhece a Duna, que pintou o portão. E a resposta cita <strong>todas</strong> as fichas do caminho, não só a última.</p>
+      <h3>O mapa custa caro</h3>
+      <p>Para montar o mapa, um modelo lê o acervo <strong>inteiro</strong> antes da primeira pergunta. E uma ligação tirada errada contamina toda resposta que passa por ela. Por isso o código confere cada seta contra a ficha.</p>
+      <p>O mapa serve a mais um tipo de pergunta: a que fala do acervo todo, como “quais são as reclamações mais comuns?”. Ele junta os pontos mais ligados em <strong>grupos</strong> e escreve um resumo de cada um. A resposta sai dos resumos.</p>
+      <p>Se a resposta mora em <strong>um</strong> trecho só, fique com a busca comum: mais simples, mais barata e com menos peças para quebrar.</p>
+  </section>
+  <section aria-labelledby="t-termos"><h2 id="t-termos">Palavra nova</h2><dl><div><dt>GraphRAG</dt><dd>RAG que busca em um mapa de entidades e relações tirado dos documentos. A resposta vem de um caminho, com a fonte de cada passo.</dd></div></dl></section>
+  <section aria-labelledby="t-ex"><h2 id="t-ex">Exemplo resolvido</h2>
+      <p>Com 4.000 fichas, quem tira as ligações é um modelo, e ele erra. Aceite uma ligação só se a ficha citada <strong>existir</strong> e trouxer <strong>os dois nomes</strong>. O resto vai para revisão.</p>
+      <pre class="codigo" tabindex="0" role="region" aria-label="Solução em Python"><code>import json
+from meerkat import Client
+
+cliente = Client(script=[json.dumps([
+    {&quot;origem&quot;: &quot;Duna&quot;, &quot;liga&quot;: &quot;faz&quot;, &quot;destino&quot;: &quot;obra da piscina&quot;, &quot;fonte&quot;: &quot;F1&quot;},
+    {&quot;origem&quot;: &quot;obra da piscina&quot;, &quot;liga&quot;: &quot;fica a cargo de&quot;, &quot;destino&quot;: &quot;Bloco B&quot;, &quot;fonte&quot;: &quot;F2&quot;},
+    {&quot;origem&quot;: &quot;obra do telhado&quot;, &quot;liga&quot;: &quot;fica a cargo de&quot;, &quot;destino&quot;: &quot;Bloco A&quot;, &quot;fonte&quot;: &quot;F5&quot;},
+    {&quot;origem&quot;: &quot;Serra&quot;, &quot;liga&quot;: &quot;faz&quot;, &quot;destino&quot;: &quot;obra da piscina&quot;, &quot;fonte&quot;: &quot;F9&quot;},
+])])
+
+def extrair(fichas):
+    acervo = &quot;\n&quot;.join(f&quot;[{id}] {texto}&quot; for id, texto in fichas.items())
+    r = cliente.create(model=&quot;mini&quot;, max_tokens=400, system=&quot;Liste as ligações em JSON: origem, liga, destino e a fonte de cada uma.&quot;,
+                       messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: acervo}])
+    return json.loads(r.text)
+
+def separar(relacoes, fichas):
+    aceitas, revisar = [], []
+    for r in relacoes:
+        texto = fichas.get(r[&quot;fonte&quot;], &quot;&quot;)  # ficha que não existe vira texto vazio
+        if r[&quot;origem&quot;] in texto and r[&quot;destino&quot;] in texto:
+            aceitas.append(r)
+        else:
+            revisar.append(r)
+    return aceitas, revisar
+
+aceitas, revisar = separar(extrair(fichas), fichas)
+for r in aceitas:
+    print(&quot;aceita &quot;, r[&quot;fonte&quot;], r[&quot;origem&quot;], &quot;-&gt;&quot;, r[&quot;destino&quot;])
+for r in revisar:
+    print(&quot;revisar&quot;, r[&quot;fonte&quot;], r[&quot;origem&quot;], &quot;-&gt;&quot;, r[&quot;destino&quot;])</code></pre>
+      <p class="conclusao">O modelo tinha ligado o telhado ao Bloco A, com a F5 de prova, e ela não diz isso. Essa seta mandaria gente falar com o Beto à toa. Limite da conferência: “Ana <strong>não</strong> é mais a síndica do Bloco B” também traz os dois nomes. Para isso, uma pessoa lê uma amostra.</p>
+  </section>
+  <section class="caderno" aria-labelledby="t-cad"><h2 id="t-cad">Para o caderno</h2>
+    <p>GraphRAG = pontos, setas e <strong>a ficha de cada seta</strong>. Ande com limite de saltos, cite o caminho inteiro e diga qual ligação falta. Resposta em um trecho só? Busca comum.</p>
+  </section>
+  <section aria-labelledby="t-prat"><h2 id="t-prat">Agora, no seu turno</h2>
+    <p>No jogo, esta lição vira prática: você escreve Python no navegador, chama um modelo simulado e vê no painel cada chamada, custo e falha. Grátis, sem instalar nada, sem chave de API e com a primeira missão sem conta.</p>
+    <p><a class="btn" href="../../#/licao/m06-6">Jogar “O mapa de quem liga com quem”</a></p>
+  </section>
+  <details lang="en"><summary>In English: The map of who connects to whom</summary>
+      <p>Dona Ocre asked: “who do I talk to about the Duna company&#x27;s works?”. No card has that answer. One says which works they are, another says which block they belong to, a third says who manages the block.</p>
+      <p>This world&#x27;s search can already cite and decline. But it brings passages that <strong>look like the question</strong>. The card that completes the answer looks nothing like it: it mentions neither works nor Duna.</p>
+      <p><strong>GraphRAG</strong> swaps the pile of passages for a map. Each person, place or job is a <strong>dot</strong> (an entity). Each arrow is a <strong>link</strong> (a relation), and it keeps the card it came from. To answer, code walks along the arrows.</p>
+      <p>Walking has a limit on <strong>hops</strong>. With too many hops, everything connects to everything: Ana is Beto&#x27;s neighbour, who knows Duna, who painted the gate. And the answer cites <strong>every</strong> card on the path, not just the last one.</p>
+      <p>To build the map, a model reads the <strong>whole</strong> library before the first question. And one wrongly extracted link contaminates every answer that goes through it. That is why code checks each arrow against its card.</p>
+      <p>The map serves one more kind of question: the kind about the whole library, such as “what are the most common complaints?”. It gathers closely linked dots into <strong>groups</strong> and writes a summary of each. The answer comes from the summaries.</p>
+      <p>If the answer lives in <strong>one</strong> passage, stay with ordinary search: simpler, cheaper and with fewer parts to break.</p>
+    <p>GraphRAG = dots, arrows and <strong>the card behind each arrow</strong>. Walk with a hop limit, cite the whole path and say which link is missing. Answer in a single passage? Ordinary search.</p>
+    <p><a href="../../?lang=en#/licao/m06-6">Practise it in the game</a></p>
+  </details>
+  <nav class="vizinhas" aria-label="Outras aulas"><ul><li>Antes: <a href="../reranker-e-reescrita-de-pergunta-rag/">Reranker, reescrita de pergunta e permissões em RAG</a></li><li>Depois: <a href="../tool-calling-function-calling-python/">Tool calling em Python: quem pede e quem executa</a></li><li><a href="../">Todas as 52 aulas</a></li></ul></nav>
+</main>
+<footer class="rodape">
+  <p>Meerkat.bot faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e open source. Conteúdo sob CC BY-NC-SA 4.0.</p>
+  <p><a href="/code-fauna/privacidade/">Privacidade</a> · <a href="/code-fauna/termos/">Termos de uso</a> · <a href="https://github.com/YUCAVALCANTE/meerkat-bot">Código no GitHub</a></p>
+</footer>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</body>
+</html>

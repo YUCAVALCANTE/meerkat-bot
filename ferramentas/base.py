@@ -159,8 +159,9 @@ def codigo(pergunta, base, solucao, verifica, pistas, certo, pecas=(), arquivos=
     return _mais(e, quem, mais)
 
 
-def licao(titulo, minutos, cartoes, exercicios, diario, quem="meerkat", seo=None):
-    return {"titulo": P(*titulo), "minutos": minutos, "quem": quem, "cartoes": cartoes, "exercicios": exercicios, "diario": P(*diario), "seo": seo}
+def licao(titulo, minutos, cartoes, exercicios, diario, quem="meerkat", seo=None, nova=False):
+    """nova=True: entrou depois do lançamento. Não conta para o mínimo do certificado nem tira o carimbo de quem já terminou o mundo."""
+    return {"titulo": P(*titulo), "minutos": minutos, "quem": quem, "cartoes": cartoes, "exercicios": exercicios, "diario": P(*diario), "seo": seo, **({"nova": True} if nova else {})}
 
 
 # ---------- bancadas do turno de vigia ----------
@@ -289,6 +290,63 @@ def b_limiar(itens, rotulos, eixo, meta, inicial=0.5, passo=0.05):
     boas = [round(i * passo, 2) for i in range(n + 1) if ok(i * passo)]
     assert boas and inicial not in boas, boas
     return {"tipo": "limiar", "itens": itens, "inicial": inicial, "passo": passo, "rotulos": {k: P(*v) for k, v in rotulos.items()}, "eixo": P(*eixo), "meta": meta}
+
+
+# ---------- bancadas de mapa (js/jogo/mapas.js) ----------
+TIPOS_NO = ("modelo", "codigo", "pessoa", "fim", "empresa", "obra", "lugar", "gente")
+
+
+def nos_(lista):
+    """[(id, (texto pt, en), tipo, x, y, {le: [...], escreve: [...], sensivel: True})]; a folha tem 400 de largura."""
+    r = [{"id": i, "texto": P(*t), "tipo": k, "x": x, "y": y, **(mais[0] if mais else {})} for i, t, k, x, y, *mais in lista]
+    assert all(n["tipo"] in TIPOS_NO for n in r) and len({n["id"] for n in r}) == len(r)
+    return r
+
+
+def seta(de, para, rot=None, ficha=None, sim=False):
+    return {"de": de, "para": para, **({"rot": P(*rot)} if rot else {}), **({"ficha": ficha} if ficha else {}), **({"sim": True} if sim else {})}
+
+
+def b_ligar(nos, relacoes, fichas, prontas):
+    """Extrair ligações: relacoes {id: (pt, en)}; fichas [(id, (texto), (de, relação, para) ou None, (retorno))]; prontas = setas que já estão no mapa."""
+    ids = {n["id"] for n in nos}
+    assert all(c is None or (c[0] in ids and c[1] in relacoes and c[2] in ids) for _, _, c, _ in fichas)
+    return {"tipo": "ligar", "nos": nos, "relacoes": [{"id": k, "texto": P(*v)} for k, v in relacoes.items()], "prontas": prontas,
+            "fichas": [{"id": i, "texto": P(*t), "certa": list(c) if c else None, "fb": P(*fb)} for i, t, c, fb in fichas]}
+
+
+def b_andar(nos, setas, saltos, perguntas):
+    """Andar no mapa: perguntas [((texto), início, resposta ou None, ponto onde o mapa acaba ou None, (resposta escrita), {ponto: (retorno)})]."""
+    for _, ini, r, para, *_ in perguntas:
+        ate, borda = {ini}, {ini}
+        for _ in range(saltos):
+            borda = {a["para"] for a in setas if a["de"] in borda} - ate
+            ate |= borda
+        assert (r in ate) if r else (para in ate and not any(a["de"] == para for a in setas)), (ini, r, para, ate)
+    return {"tipo": "andar", "nos": nos, "setas": setas, "saltos": saltos,
+            "perguntas": [{"texto": P(*t), "inicio": i, "resposta": r, "para": p, "fb": P(*fb), "fbs": {k: P(*v) for k, v in fbs.items()}} for t, i, r, p, fb, fbs in perguntas]}
+
+
+def b_etapas(nos, dados, inicio, sensivel, juntos, fixas, decisoes, execucao, pronto):
+    """Montar o mapa das etapas: decisoes [((rótulo), [((texto), [setas], limite?, certa?)])]; execucao [([nós], (texto))]. O jogo confere com defeitoDoMapa()."""
+    ds = [{"rotulo": P(*r), "opcoes": [{"texto": P(*t), "setas": st, **({"limite": True} if "limite" in m else {}), **({"certa": True} if "certa" in m else {})} for t, st, *m in ops]} for r, ops in decisoes]
+    assert all(sum(o.get("certa", False) for o in d["opcoes"]) == 1 for d in ds)
+    usados = {x for n in nos for x in [*n.get("le", []), *n.get("escreve", [])]}
+    assert usados <= set(dados), usados - set(dados)
+    return {"tipo": "etapas", "nos": nos, "dados": {k: P(*v) for k, v in dados.items()}, "inicio": inicio, "fim": "fim", "sensivel": sensivel, **({"juntos": juntos} if juntos else {}),
+            "fixas": fixas, "decisoes": ds, "execucao": [{"nos": n, "texto": P(*t)} for n, t in execucao], "pronto": P(*pronto)}
+
+
+def b_defeitos(regra, mapas):
+    """Revisar mapas prontos: [((título), nós, início, sensível, setas, limite?, (nota) ou None, laudo, (retorno))]; laudo = beco, gira, semsim ou certo."""
+    return {"tipo": "defeitos", "regra": P(*regra), "mapas": [{"titulo": P(*t), "nos": n, "inicio": i, "fim": "fim", "sensivel": sv, "setas": st, "limite": lim, **({"nota": P(*nota)} if nota else {}), "certa": c, "fb": P(*fb)}
+                                                            for t, n, i, sv, st, lim, nota, c, fb in mapas]}
+
+
+def b_percurso(nos, dados, setas, passos, pronto):
+    """Rodar etapa por etapa: passos [(nó, (texto), {dado: (valor)}, queda ou None)]; queda = ((pergunta), [((opção), (retorno), certa?)])."""
+    return {"tipo": "percurso", "nos": nos, "dados": {k: P(*v) for k, v in dados.items()}, "setas": setas, "pronto": P(*pronto),
+            "passos": [{"no": n, "texto": P(*t), "escreve": {k: P(*v) for k, v in e.items()}, **({"queda": {"pergunta": P(*q[0]), "opcoes": [{"texto": P(*a), "fb": P(*b), **({"ok": True} if c else {})} for a, b, *c in q[1]]}} if q else {})} for n, t, e, q in passos]}
 
 
 def ops(*lista):

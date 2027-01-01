@@ -7,7 +7,7 @@ const doMundo = (no, icone, pt, en, dpt, den) => ({
   id: `mundo-${no}`, icone, nome: { pt, en }, desc: { pt: `Mundo ${no}: ${dpt}.`, en: `World ${no}: ${den}.` },
   medir: (C, st) => {
     const m = C.mundos.find(x => x.numero === no);
-    const ids = m ? [...m.licoes, m.desafio] : [];
+    const ids = m ? [...m.licoes, m.desafio].filter(id => !C.licoes[id].nova) : []; // lição nova não tira o carimbo de quem já tinha
     return { feitos: ids.filter(id => st.licoes[id]?.concluida).length, total: ids.length };
   },
 });

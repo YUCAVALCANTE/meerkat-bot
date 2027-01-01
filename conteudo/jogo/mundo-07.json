@@ -1171,6 +1171,33 @@
    },
    {
     "titulo": {
+     "pt": "O nome das travas",
+     "en": "What the locks are called"
+    },
+    "texto": [
+     {
+      "pt": "No mercado, essas travas têm nome: **guardrails**. São verificações em código, **fora do modelo**, que rodam em todo pedido. Na entrada: quem é, e o que pode pedir. Na ação: quais ferramentas, com que valores, com que sim. Na saída: o que não pode sair.",
+      "en": "In the trade, these locks have a name: **guardrails**. They are checks in code, **outside the model**, that run on every request. On the way in: who it is and what they may ask for. On the action: which tools, with what values, with what yes. On the way out: what must not leave."
+     },
+     {
+      "pt": "Cuidado com a palavra. Muita gente chama de guardrail uma frase na instrução, ou outro modelo que dá palpite. Isso ajuda, mas pode ser convencido. Pergunte sempre: se o modelo desobedecer, a trava **segura**?",
+      "en": "Mind the word. Many people call a sentence in the instruction a guardrail, or another model giving its opinion. That helps, but it can be talked round. Always ask: if the model disobeys, does the lock **hold**?"
+     }
+    ],
+    "quem": "ocre",
+    "termo": {
+     "termo": {
+      "pt": "Guardrails",
+      "en": "Guardrails"
+     },
+     "def": {
+      "pt": "Travas em volta do modelo que conferem entrada, ação e saída em todo pedido. As que valem de verdade são regras em código.",
+      "en": "Locks around the model that check input, action and output on every request. The ones that truly hold are rules in code."
+     }
+    }
+   },
+   {
+    "titulo": {
      "pt": "Tomada padrão",
      "en": "A standard socket"
     },
@@ -1517,8 +1544,8 @@
    }
   ],
   "diario": {
-   "pt": "Menor privilégio **no código**: ler libera, escrever confirma, fora do papel nem existe. Escrita leva **chave única**, e MCP não é selo de confiança.",
-   "en": "Least privilege **in code**: reading is allowed, writing confirms, outside the role does not exist. Writes carry a **unique key**, and MCP is not a seal of trust."
+   "pt": "**Guardrails** são travas no código: ler libera, escrever confirma, fora do papel nem existe. Escrita leva **chave única**, e MCP não é selo de confiança.",
+   "en": "**Guardrails** are locks in code: reading is allowed, writing confirms, outside the role does not exist. Writes carry a **unique key**, and MCP is not a seal of trust."
   }
  },
  {

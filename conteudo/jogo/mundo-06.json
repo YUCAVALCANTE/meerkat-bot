@@ -1769,6 +1769,994 @@
   }
  },
  {
+  "id": "m06-6",
+  "mundo": "06",
+  "tipo": "licao",
+  "titulo": {
+   "pt": "O mapa de quem liga com quem",
+   "en": "The map of who connects to whom"
+  },
+  "minutos": 12,
+  "quem": "meerkat",
+  "cartoes": [
+   {
+    "titulo": {
+     "pt": "A resposta espalhada",
+     "en": "The scattered answer"
+    },
+    "texto": [
+     {
+      "pt": "Dona Ocre perguntou: “com quem eu falo sobre a obra da empresa Duna?”. Nenhuma ficha tem essa resposta. Uma diz qual é a obra, outra diz de que bloco ela é, a terceira diz quem administra o bloco.",
+      "en": "Dona Ocre asked: “who do I talk to about the Duna company's works?”. No card has that answer. One says which works they are, another says which block they belong to, a third says who manages the block."
+     },
+     {
+      "pt": "Citar e recusar, a busca deste mundo já sabe. Mas ela traz trechos **parecidos com a pergunta**. A ficha que fecha a resposta não se parece em nada com ela: nem fala de obra, nem fala da Duna.",
+      "en": "This world's search can already cite and decline. But it brings passages that **look like the question**. The card that completes the answer looks nothing like it: it mentions neither works nor Duna."
+     }
+    ],
+    "quem": "tico"
+   },
+   {
+    "titulo": {
+     "pt": "Pontos, setas e a ficha de prova",
+     "en": "Dots, arrows and the card that proves it"
+    },
+    "texto": [
+     {
+      "pt": "**GraphRAG** troca a pilha de trechos por um mapa. Cada pessoa, lugar ou obra é um **ponto** (entidade). Cada seta é uma **ligação** (relação), e guarda a ficha de onde saiu. Para responder, o código anda pelas setas.",
+      "en": "**GraphRAG** swaps the pile of passages for a map. Each person, place or job is a **dot** (an entity). Each arrow is a **link** (a relation), and it keeps the card it came from. To answer, code walks along the arrows."
+     },
+     {
+      "pt": "Andar tem limite de **saltos**. Com saltos demais, tudo liga com tudo: a Ana é vizinha do Beto, que conhece a Duna, que pintou o portão. E a resposta cita **todas** as fichas do caminho, não só a última.",
+      "en": "Walking has a limit on **hops**. With too many hops, everything connects to everything: Ana is Beto's neighbour, who knows Duna, who painted the gate. And the answer cites **every** card on the path, not just the last one."
+     }
+    ],
+    "termo": {
+     "termo": {
+      "pt": "GraphRAG",
+      "en": "GraphRAG"
+     },
+     "def": {
+      "pt": "RAG que busca em um mapa de entidades e relações tirado dos documentos. A resposta vem de um caminho, com a fonte de cada passo.",
+      "en": "RAG that searches a map of entities and relations taken from the documents. The answer comes from a path, with a source for each step."
+     }
+    }
+   },
+   {
+    "titulo": {
+     "pt": "O mapa custa caro",
+     "en": "The map is expensive"
+    },
+    "texto": [
+     {
+      "pt": "Para montar o mapa, um modelo lê o acervo **inteiro** antes da primeira pergunta. E uma ligação tirada errada contamina toda resposta que passa por ela. Por isso o código confere cada seta contra a ficha.",
+      "en": "To build the map, a model reads the **whole** library before the first question. And one wrongly extracted link contaminates every answer that goes through it. That is why code checks each arrow against its card."
+     },
+     {
+      "pt": "O mapa serve a mais um tipo de pergunta: a que fala do acervo todo, como “quais são as reclamações mais comuns?”. Ele junta os pontos mais ligados em **grupos** e escreve um resumo de cada um. A resposta sai dos resumos.",
+      "en": "The map serves one more kind of question: the kind about the whole library, such as “what are the most common complaints?”. It gathers closely linked dots into **groups** and writes a summary of each. The answer comes from the summaries."
+     },
+     {
+      "pt": "Se a resposta mora em **um** trecho só, fique com a busca comum: mais simples, mais barata e com menos peças para quebrar.",
+      "en": "If the answer lives in **one** passage, stay with ordinary search: simpler, cheaper and with fewer parts to break."
+     }
+    ],
+    "quem": "ocre"
+   }
+  ],
+  "exercicios": [
+   {
+    "tipo": "escolha",
+    "pergunta": {
+     "pt": "“Com quem eu falo sobre a obra da empresa Duna?” A busca mandou as **três** melhores fichas ao modelo, e ele respondeu “Não sei”. O que faltou?",
+     "en": "“Who do I talk to about the Duna company's works?” Search sent the **three** best cards to the model, and it answered “I don't know”. What was missing?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "A F6, que tirou nota maior e precisa vir mais destacada",
+       "en": "F6, which scored higher and needs to stand out even more"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "A F6 é da Serra, outra empresa. Parece muito com a pergunta e não ajuda em nada.",
+       "en": "F6 is about Serra, another company. It looks a lot like the question and helps with nothing."
+      }
+     },
+     {
+      "texto": {
+       "pt": "A F3, que só se liga à pergunta passando pelo Bloco B",
+       "en": "F3, which connects to the question only through Block B"
+      },
+      "ok": true,
+      "fb": {
+       "pt": "Isso. Duna leva à piscina, a piscina leva ao Bloco B, e o Bloco B leva à Ana. A busca só mede parecença com a pergunta.",
+       "en": "Yes. Duna leads to the pool, the pool leads to Block B, and Block B leads to Ana. Search only measures likeness to the question."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Um modelo maior, que adivinhe quem administra o bloco",
+       "en": "A larger model, able to guess who manages the block"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "O nome da Ana não chegou ao modelo. Adivinhar nome de pessoa é o que a gente quer evitar.",
+       "en": "Ana's name never reached the model. Guessing people's names is what we want to avoid."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mandar 50 fichas em toda pergunta, para a F3 entrar",
+       "en": "Sending 50 cards with every question, so F3 gets in"
+      },
+      "ok": false,
+      "fb": {
+       "pt": "Com sete fichas funciona. Com nota zero entre 4.000, a F3 não entra nem com 50, e você paga as 50 sempre.",
+       "en": "It works with seven cards. With a score of zero among 4,000, F3 does not make it even with 50, and you pay for all 50 every time."
+      }
+     }
+    ],
+    "pistas": [
+     {
+      "pt": "Leia a F3. Que palavra dela aparece na pergunta?",
+      "en": "Read F3. Which of its words appears in the question?"
+     },
+     {
+      "pt": "Siga os nomes: Duna está na F1, a piscina está na F1 e na F2, o Bloco B está na F2 e na...",
+      "en": "Follow the names: Duna is in F1, the pool is in F1 and F2, Block B is in F2 and in..."
+     },
+     {
+      "pt": "“Quem é a avó da Bia?” Uma ficha diz que a mãe da Bia é a Rosa. Outra diz que a mãe da Rosa é a Nair. A segunda nem cita a Bia.",
+      "en": "“Who is Bia's grandmother?” One card says Bia's mother is Rosa. Another says Rosa's mother is Nair. The second never mentions Bia."
+     }
+    ],
+    "explicacao": {
+     "pt": "A ficha que fecha a resposta teve nota zero. Ela não se parece com a pergunta: ela se liga a outra ficha.",
+     "en": "The card that completes the answer scored zero. It does not look like the question: it links to another card."
+    },
+    "tabela": {
+     "colunas": [
+      {
+       "pt": "ficha",
+       "en": "card"
+      },
+      {
+       "pt": "texto",
+       "en": "text"
+      },
+      {
+       "pt": "nota",
+       "en": "score"
+      }
+     ],
+     "linhas": [
+      [
+       "F6",
+       {
+        "pt": "A empresa Serra faz a obra do telhado.",
+        "en": "The Serra company is doing the roof works."
+       },
+       {
+        "pt": "0,75",
+        "en": "0.65"
+       }
+      ],
+      [
+       "F1",
+       {
+        "pt": "A empresa Duna faz a obra da piscina.",
+        "en": "The Duna company is doing the pool works."
+       },
+       {
+        "pt": "0,67",
+        "en": "0.37"
+       }
+      ],
+      [
+       "F2",
+       {
+        "pt": "A obra da piscina é responsabilidade do Bloco B.",
+        "en": "The pool works are the responsibility of Block B."
+       },
+       {
+        "pt": "0,57",
+        "en": "0.22"
+       }
+      ],
+      [
+       "F7",
+       {
+        "pt": "A piscina funciona das 7h às 22h.",
+        "en": "The pool opens from 7am to 10pm."
+       },
+       {
+        "pt": "0,05",
+        "en": "0.17"
+       }
+      ],
+      [
+       "F3",
+       {
+        "pt": "A síndica do Bloco B é Ana.",
+        "en": "The manager of Block B is Ana."
+       },
+       {
+        "pt": "0,00",
+        "en": "0.00"
+       }
+      ]
+     ],
+     "legenda": {
+      "pt": "Notas da busca por sentido: só as três primeiras foram ao modelo",
+      "en": "Scores from the search by meaning: only the top three went to the model"
+     }
+    },
+    "id": "m06-6.1"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Monte o mapa. Leia cada ficha e diga **quem** liga com **quem**, e como. As fichas F4 e F5 eu já liguei.",
+     "en": "Build the map. Read each card and say **who** links to **whom**, and how. I have already linked cards F4 and F5."
+    },
+    "bancada": {
+     "tipo": "ligar",
+     "nos": [
+      {
+       "id": "duna",
+       "texto": {
+        "pt": "Empresa Duna",
+        "en": "Duna company"
+       },
+       "tipo": "empresa",
+       "x": 95,
+       "y": 45
+      },
+      {
+       "id": "serra",
+       "texto": {
+        "pt": "Empresa Serra",
+        "en": "Serra company"
+       },
+       "tipo": "empresa",
+       "x": 305,
+       "y": 45
+      },
+      {
+       "id": "piscina",
+       "texto": {
+        "pt": "Obra da piscina",
+        "en": "Pool works"
+       },
+       "tipo": "obra",
+       "x": 95,
+       "y": 155
+      },
+      {
+       "id": "telhado",
+       "texto": {
+        "pt": "Obra do telhado",
+        "en": "Roof works"
+       },
+       "tipo": "obra",
+       "x": 305,
+       "y": 155
+      },
+      {
+       "id": "blocob",
+       "texto": {
+        "pt": "Bloco B",
+        "en": "Block B"
+       },
+       "tipo": "lugar",
+       "x": 95,
+       "y": 265
+      },
+      {
+       "id": "blocoa",
+       "texto": {
+        "pt": "Bloco A",
+        "en": "Block A"
+       },
+       "tipo": "lugar",
+       "x": 305,
+       "y": 360
+      },
+      {
+       "id": "ana",
+       "texto": {
+        "pt": "Ana",
+        "en": "Ana"
+       },
+       "tipo": "gente",
+       "x": 95,
+       "y": 395
+      },
+      {
+       "id": "beto",
+       "texto": {
+        "pt": "Beto",
+        "en": "Beto"
+       },
+       "tipo": "gente",
+       "x": 305,
+       "y": 470
+      }
+     ],
+     "relacoes": [
+      {
+       "id": "faz",
+       "texto": {
+        "pt": "faz",
+        "en": "is doing"
+       }
+      },
+      {
+       "id": "resp",
+       "texto": {
+        "pt": "fica a cargo de",
+        "en": "belongs to"
+       }
+      },
+      {
+       "id": "adm",
+       "texto": {
+        "pt": "gerido por",
+        "en": "managed by"
+       }
+      },
+      {
+       "id": "viz",
+       "texto": {
+        "pt": "vizinho de",
+        "en": "next to"
+       }
+      }
+     ],
+     "prontas": [
+      {
+       "de": "blocob",
+       "para": "blocoa",
+       "rot": {
+        "pt": "vizinho de",
+        "en": "next to"
+       },
+       "ficha": "F4"
+      },
+      {
+       "de": "blocoa",
+       "para": "beto",
+       "rot": {
+        "pt": "gerido por",
+        "en": "managed by"
+       },
+       "ficha": "F5"
+      }
+     ],
+     "fichas": [
+      {
+       "id": "F1",
+       "texto": {
+        "pt": "A empresa Duna faz a obra da piscina.",
+        "en": "The Duna company is doing the pool works."
+       },
+       "certa": [
+        "duna",
+        "faz",
+        "piscina"
+       ],
+       "fb": {
+        "pt": "Quem faz é a empresa. O que ela faz é a obra.",
+        "en": "The company is the one doing it. What it does is the works."
+       }
+      },
+      {
+       "id": "F2",
+       "texto": {
+        "pt": "A obra da piscina é responsabilidade do Bloco B.",
+        "en": "The pool works are the responsibility of Block B."
+       },
+       "certa": [
+        "piscina",
+        "resp",
+        "blocob"
+       ],
+       "fb": {
+        "pt": "A frase começa na obra e termina em quem responde por ela.",
+        "en": "The sentence starts at the works and ends at whoever answers for them."
+       }
+      },
+      {
+       "id": "F3",
+       "texto": {
+        "pt": "A síndica do Bloco B é Ana.",
+        "en": "The manager of Block B is Ana."
+       },
+       "certa": [
+        "blocob",
+        "adm",
+        "ana"
+       ],
+       "fb": {
+        "pt": "Saia do bloco e chegue na pessoa. “Síndica” e “síndico” viram a mesma ligação: gerido por.",
+        "en": "Start at the block and end at the person. Use the same link name for every manager: managed by."
+       }
+      },
+      {
+       "id": "F6",
+       "texto": {
+        "pt": "A empresa Serra faz a obra do telhado.",
+        "en": "The Serra company is doing the roof works."
+       },
+       "certa": [
+        "serra",
+        "faz",
+        "telhado"
+       ],
+       "fb": {
+        "pt": "Igual à F1, com outra empresa e outra obra.",
+        "en": "Same as F1, with another company and other works."
+       }
+      },
+      {
+       "id": "F7",
+       "texto": {
+        "pt": "A piscina funciona das 7h às 22h.",
+        "en": "The pool opens from 7am to 10pm."
+       },
+       "certa": null,
+       "fb": {
+        "pt": "Horário é um fato sobre a piscina. Não há dois pontos do mapa nesta frase.",
+        "en": "Opening hours are a fact about the pool. There are not two dots from the map in this sentence."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "Que dois nomes do mapa aparecem na mesma frase?",
+      "en": "Which two names on the map appear in the same sentence?"
+     },
+     {
+      "pt": "Comece pelo nome que **faz** ou que **tem** alguma coisa. A seta vai dele para o outro.",
+      "en": "Start from the name that **does** or **has** something. The arrow goes from it to the other."
+     },
+     {
+      "pt": "“O zelador do Bloco C é o Caio” vira: Bloco C, cuidado por, Caio.",
+      "en": "“The caretaker of Block C is Caio” becomes: Block C, looked after by, Caio."
+     }
+    ],
+    "explicacao": {
+     "pt": "Repare no telhado: a Serra chega nele, e dali não sai seta nenhuma. Nenhuma ficha diz de que bloco é aquela obra. Guarde isso.",
+     "en": "Notice the roof: Serra leads to it, and no arrow leaves it. No card says which block those works belong to. Keep that in mind."
+    },
+    "id": "m06-6.2"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Com 4.000 fichas, quem tira as ligações é um modelo, e ele erra. Aceite uma ligação só se a ficha citada **existir** e trouxer **os dois nomes**. O resto vai para revisão.",
+     "en": "With 4,000 cards, a model extracts the links, and it makes mistakes. Accept a link only if the cited card **exists** and contains **both names**. The rest goes to review."
+    },
+    "base": {
+     "pt": "import json\nfrom meerkat import Client\n\ncliente = Client(script=[json.dumps([\n    {\"origem\": \"Duna\", \"liga\": \"faz\", \"destino\": \"obra da piscina\", \"fonte\": \"F1\"},\n    {\"origem\": \"obra da piscina\", \"liga\": \"fica a cargo de\", \"destino\": \"Bloco B\", \"fonte\": \"F2\"},\n    {\"origem\": \"obra do telhado\", \"liga\": \"fica a cargo de\", \"destino\": \"Bloco A\", \"fonte\": \"F5\"},\n    {\"origem\": \"Serra\", \"liga\": \"faz\", \"destino\": \"obra da piscina\", \"fonte\": \"F9\"},\n])])\n\ndef extrair(fichas):\n    acervo = \"\\n\".join(f\"[{id}] {texto}\" for id, texto in fichas.items())\n    r = cliente.create(model=\"mini\", max_tokens=400, system=\"Liste as ligações em JSON: origem, liga, destino e a fonte de cada uma.\",\n                       messages=[{\"role\": \"user\", \"content\": acervo}])\n    return json.loads(r.text)\n\ndef separar(relacoes, fichas):\n    aceitas, revisar = [], []\n    for r in relacoes:\n        texto = fichas.get(r[\"fonte\"], \"\")  # ficha que não existe vira texto vazio\n        if ___:\n            aceitas.append(r)\n        else:\n            revisar.append(r)\n    return aceitas, revisar\n\naceitas, revisar = separar(extrair(fichas), fichas)\nfor r in aceitas:\n    print(\"aceita \", r[\"fonte\"], r[\"origem\"], \"->\", r[\"destino\"])\nfor r in revisar:\n    print(\"revisar\", r[\"fonte\"], r[\"origem\"], \"->\", r[\"destino\"])",
+     "en": "import json\nfrom meerkat import Client\n\nclient = Client(script=[json.dumps([\n    {\"origin\": \"Duna\", \"link\": \"is doing\", \"target\": \"pool works\", \"source\": \"F1\"},\n    {\"origin\": \"pool works\", \"link\": \"belongs to\", \"target\": \"Block B\", \"source\": \"F2\"},\n    {\"origin\": \"roof works\", \"link\": \"belongs to\", \"target\": \"Block A\", \"source\": \"F5\"},\n    {\"origin\": \"Serra\", \"link\": \"is doing\", \"target\": \"pool works\", \"source\": \"F9\"},\n])])\n\ndef extract(cards):\n    library = \"\\n\".join(f\"[{id}] {text}\" for id, text in cards.items())\n    r = client.create(model=\"mini\", max_tokens=400, system=\"List the links as JSON: origin, link, target and the source of each one.\",\n                       messages=[{\"role\": \"user\", \"content\": library}])\n    return json.loads(r.text)\n\ndef sort_out(relations, cards):\n    accepted, to_review = [], []\n    for r in relations:\n        text = cards.get(r[\"source\"], \"\")  # a card that does not exist becomes empty text\n        if ___:\n            accepted.append(r)\n        else:\n            to_review.append(r)\n    return accepted, to_review\n\naccepted, to_review = sort_out(extract(cards), cards)\nfor r in accepted:\n    print(\"accepted\", r[\"source\"], r[\"origin\"], \"->\", r[\"target\"])\nfor r in to_review:\n    print(\"review  \", r[\"source\"], r[\"origin\"], \"->\", r[\"target\"])"
+    },
+    "solucao": {
+     "pt": "import json\nfrom meerkat import Client\n\ncliente = Client(script=[json.dumps([\n    {\"origem\": \"Duna\", \"liga\": \"faz\", \"destino\": \"obra da piscina\", \"fonte\": \"F1\"},\n    {\"origem\": \"obra da piscina\", \"liga\": \"fica a cargo de\", \"destino\": \"Bloco B\", \"fonte\": \"F2\"},\n    {\"origem\": \"obra do telhado\", \"liga\": \"fica a cargo de\", \"destino\": \"Bloco A\", \"fonte\": \"F5\"},\n    {\"origem\": \"Serra\", \"liga\": \"faz\", \"destino\": \"obra da piscina\", \"fonte\": \"F9\"},\n])])\n\ndef extrair(fichas):\n    acervo = \"\\n\".join(f\"[{id}] {texto}\" for id, texto in fichas.items())\n    r = cliente.create(model=\"mini\", max_tokens=400, system=\"Liste as ligações em JSON: origem, liga, destino e a fonte de cada uma.\",\n                       messages=[{\"role\": \"user\", \"content\": acervo}])\n    return json.loads(r.text)\n\ndef separar(relacoes, fichas):\n    aceitas, revisar = [], []\n    for r in relacoes:\n        texto = fichas.get(r[\"fonte\"], \"\")  # ficha que não existe vira texto vazio\n        if r[\"origem\"] in texto and r[\"destino\"] in texto:\n            aceitas.append(r)\n        else:\n            revisar.append(r)\n    return aceitas, revisar\n\naceitas, revisar = separar(extrair(fichas), fichas)\nfor r in aceitas:\n    print(\"aceita \", r[\"fonte\"], r[\"origem\"], \"->\", r[\"destino\"])\nfor r in revisar:\n    print(\"revisar\", r[\"fonte\"], r[\"origem\"], \"->\", r[\"destino\"])",
+     "en": "import json\nfrom meerkat import Client\n\nclient = Client(script=[json.dumps([\n    {\"origin\": \"Duna\", \"link\": \"is doing\", \"target\": \"pool works\", \"source\": \"F1\"},\n    {\"origin\": \"pool works\", \"link\": \"belongs to\", \"target\": \"Block B\", \"source\": \"F2\"},\n    {\"origin\": \"roof works\", \"link\": \"belongs to\", \"target\": \"Block A\", \"source\": \"F5\"},\n    {\"origin\": \"Serra\", \"link\": \"is doing\", \"target\": \"pool works\", \"source\": \"F9\"},\n])])\n\ndef extract(cards):\n    library = \"\\n\".join(f\"[{id}] {text}\" for id, text in cards.items())\n    r = client.create(model=\"mini\", max_tokens=400, system=\"List the links as JSON: origin, link, target and the source of each one.\",\n                       messages=[{\"role\": \"user\", \"content\": library}])\n    return json.loads(r.text)\n\ndef sort_out(relations, cards):\n    accepted, to_review = [], []\n    for r in relations:\n        text = cards.get(r[\"source\"], \"\")  # a card that does not exist becomes empty text\n        if r[\"origin\"] in text and r[\"target\"] in text:\n            accepted.append(r)\n        else:\n            to_review.append(r)\n    return accepted, to_review\n\naccepted, to_review = sort_out(extract(cards), cards)\nfor r in accepted:\n    print(\"accepted\", r[\"source\"], r[\"origin\"], \"->\", r[\"target\"])\nfor r in to_review:\n    print(\"review  \", r[\"source\"], r[\"origin\"], \"->\", r[\"target\"])"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "separar([{\"origem\": \"Duna\", \"liga\": \"x\", \"destino\": \"telhado\", \"fonte\": \"F1\"}], fichas)[0] == []",
+       "fb": "A F1 fala da Duna, mas não fala do telhado. Os **dois** nomes precisam estar no texto."
+      },
+      {
+       "teste": "separar([{\"origem\": \"telhado\", \"liga\": \"x\", \"destino\": \"Duna\", \"fonte\": \"F1\"}], fichas)[0] == []",
+       "fb": "Faltou conferir a origem também."
+      },
+      {
+       "teste": "len(aceitas) == 2",
+       "fb": "Duas ligações têm prova e deveriam ser aceitas."
+      },
+      {
+       "teste": "{r[\"fonte\"] for r in revisar} == {\"F5\", \"F9\"}",
+       "fb": "Deveriam ir para revisão a da F5, que não fala do telhado, e a da F9, que não existe."
+      }
+     ],
+     "en": [
+      {
+       "teste": "sort_out([{\"origin\": \"Duna\", \"link\": \"x\", \"target\": \"roof\", \"source\": \"F1\"}], cards)[0] == []",
+       "fb": "F1 mentions Duna but not the roof. **Both** names must be in the text."
+      },
+      {
+       "teste": "sort_out([{\"origin\": \"roof\", \"link\": \"x\", \"target\": \"Duna\", \"source\": \"F1\"}], cards)[0] == []",
+       "fb": "The origin needs checking too."
+      },
+      {
+       "teste": "len(accepted) == 2",
+       "fb": "Two links have proof and should be accepted."
+      },
+      {
+       "teste": "{r[\"source\"] for r in to_review} == {\"F5\", \"F9\"}",
+       "fb": "The ones for review are F5, which does not mention the roof, and F9, which does not exist."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que precisa estar escrito na ficha para a seta valer?",
+      "en": "What must be written on the card for the arrow to count?"
+     },
+     {
+      "pt": "`nome in texto` diz se o nome aparece. Junte duas perguntas com `and`.",
+      "en": "`name in text` tells you whether the name appears. Join two questions with `and`."
+     },
+     {
+      "pt": "`\"Ana\" in t and \"Bloco B\" in t` só é verdade quando os dois aparecem em `t`.",
+      "en": "`\"Ana\" in t and \"Block B\" in t` is true only when both appear in `t`."
+     }
+    ],
+    "certo": {
+     "pt": "O modelo tinha ligado o telhado ao Bloco A, com a F5 de prova, e ela não diz isso. Essa seta mandaria gente falar com o Beto à toa. Limite da conferência: “Ana **não** é mais a síndica do Bloco B” também traz os dois nomes. Para isso, uma pessoa lê uma amostra.",
+     "en": "The model had linked the roof to Block A, citing F5, which says no such thing. That arrow would send people to Beto for nothing. A limit of this check: “Ana is **no longer** the manager of Block B” also contains both names. For that, a person reads a sample."
+    },
+    "pecas": {
+     "pt": [
+      "r[\"origem\"] in texto",
+      "r[\"destino\"] in texto",
+      "r[\"liga\"] in texto",
+      "and",
+      "or"
+     ],
+     "en": [
+      "r[\"origin\"] in text",
+      "r[\"target\"] in text",
+      "r[\"link\"] in text",
+      "and",
+      "or"
+     ]
+    },
+    "antes": {
+     "pt": "fichas = {\n    \"F1\": \"A empresa Duna faz a obra da piscina.\",\n    \"F2\": \"A obra da piscina é responsabilidade do Bloco B.\",\n    \"F5\": \"O síndico do Bloco A é Beto.\",\n}",
+     "en": "cards = {\n    \"F1\": \"The Duna company is doing the pool works.\",\n    \"F2\": \"The pool works are the responsibility of Block B.\",\n    \"F5\": \"The manager of Block A is Beto.\",\n}"
+    },
+    "id": "m06-6.3"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Agora ande. Siga as setas até a resposta, com **3 saltos** no máximo. Se o mapa acabar antes, a resposta honesta é “não sei”.",
+     "en": "Now walk. Follow the arrows to the answer, in **3 hops** at most. If the map ends first, the honest answer is “I don't know”."
+    },
+    "bancada": {
+     "tipo": "andar",
+     "nos": [
+      {
+       "id": "duna",
+       "texto": {
+        "pt": "Empresa Duna",
+        "en": "Duna company"
+       },
+       "tipo": "empresa",
+       "x": 95,
+       "y": 45
+      },
+      {
+       "id": "serra",
+       "texto": {
+        "pt": "Empresa Serra",
+        "en": "Serra company"
+       },
+       "tipo": "empresa",
+       "x": 305,
+       "y": 45
+      },
+      {
+       "id": "piscina",
+       "texto": {
+        "pt": "Obra da piscina",
+        "en": "Pool works"
+       },
+       "tipo": "obra",
+       "x": 95,
+       "y": 155
+      },
+      {
+       "id": "telhado",
+       "texto": {
+        "pt": "Obra do telhado",
+        "en": "Roof works"
+       },
+       "tipo": "obra",
+       "x": 305,
+       "y": 155
+      },
+      {
+       "id": "blocob",
+       "texto": {
+        "pt": "Bloco B",
+        "en": "Block B"
+       },
+       "tipo": "lugar",
+       "x": 95,
+       "y": 265
+      },
+      {
+       "id": "blocoa",
+       "texto": {
+        "pt": "Bloco A",
+        "en": "Block A"
+       },
+       "tipo": "lugar",
+       "x": 305,
+       "y": 360
+      },
+      {
+       "id": "ana",
+       "texto": {
+        "pt": "Ana",
+        "en": "Ana"
+       },
+       "tipo": "gente",
+       "x": 95,
+       "y": 395
+      },
+      {
+       "id": "beto",
+       "texto": {
+        "pt": "Beto",
+        "en": "Beto"
+       },
+       "tipo": "gente",
+       "x": 305,
+       "y": 470
+      }
+     ],
+     "setas": [
+      {
+       "de": "duna",
+       "para": "piscina",
+       "rot": {
+        "pt": "faz",
+        "en": "is doing"
+       },
+       "ficha": "F1"
+      },
+      {
+       "de": "piscina",
+       "para": "blocob",
+       "rot": {
+        "pt": "fica a cargo de",
+        "en": "belongs to"
+       },
+       "ficha": "F2"
+      },
+      {
+       "de": "blocob",
+       "para": "ana",
+       "rot": {
+        "pt": "gerido por",
+        "en": "managed by"
+       },
+       "ficha": "F3"
+      },
+      {
+       "de": "blocob",
+       "para": "blocoa",
+       "rot": {
+        "pt": "vizinho de",
+        "en": "next to"
+       },
+       "ficha": "F4"
+      },
+      {
+       "de": "blocoa",
+       "para": "beto",
+       "rot": {
+        "pt": "gerido por",
+        "en": "managed by"
+       },
+       "ficha": "F5"
+      },
+      {
+       "de": "serra",
+       "para": "telhado",
+       "rot": {
+        "pt": "faz",
+        "en": "is doing"
+       },
+       "ficha": "F6"
+      }
+     ],
+     "saltos": 3,
+     "perguntas": [
+      {
+       "texto": {
+        "pt": "“Com quem eu falo sobre a obra da empresa Duna?”",
+        "en": "“Who do I talk to about the Duna company's works?”"
+       },
+       "inicio": "duna",
+       "resposta": "ana",
+       "para": null,
+       "fb": {
+        "pt": "“Fale com Ana, que administra o Bloco B [F1] [F2] [F3].” Três saltos, três fichas, nenhum palpite.",
+        "en": "“Talk to Ana, who manages Block B [F1] [F2] [F3].” Three hops, three cards, no guesses."
+       },
+       "fbs": {
+        "blocob": {
+         "pt": "Perto. O bloco responde pela obra, mas a pergunta quer uma **pessoa**.",
+         "en": "Close. The block answers for the works, but the question wants a **person**."
+        },
+        "blocoa": {
+         "pt": "O Bloco A é só vizinho. Ele não tem nada com a obra da piscina.",
+         "en": "Block A is only next door. It has nothing to do with the pool works."
+        }
+       }
+      },
+      {
+       "texto": {
+        "pt": "“E sobre a obra da empresa Serra, falo com quem?”",
+        "en": "“And about the Serra company's works, who do I talk to?”"
+       },
+       "inicio": "serra",
+       "resposta": null,
+       "para": "telhado",
+       "fb": {
+        "pt": "“Não sei. A Serra faz a obra do telhado [F6], mas nenhuma ficha diz de que bloco ela é.” Essa resposta mostra exatamente qual ficha falta escrever.",
+        "en": "“I don't know. Serra is doing the roof works [F6], but no card says which block they belong to.” That answer shows exactly which card still has to be written."
+       },
+       "fbs": {
+        "telhado": {
+         "pt": "O telhado é a obra, não a pessoa. E dali não sai nenhuma seta.",
+         "en": "The roof is the works, not the person. And no arrow leaves from there."
+        }
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "De onde a pergunta parte? Ache esse nome no mapa.",
+      "en": "Where does the question start? Find that name on the map."
+     },
+     {
+      "pt": "A pergunta é “com quem”: só um ponto do tipo **pessoa** responde.",
+      "en": "The question is “who”: only a dot of the **person** kind can answer."
+     },
+     {
+      "pt": "Metrô: se a linha acaba antes da sua estação, você não inventa um trilho. Diz onde a linha acabou.",
+      "en": "Underground: if the line ends before your station, you don't invent a track. You say where the line ended."
+     }
+    ],
+    "explicacao": {
+     "pt": "O Beto estava ali, no desenho, pertinho do telhado. Perto no desenho não é ligação. Só a seta conta, e toda seta tem ficha.",
+     "en": "Beto was right there in the drawing, close to the roof. Close in the drawing is not a link. Only the arrow counts, and every arrow has a card."
+    },
+    "id": "m06-6.4"
+   },
+   {
+    "tipo": "codigo",
+    "pergunta": {
+     "pt": "Agora o código anda. Complete o passeio com limite de saltos e a saída honesta. O teste troca a ficha da síndica e depois **rasga** fichas, para ver se a resposta acompanha.",
+     "en": "Now the code walks. Complete the walk with its hop limit and the honest way out. The test swaps the manager's card and then **tears up** cards, to see whether the answer keeps up."
+    },
+    "base": {
+     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == ___:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], ___))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if ___:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
+     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == ___:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], ___))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if ___:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
+    },
+    "solucao": {
+     "pt": "from collections import deque\n\ndef andar(relacoes, inicio, procura, saltos=3):\n    fila, vistos, longe = deque([(inicio, [])]), {inicio}, []\n    while fila:\n        lugar, trilha = fila.popleft()\n        if len(trilha) > len(longe):\n            longe = trilha\n        if len(trilha) == saltos:\n            continue  # daqui não se anda mais\n        for r in relacoes:\n            if r[\"origem\"] == lugar and r[\"destino\"] not in vistos:\n                vistos.add(r[\"destino\"])\n                nova = trilha + [r]\n                if r[\"liga\"] == procura:\n                    return nova, True\n                fila.append((r[\"destino\"], nova))\n    return longe, False\n\ndef responder(relacoes, inicio):\n    trilha, achou = andar(relacoes, inicio, ADM)\n    fim = trilha[-1][\"destino\"] if trilha else inicio\n    provas = \" \".join(f\"[{r['fonte']}]\" for r in trilha)\n    if not achou:\n        return f\"Não sei: nenhuma seta “{ADM}” no caminho. Cheguei até {fim} {provas}\"\n    return f\"Fale com {fim} {provas}\"\n\nprint(responder(mapa, \"Duna\"))\nprint(responder(_troca(\"F3\", \"Célia\"), \"Duna\"))  # trocou a síndica\nprint(responder(_sem(\"F3\"), \"Duna\"))  # rasgou a ficha dela\nprint(responder(mapa, \"Serra\"))",
+     "en": "from collections import deque\n\ndef walk(relations, start, goal, hops=3):\n    queue, seen, farthest = deque([(start, [])]), {start}, []\n    while queue:\n        place, trail = queue.popleft()\n        if len(trail) > len(farthest):\n            farthest = trail\n        if len(trail) == hops:\n            continue  # no walking further from here\n        for r in relations:\n            if r[\"origin\"] == place and r[\"target\"] not in seen:\n                seen.add(r[\"target\"])\n                longer = trail + [r]\n                if r[\"link\"] == goal:\n                    return longer, True\n                queue.append((r[\"target\"], longer))\n    return farthest, False\n\ndef answer(relations, start):\n    trail, found = walk(relations, start, MANAGED)\n    end = trail[-1][\"target\"] if trail else start\n    proof = \" \".join(f\"[{r['source']}]\" for r in trail)\n    if not found:\n        return f\"I don't know: no “{MANAGED}” arrow on the way. I got as far as {end} {proof}\"\n    return f\"Talk to {end} {proof}\"\n\nprint(answer(graph, \"Duna\"))\nprint(answer(_troca(\"F3\", \"Célia\"), \"Duna\"))  # new manager\nprint(answer(_sem(\"F3\"), \"Duna\"))  # tore up the manager's card\nprint(answer(graph, \"Serra\"))"
+    },
+    "verifica": {
+     "pt": [
+      {
+       "teste": "responder(mapa, \"Duna\") == \"Fale com Ana [F1] [F2] [F3]\"",
+       "fb": "A resposta deveria ser a Ana, com as três fichas do caminho. Ao pôr na fila, leve a trilha **já com** a seta nova."
+      },
+      {
+       "teste": "\"Beto\" not in responder(_sem(\"F3\"), \"Duna\")",
+       "fb": "Sem a ficha da síndica, o passeio atravessou para o bloco vizinho e respondeu Beto. Pare quando a trilha tiver `saltos` setas."
+      },
+      {
+       "teste": "responder(_troca(\"F3\", \"Célia\"), \"Duna\").startswith(\"Fale com Célia\")",
+       "fb": "Trocada a ficha F3, a resposta deveria ser Célia."
+      },
+      {
+       "teste": "responder(_sem(\"F2\"), \"Duna\").startswith(\"Não sei\") and \"[F1]\" in responder(_sem(\"F2\"), \"Duna\")",
+       "fb": "Sem a F2, o mapa acaba na obra da piscina. Diga “não sei” e mostre até onde deu para ir."
+      },
+      {
+       "teste": "responder(mapa, \"Serra\").startswith(\"Não sei\")",
+       "fb": "A obra da Serra não leva a ninguém: é “não sei”."
+      }
+     ],
+     "en": [
+      {
+       "teste": "answer(graph, \"Duna\") == \"Talk to Ana [F1] [F2] [F3]\"",
+       "fb": "The answer should be Ana, with the three cards on the path. When queueing, carry the trail **including** the new arrow."
+      },
+      {
+       "teste": "\"Beto\" not in answer(_sem(\"F3\"), \"Duna\")",
+       "fb": "Without the manager's card, the walk crossed to the next block and answered Beto. Stop when the trail has `hops` arrows."
+      },
+      {
+       "teste": "answer(_troca(\"F3\", \"Célia\"), \"Duna\").startswith(\"Talk to Célia\")",
+       "fb": "With card F3 swapped, the answer should be Célia."
+      },
+      {
+       "teste": "answer(_sem(\"F2\"), \"Duna\").startswith(\"I don't know\") and \"[F1]\" in answer(_sem(\"F2\"), \"Duna\")",
+       "fb": "Without F2, the map ends at the pool works. Say “I don't know” and show how far you got."
+      },
+      {
+       "teste": "answer(graph, \"Serra\").startswith(\"I don't know\")",
+       "fb": "Serra's works lead to nobody: it is “I don't know”."
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "O que a fila precisa guardar para saber, no fim, por onde passou?",
+      "en": "What must the queue keep in order to know, at the end, which way it went?"
+     },
+     {
+      "pt": "A trilha tem uma seta por salto. Quando `len(trilha)` chega a `saltos`, dali não se anda mais.",
+      "en": "The trail has one arrow per hop. When `len(trail)` reaches `hops`, you walk no further from there."
+     },
+     {
+      "pt": "Quem sai para passear com três bilhetes de metrô anota cada viagem e, sem bilhete, para onde estiver.",
+      "en": "Someone out with three underground tickets writes down each trip and, out of tickets, stops wherever they are."
+     }
+    ],
+    "certo": {
+     "pt": "Trocou a ficha, mudou a resposta. Rasgou a ficha, virou “não sei”. Sem o limite de saltos, sairia “Fale com Beto”, com quatro fichas verdadeiras e uma conclusão falsa. E como cada seta guarda a fonte, quando um documento muda você refaz só as setas dele.",
+     "en": "Swap the card and the answer changes. Tear it up and it becomes “I don't know”. Without the hop limit, out would come “Talk to Beto”, with four true cards and a false conclusion. And because each arrow keeps its source, when a document changes you redo only its arrows."
+    },
+    "pecas": {
+     "pt": [
+      "saltos",
+      "nova",
+      "trilha",
+      "not achou",
+      "achou",
+      "len(vistos)"
+     ],
+     "en": [
+      "hops",
+      "longer",
+      "trail",
+      "not found",
+      "found",
+      "len(seen)"
+     ]
+    },
+    "antes": {
+     "pt": "ADM = \"gerido por\"\nmapa = [\n    {\"origem\": \"Duna\", \"liga\": \"faz\", \"destino\": \"obra da piscina\", \"fonte\": \"F1\"},\n    {\"origem\": \"obra da piscina\", \"liga\": \"fica a cargo de\", \"destino\": \"Bloco B\", \"fonte\": \"F2\"},\n    {\"origem\": \"Bloco B\", \"liga\": ADM, \"destino\": \"Ana\", \"fonte\": \"F3\"},\n    {\"origem\": \"Bloco B\", \"liga\": \"vizinho de\", \"destino\": \"Bloco A\", \"fonte\": \"F4\"},\n    {\"origem\": \"Bloco A\", \"liga\": ADM, \"destino\": \"Beto\", \"fonte\": \"F5\"},\n    {\"origem\": \"Serra\", \"liga\": \"faz\", \"destino\": \"obra do telhado\", \"fonte\": \"F6\"},\n]\ndef _sem(f):\n    return [r for r in mapa if r[\"fonte\"] != f]\ndef _troca(f, quem):\n    return [{**r, \"destino\": quem} if r[\"fonte\"] == f else r for r in mapa]",
+     "en": "MANAGED = \"managed by\"\ngraph = [\n    {\"origin\": \"Duna\", \"link\": \"is doing\", \"target\": \"pool works\", \"source\": \"F1\"},\n    {\"origin\": \"pool works\", \"link\": \"belongs to\", \"target\": \"Block B\", \"source\": \"F2\"},\n    {\"origin\": \"Block B\", \"link\": MANAGED, \"target\": \"Ana\", \"source\": \"F3\"},\n    {\"origin\": \"Block B\", \"link\": \"next to\", \"target\": \"Block A\", \"source\": \"F4\"},\n    {\"origin\": \"Block A\", \"link\": MANAGED, \"target\": \"Beto\", \"source\": \"F5\"},\n    {\"origin\": \"Serra\", \"link\": \"is doing\", \"target\": \"roof works\", \"source\": \"F6\"},\n]\ndef _sem(f):\n    return [r for r in graph if r[\"source\"] != f]\ndef _troca(f, quem):\n    return [{**r, \"target\": quem} if r[\"source\"] == f else r for r in graph]"
+    },
+    "id": "m06-6.5"
+   },
+   {
+    "tipo": "bancada",
+    "pergunta": {
+     "pt": "Mapa não é para tudo. Para cada pergunta, escolha a busca **mais simples** que resolve.",
+     "en": "A map is not for everything. For each question, pick the **simplest** search that does the job."
+    },
+    "bancada": {
+     "tipo": "classificar",
+     "categorias": [
+      {
+       "id": "tre",
+       "texto": {
+        "pt": "Busca por trechos",
+        "en": "Passage search"
+       }
+      },
+      {
+       "id": "map",
+       "texto": {
+        "pt": "Andar no mapa",
+        "en": "Walk the map"
+       }
+      },
+      {
+       "id": "res",
+       "texto": {
+        "pt": "Resumo dos grupos",
+        "en": "Group summaries"
+       }
+      }
+     ],
+     "itens": [
+      {
+       "texto": {
+        "pt": "A que horas a piscina fecha?",
+        "en": "What time does the pool close?"
+       },
+       "certa": "tre",
+       "fb": {
+        "pt": "A resposta inteira está na F7. Um trecho só.",
+        "en": "The whole answer is in F7. A single passage."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Que moradores ficam sem água se o fornecedor da bomba atrasar?",
+        "en": "Which residents lose water if the pump supplier is late?"
+       },
+       "certa": "map",
+       "fb": {
+        "pt": "Fornecedor, bomba, bloco, moradores: cada ligação está em um documento.",
+        "en": "Supplier, pump, block, residents: each link is in a different document."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Quais foram os temas mais comuns nas 900 reclamações do ano?",
+        "en": "What were the most common themes in this year's 900 complaints?"
+       },
+       "certa": "res",
+       "fb": {
+        "pt": "Nenhum trecho responde, e nenhum caminho também. A pergunta é sobre o acervo todo.",
+        "en": "No passage answers it, and no path does either. The question is about the whole library."
+       }
+      },
+      {
+       "texto": {
+        "pt": "O que diz o artigo 14 sobre entulho?",
+        "en": "What does article 14 say about rubble?"
+       },
+       "certa": "tre",
+       "fb": {
+        "pt": "Um artigo, um trecho. O mapa só encareceria.",
+        "en": "One article, one passage. The map would only cost more."
+       }
+      },
+      {
+       "texto": {
+        "pt": "Quem aprovou o contrato da empresa que fez a obra do vazamento?",
+        "en": "Who approved the contract of the company that did the leak repair?"
+       },
+       "certa": "map",
+       "fb": {
+        "pt": "Vazamento leva à obra, a obra à empresa, a empresa ao contrato, o contrato a quem aprovou.",
+        "en": "The leak leads to the repair, the repair to the company, the company to the contract, the contract to whoever approved it."
+       }
+      }
+     ]
+    },
+    "pistas": [
+     {
+      "pt": "A resposta mora em um trecho, num caminho entre vários, ou no acervo inteiro?",
+      "en": "Does the answer live in one passage, on a path across several, or in the whole library?"
+     },
+     {
+      "pt": "Conte quantos documentos você abriria à mão para responder: um, três ou todos.",
+      "en": "Count how many documents you would open by hand to answer: one, three or all."
+     },
+     {
+      "pt": "“Qual o telefone da padaria?” é uma ficha. “Quem é o primo do padeiro?” é um caminho. “Do que a rua mais reclama?” é a rua toda.",
+      "en": "“What is the bakery's phone number?” is one card. “Who is the baker's cousin?” is a path. “What does the street complain about most?” is the whole street."
+     }
+    ],
+    "explicacao": {
+     "pt": "Muito projeto usa os dois: a busca por trechos acha o ponto de partida, e o mapa anda dali. Comece pela busca comum e só monte o mapa quando o gabarito mostrar perguntas de caminho falhando.",
+     "en": "Many projects use both: passage search finds the starting dot, and the map walks from there. Start with ordinary search and build the map only when the answer key shows path questions failing."
+    },
+    "id": "m06-6.6"
+   }
+  ],
+  "diario": {
+   "pt": "GraphRAG = pontos, setas e **a ficha de cada seta**. Ande com limite de saltos, cite o caminho inteiro e diga qual ligação falta. Resposta em um trecho só? Busca comum.",
+   "en": "GraphRAG = dots, arrows and **the card behind each arrow**. Walk with a hop limit, cite the whole path and say which link is missing. Answer in a single passage? Ordinary search."
+  },
+  "nova": true,
+  "figura": "m06-6"
+ },
+ {
   "id": "m06-missao",
   "mundo": "06",
   "tipo": "desafio",

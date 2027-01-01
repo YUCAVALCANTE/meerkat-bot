@@ -41,7 +41,7 @@ const ok = (c, m) => { if (c) oks++; else { falhas++; console.log('  FALHOU:', m
   ok(!erros.length, 'erros no console: ' + erros.join(' | '));
   ok((await p.textContent('.marca')).trim() === 'Meerkat.bot', 'a marca da aula está errada');
   await p.goto(BASE + 'aulas/');
-  ok(await p.locator('.mundo li a').count() === 50, 'o índice não lista as 50 aulas');
+  ok(await p.locator('.mundo li a').count() === 52, 'o índice não lista as 52 aulas');
   await p.goto(BASE + '?lang=pt'); await p.waitForSelector('.bilhete');
   ok(await p.locator('.rodape-jogo a[href="aulas/"]').count() === 1, 'o jogo não leva às aulas abertas');
   // 404 (usa caminhos absolutos /meerkat-bot/, que só existem no GitHub Pages: por isso fica fora da conferência do console)

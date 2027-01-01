@@ -23,7 +23,9 @@ async function carregarConteudo() {
   const pega = async u => { const r = await fetch(new URL(u, base)); if (!r.ok) throw new Error(u); return r.json(); };
   const j = await pega('mundos.json');
   const licoes = Object.fromEntries((await Promise.all(j.mundos.map(m => pega(`mundo-${m.numero}.json`)))).flat().map(l => [l.id, l]));
-  return { mundos: j.mundos, licoes, ordem: j.mundos.flatMap(m => [...m.licoes, m.desafio]) };
+  const ordem = j.mundos.flatMap(m => [...m.licoes, m.desafio]);
+  // base: as 60 lições e missões do certificado. As que entraram depois (nova) são um extra: não trancam o caminho nem tiram o curso concluído de ninguém
+  return { mundos: j.mundos, licoes, ordem, base: ordem.filter(id => !licoes[id].nova) };
 }
 
 function aplicarAjustes() {
@@ -56,9 +58,12 @@ function trocarIdioma(l) {
 // ---------- estado derivado ----------
 const feita = id => E.concluida(id);
 const totalFeitas = () => C.ordem.filter(feita).length;
-// Uma lição abre quando a anterior foi concluída (a primeira está sempre aberta)
-const liberada = id => { const i = C.ordem.indexOf(id); return i <= 0 || feita(C.ordem[i - 1]); };
-const proxima = () => C.ordem.find(id => !feita(id)) || null;
+const nova = id => !!C.licoes[id].nova;
+// Uma lição abre quando a anterior foi concluída (a primeira está sempre aberta). Lição nova por fazer não tranca a seguinte; o que já foi feito fica aberto.
+const liberada = id => { const antes = C.ordem.slice(0, C.ordem.indexOf(id)).reverse().find(x => !nova(x)); return !antes || feita(antes) || feita(id); };
+// Quem já tinha passado por uma lição nova segue em frente; ela aparece de novo quando o resto acaba
+const passou = id => nova(id) && feita(mundoDe(id).desafio);
+const proxima = () => C.ordem.find(id => !feita(id) && !passou(id)) || C.ordem.find(id => !feita(id)) || null;
 const mundoDe = id => C.mundos.find(m => m.jogavel && (m.licoes.includes(id) || m.desafio === id));
 const rotuloMundo = m => `${t('mundo', { n: m.numero })} · ${tx(m.titulo)}`;
 
@@ -111,7 +116,7 @@ function abrirAjustes() {
 
 // ---------- o cartaz de abertura e os varais ----------
 const idsMundo = m => [...m.licoes, m.desafio];
-const completo = m => idsMundo(m).every(feita);
+const completo = m => idsMundo(m).every(id => feita(id) || nova(id));
 const ATOS = [
   { pt: 'Primeira vigia', en: 'First watch', dpt: 'O pedido, a chamada e a instrução.', den: 'The request, the call and the instruction.' },
   { pt: 'Dentro da toca', en: 'Inside the burrow', dpt: 'Conversa, sentido e resposta com fonte.', den: 'Conversation, meaning and answers with sources.' },
@@ -195,7 +200,7 @@ function cartaz(m, prox) {
 function marco(id, atual) {
   const def = C.licoes[id];
   const ok = feita(id), livre = liberada(id), missao = def.tipo === 'desafio';
-  const estado = ok ? L('Feita', 'Done') : atual ? L('Próxima', 'Next up') : livre ? L('Aberta', 'Open') : L('Fechada', 'Locked');
+  const estado = ok ? L('Feita', 'Done') : passou(id) ? L('Nova', 'New') : atual ? L('Próxima', 'Next up') : livre ? L('Aberta', 'Open') : L('Fechada', 'Locked');
   const corpo = [h('span', { class: 'marco-pino', 'aria-hidden': 'true' }, icone(ok ? 'certo' : !livre ? 'cadeado' : missao ? 'bandeira' : 'rodar')),
     h('span', { class: 'marco-tira' }, h('b', {}, tx(def.titulo)), h('span', { class: 'marco-estado' }, missao ? L('Missão · ', 'Mission · ') : '', estado))];
   return h('li', { class: `marco ${ok ? 'feito' : ''} ${atual ? 'atual' : ''} ${livre ? '' : 'trancado'} ${missao ? 'missao' : ''}` },
@@ -310,7 +315,7 @@ function rota() {
   if (tela === 'licao' && C.licoes[id]) {
     if (!liberada(id)) { location.replace('#/'); return; }
     const def = C.licoes[id], m = mundoDe(id);
-    const i = C.ordem.indexOf(id), prox = C.ordem[i + 1];
+    const prox = C.ordem.slice(C.ordem.indexOf(id) + 1).find(x => !nova(id) || !feita(x)); // da lição nova, quem já fez o resto do mundo vai para a próxima por fazer
     document.title = `${tx(def.titulo)} · Meerkat.bot`;
     encerrarTela = abrirLicao(def, raiz, { C, refazer: rota, certificado: () => cursoCompleto(C), mundo: tx(m.titulo), lugar: m.lugar, aoSair: () => { montarTopo(); voltar(); }, proxima: prox ? () => { montarTopo(); location.hash = `#/licao/${prox}`; } : null });
   } else if (tela === 'revisao') {
